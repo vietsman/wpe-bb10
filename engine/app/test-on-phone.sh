@@ -18,7 +18,7 @@ esac
 export BROCHURE_AUTOTEST=1
 slay -f brochure-shell 2>/dev/null
 sh "$D/run-shell-on-phone.sh" > "$D/test-$1.log" 2>&1 &
-sleep 10
+sleep 14
 slay -f brochure-shell 2>/dev/null
 echo "--- FILTERED ---"
 grep -E "brochure: (loading|load-changed|decide|eval|load failed|web-process)" "$D/test-$1.log" | tail -12

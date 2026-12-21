@@ -2,21 +2,56 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="user-scalable=no, width=device-width">
+    <meta name="viewport" content="user-scalable=no, width=device-width, initial-scale=1">
     <title>Brochure</title>
     <link rel="stylesheet" href="styles/tokens.css">
     <link rel="stylesheet" href="styles/chrome.css">
+    <link rel="stylesheet" href="styles/tabbar.css">
+    <link rel="stylesheet" href="styles/newtab.css">
 </head>
 <body>
-    <div id="chrome">
-        <main id="content" aria-label="Page content"></main>
-        <footer id="action-bar" class="base-background">
-            <input id="url" class="url-field" type="text" inputmode="url"
-                   autocomplete="off" autocapitalize="off" spellcheck="off"
-                   placeholder="Search or enter address" aria-label="Address">
-            <button id="go" class="action-button" type="button" aria-label="Go">Go</button>
+    <div id="chrome" class="chrome">
+        <header id="title-bar" class="title-bar">
+            <span id="title-bar-title" class="title-bar-title"></span>
+        </header>
+
+        <main id="content" aria-label="Page content">
+            <section id="newtab" class="newtab" hidden>
+                <div id="newtab-shortcuts" class="newtab-shortcuts"></div>
+                <h2 class="newtab-heading">Recent tabs</h2>
+                <ul id="newtab-recent" class="newtab-recent"></ul>
+            </section>
+        </main>
+
+        <footer id="action-bar" class="action-bar">
+            <button id="tabs-button" class="action-button tabs-button" type="button" aria-label="Tabs">
+                <span id="tab-count" class="tab-count">1</span>
+            </button>
+            <button id="back" class="action-button" type="button" aria-label="Back" disabled>&#x276E;</button>
+            <div class="url-container">
+                <input id="url" class="url-field" type="text" inputmode="url"
+                       autocomplete="off" autocapitalize="off" spellcheck="off"
+                       placeholder="Search or enter address" aria-label="Address">
+                <button id="clear" class="clear-button" type="button" aria-label="Clear" hidden>&#x2715;</button>
+            </div>
+            <button id="forward" class="action-button" type="button" aria-label="Forward" disabled>&#x276F;</button>
+            <button id="go" class="action-button go-button" type="button" aria-label="Go">Go</button>
         </footer>
     </div>
+
+    <aside id="tabbar" class="tabbar" aria-label="Tabs">
+        <nav id="tabbar-menu" class="tabbar-menu">
+            <button class="tabbar-menu-item" type="button" data-screen="bookmarks">Bookmarks</button>
+            <button class="tabbar-menu-item" type="button" data-screen="history">History</button>
+            <button class="tabbar-menu-item" type="button" data-screen="private">Private Browsing</button>
+            <button class="tabbar-menu-item" type="button" data-action="new-tab">New Tab</button>
+        </nav>
+        <div id="tabbar-tabs" class="tabbar-tabs"></div>
+        <button id="tabbar-add" class="tabbar-add" type="button" aria-label="New tab">+</button>
+    </aside>
+
+    <div id="scrim" class="scrim" hidden></div>
+
     <script>window.__classic = "yes";</script>
     <script type="module">document.documentElement.dataset.inlineModule = "ok";</script>
     <script type="module" src="js/main.js"></script>

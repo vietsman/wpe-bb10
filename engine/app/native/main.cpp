@@ -36,7 +36,15 @@ static WebKitWebView* chromeView;
 static char chromeRoot[PATH_MAX];
 static screen_context_t screenContext;
 static screen_window_t appWindow;
-static int engineViewId;
+/* One engine view per tab; the tab id is the engine view id. */
+typedef struct {
+    int id;
+    gchar* url;
+    gchar* title;
+} Tab;
+
+static GHashTable* tabs;
+static int activeTabId;
 
 static void engine_load_url(const char* url);
 
@@ -76,49 +84,191 @@ static gchar* engine_post(const gchar* body)
     return result;
 }
 
-static void engine_load_url(const char* url)
+static Tab* tab_for_id(int id)
 {
-    int& viewId = engineViewId;
-    if (!viewId) {
-        gchar* group = g_uri_escape_string(GROUP_NAME, nullptr, FALSE);
-        gchar* body = g_strdup_printf("method=create&token=%s&group=%s&type=1",
-            ENGINE_TOKEN, group);
-        gchar* reply = engine_post(body);
-        g_free(body);
-        g_free(group);
-        if (reply) {
-            viewId = atoi(reply);
-            g_printerr("brochure: engine view %d\n", viewId);
-        }
-        g_free(reply);
-        if (!viewId) {
-            g_printerr("brochure: could not create an engine view\n");
-            return;
-        }
-        g_object_set_data(G_OBJECT(chromeView), "brochure-engine-view", GINT_TO_POINTER(viewId));
-    }
-    gchar* escaped = g_uri_escape_string(url, nullptr, FALSE);
-    gchar* body = g_strdup_printf("method=loadURL&token=%s&id=%d&arg1=%s",
-        ENGINE_TOKEN, viewId, escaped);
+    return tabs ? (Tab*)g_hash_table_lookup(tabs, GINT_TO_POINTER(id)) : nullptr;
+}
+
+static Tab* active_tab(void)
+{
+    return tab_for_id(activeTabId);
+}
+
+static void tab_free(Tab* tab)
+{
+    g_free(tab->url);
+    g_free(tab->title);
+    g_free(tab);
+}
+
+/* One synchronous control call: method [+ id] [+ arg1]. */
+static gchar* engine_method(const char* method, int id, const char* arg1)
+{
+    gchar* body;
+    if (id > 0 && arg1) {
+        gchar* escaped = g_uri_escape_string(arg1, nullptr, FALSE);
+        body = g_strdup_printf("method=%s&token=%s&id=%d&arg1=%s", method, ENGINE_TOKEN, id, escaped);
+        g_free(escaped);
+    } else if (id > 0)
+        body = g_strdup_printf("method=%s&token=%s&id=%d", method, ENGINE_TOKEN, id);
+    else if (arg1) {
+        gchar* escaped = g_uri_escape_string(arg1, nullptr, FALSE);
+        body = g_strdup_printf("method=%s&token=%s&arg1=%s", method, ENGINE_TOKEN, escaped);
+        g_free(escaped);
+    } else
+        body = g_strdup_printf("method=%s&token=%s", method, ENGINE_TOKEN);
     gchar* reply = engine_post(body);
+    g_free(body);
+    return reply;
+}
+
+static void tab_activate(int id);
+static void tab_load(int id, const char* url);
+
+static int tab_create(const char* url)
+{
+    if (!tabs)
+        tabs = g_hash_table_new_full(g_direct_hash, g_direct_equal, nullptr, (GDestroyNotify)tab_free);
+    gchar* group = g_uri_escape_string(GROUP_NAME, nullptr, FALSE);
+    gchar* body = g_strdup_printf("method=create&token=%s&group=%s&type=1", ENGINE_TOKEN, group);
+    gchar* reply = engine_post(body);
+    g_free(body);
+    g_free(group);
+    int id = reply ? atoi(reply) : 0;
+    g_free(reply);
+    if (id <= 0) {
+        g_printerr("brochure: could not create an engine view\n");
+        return 0;
+    }
+    Tab* tab = g_new0(Tab, 1);
+    tab->id = id;
+    tab->url = g_strdup("");
+    tab->title = g_strdup("");
+    g_hash_table_insert(tabs, GINT_TO_POINTER(id), tab);
+    g_printerr("brochure: engine view %d\n", id);
+    tab_activate(id);
+    if (url && *url)
+        tab_load(id, url);
+    return id;
+}
+
+static void tab_load(int id, const char* url)
+{
+    Tab* tab = tab_for_id(id);
+    if (!tab || !url || !*url)
+        return;
+    gchar* reply = engine_method("loadURL", id, url);
     g_printerr("brochure: loadURL %s -> %s\n", url, reply ? reply : "no reply");
     g_free(reply);
-    g_free(body);
-    g_free(escaped);
+    g_free(tab->url);
+    tab->url = g_strdup(url);
+}
 
-    int view = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(chromeView), "brochure-engine-view"));
-    if (view) {
-        gchar* query = g_strdup_printf("method=getUrl&token=%s&id=%d", ENGINE_TOKEN, view);
-        reply = engine_post(query);
-        g_printerr("brochure: engine url -> %s\n", reply ? reply : "no reply");
+static void tab_activate(int id)
+{
+    if (!tab_for_id(id))
+        return;
+    activeTabId = id;
+    GHashTableIter iter;
+    gpointer key;
+    g_hash_table_iter_init(&iter, tabs);
+    while (g_hash_table_iter_next(&iter, &key, nullptr)) {
+        int other = GPOINTER_TO_INT(key);
+        gchar* reply = engine_method("setVisible", other, other == id ? "1" : "0");
         g_free(reply);
-        g_free(query);
-        query = g_strdup_printf("method=getTitle&token=%s&id=%d", ENGINE_TOKEN, view);
-        reply = engine_post(query);
-        g_printerr("brochure: engine title -> %s\n", reply ? reply : "no reply");
-        g_free(reply);
-        g_free(query);
+        if (other == id) {
+            reply = engine_method("setActive", other, "1");
+            g_free(reply);
+        }
     }
+    g_printerr("brochure: active tab %d\n", id);
+}
+
+static void tab_close(int id)
+{
+    if (!tab_for_id(id))
+        return;
+    gchar* reply = engine_method("destroy", id, nullptr);
+    g_free(reply);
+    g_hash_table_remove(tabs, GINT_TO_POINTER(id));
+    g_printerr("brochure: closed tab %d\n", id);
+    if (activeTabId == id) {
+        activeTabId = 0;
+        GHashTableIter iter;
+        gpointer key;
+        g_hash_table_iter_init(&iter, tabs);
+        if (g_hash_table_iter_next(&iter, &key, nullptr))
+            tab_activate(GPOINTER_TO_INT(key));
+    }
+}
+
+static void engine_load_url(const char* url)
+{
+    int id = activeTabId;
+    if (!id)
+        id = tab_create(nullptr);
+    if (id)
+        tab_load(id, url);
+}
+
+/* Refresh url/title of a tab from the engine. */
+static void tab_refresh(Tab* tab)
+{
+    if (!tab)
+        return;
+    gchar* reply = engine_method("getUrl", tab->id, nullptr);
+    if (reply) {
+        g_free(tab->url);
+        tab->url = reply;
+    }
+    reply = engine_method("getTitle", tab->id, nullptr);
+    if (reply) {
+        g_free(tab->title);
+        tab->title = reply;
+    }
+}
+
+/* JSON helpers for the replies sent back into the chrome. */
+static void append_json_string(GString* out, const char* text)
+{
+    g_string_append_c(out, '"');
+    for (const unsigned char* p = (const unsigned char*)(text ? text : ""); p && *p; ++p) {
+        switch (*p) {
+        case '"': g_string_append(out, "\\\""); break;
+        case '\\': g_string_append(out, "\\\\"); break;
+        case '\n': g_string_append(out, "\\n"); break;
+        case '\r': g_string_append(out, "\\r"); break;
+        case '\t': g_string_append(out, "\\t"); break;
+        default:
+            if (*p < 0x20)
+                g_string_append_printf(out, "\\u%04x", *p);
+            else
+                g_string_append_c(out, (char)*p);
+        }
+    }
+    g_string_append_c(out, '"');
+}
+
+static gchar* tab_json(Tab* tab)
+{
+    GString* out = g_string_new("{");
+    g_string_append_printf(out, "\"id\":%d,\"active\":%s,\"url\":",
+        tab->id, tab->id == activeTabId ? "true" : "false");
+    append_json_string(out, tab->url);
+    g_string_append(out, ",\"title\":");
+    append_json_string(out, tab->title);
+    g_string_append_c(out, '}');
+    return g_string_free(out, FALSE);
+}
+
+static void reply_json(const gchar* kind, const gchar* json)
+{
+    if (!chromeView)
+        return;
+    gchar* script = g_strdup_printf("window.brochureReply && window.brochureReply('%s', %s);",
+        kind, json);
+    webkit_web_view_evaluate_javascript(chromeView, script, -1, nullptr, nullptr, nullptr, nullptr, nullptr);
+    g_free(script);
 }
 
 static const char* mime_for_path(const char* path)
@@ -167,26 +317,106 @@ static void scheme_request(WebKitURISchemeRequest* request, gpointer)
 
 }
 
+static gchar* message_arg(JSCValue* value, guint index)
+{
+    JSCValue* args = jsc_value_object_get_property(value, "args");
+    if (!args || !jsc_value_is_array(args))
+        return nullptr;
+    JSCValue* item = jsc_value_object_get_property_at_index(args, index);
+    if (!item || jsc_value_is_undefined(item) || jsc_value_is_null(item))
+        return nullptr;
+    return jsc_value_to_string(item);
+}
+
+static int message_int_arg(JSCValue* value, guint index)
+{
+    gchar* text = message_arg(value, index);
+    int result = text ? atoi(text) : 0;
+    g_free(text);
+    return result;
+}
+
+static void tab_action(int id, const char* method)
+{
+    if (!tab_for_id(id))
+        return;
+    gchar* reply = engine_method(method, id, nullptr);
+    g_printerr("brochure: tab %d %s -> %s\n", id, method, reply ? reply : "no reply");
+    g_free(reply);
+}
+
 static void script_message(WebKitUserContentManager*, JSCValue* value, gpointer)
 {
     if (!jsc_value_is_object(value))
         return;
     JSCValue* methodValue = jsc_value_object_get_property(value, "method");
     gchar* method = methodValue ? jsc_value_to_string(methodValue) : nullptr;
-    if (method && !g_strcmp0(method, "loadURL")) {
-        JSCValue* args = jsc_value_object_get_property(value, "args");
-        if (args && jsc_value_is_array(args) && jsc_value_object_get_property_at_index(args, 0)) {
-            JSCValue* urlValue = jsc_value_object_get_property_at_index(args, 0);
-            gchar* url = jsc_value_to_string(urlValue);
-            if (url && *url)
-                engine_load_url(url);
-            g_free(url);
+    if (!method)
+        return;
+
+    if (!g_strcmp0(method, "createTab")) {
+        gchar* url = message_arg(value, 0);
+        int id = tab_create(url);
+        g_free(url);
+        Tab* tab = tab_for_id(id);
+        gchar* json = tab ? tab_json(tab) : g_strdup("null");
+        reply_json("tabCreated", json);
+        g_free(json);
+    } else if (!g_strcmp0(method, "closeTab")) {
+        tab_close(message_int_arg(value, 0));
+    } else if (!g_strcmp0(method, "activateTab")) {
+        tab_activate(message_int_arg(value, 0));
+    } else if (!g_strcmp0(method, "loadURL")) {
+        // [url] targets the active tab (creating one if needed);
+        // [id, url] targets a specific tab.
+        gchar* first = message_arg(value, 0);
+        gchar* second = message_arg(value, 1);
+        if (second) {
+            tab_load(atoi(first), second);
+        } else if (first) {
+            int id = activeTabId;
+            if (!id)
+                id = tab_create(nullptr);
+            tab_load(id, first);
         }
-    }
-    if (method && !g_strcmp0(method, "ping")) {
+        g_free(first);
+        g_free(second);
+    } else if (!g_strcmp0(method, "goBack") || !g_strcmp0(method, "goForward")
+        || !g_strcmp0(method, "reload") || !g_strcmp0(method, "stop")) {
+        tab_action(message_int_arg(value, 0), method);
+    } else if (!g_strcmp0(method, "listTabs")) {
+        GString* out = g_string_new("[");
+        if (tabs) {
+            GHashTableIter iter;
+            gpointer key;
+            gboolean first = TRUE;
+            g_hash_table_iter_init(&iter, tabs);
+            while (g_hash_table_iter_next(&iter, &key, nullptr)) {
+                Tab* tab = (Tab*)g_hash_table_lookup(tabs, key);
+                tab_refresh(tab);
+                if (!first)
+                    g_string_append_c(out, ',');
+                first = FALSE;
+                gchar* item = tab_json(tab);
+                g_string_append(out, item);
+                g_free(item);
+            }
+        }
+        g_string_append_c(out, ']');
+        gchar* json = g_string_free(out, FALSE);
+        reply_json("tabList", json);
+        g_free(json);
+    } else if (!g_strcmp0(method, "getTab")) {
+        Tab* tab = tab_for_id(message_int_arg(value, 0));
+        if (tab)
+            tab_refresh(tab);
+        gchar* json = tab ? tab_json(tab) : g_strdup("null");
+        reply_json("tabState", json);
+        g_free(json);
+    } else if (!g_strcmp0(method, "ping")) {
         JSCValue* args = jsc_value_object_get_property(value, "args");
-        char* json = args ? jsc_value_to_json(args, 0) : g_strdup("[]");
-        char* script = g_strdup_printf(
+        gchar* json = args ? jsc_value_to_json(args, 0) : g_strdup("[]");
+        gchar* script = g_strdup_printf(
             "window.brochureReply && window.brochureReply('pong', %s);", json);
         webkit_web_view_evaluate_javascript(chromeView, script, -1, nullptr, nullptr, nullptr, nullptr, nullptr);
         g_printerr("brochure: ping -> %s\n", script);
@@ -258,23 +488,36 @@ static void eval_finished(GObject* source, GAsyncResult* result, gpointer)
         g_object_unref(value);
 }
 
+static gboolean auto_test_final(gpointer)
+{
+    const char* probe =
+        "JSON.stringify({tabs: window.__tabs || null,"
+        "tabbar: document.documentElement.dataset.tabbar || null,"
+        "newtab: document.documentElement.dataset.newtab || null})";
+    webkit_web_view_evaluate_javascript(chromeView, probe, -1, nullptr, nullptr, nullptr, eval_finished, nullptr);
+    return G_SOURCE_REMOVE;
+}
+
 static gboolean auto_test_reply(gpointer)
 {
-    const char* probe = "JSON.stringify({reply: window.__reply || null})";
+    const char* probe = "JSON.stringify({reply: window.__reply || null, tabs: window.__tabs || null})";
     webkit_web_view_evaluate_javascript(chromeView, probe, -1, nullptr, nullptr, nullptr, eval_finished, nullptr);
 
-    // Engine client check: what does the engine view report after the load?
-    if (engineViewId) {
-        gchar* body = g_strdup_printf("method=getUrl&token=%s&id=%d", ENGINE_TOKEN, engineViewId);
-        gchar* reply = engine_post(body);
-        g_printerr("brochure: engine getUrl -> %s\n", reply ? reply : "no reply");
-        g_free(reply);
-        g_free(body);
-        body = g_strdup_printf("method=getTitle&token=%s&id=%d", ENGINE_TOKEN, engineViewId);
-        reply = engine_post(body);
-        g_printerr("brochure: engine getTitle -> %s\n", reply ? reply : "no reply");
-        g_free(reply);
-        g_free(body);
+    // Drive the tabbar UI: select the first non-active tab row, then ask for
+    // the fresh tab list.
+    const char* switchTab =
+        "const row = document.querySelector('.tab-row:not(.selected)');"
+        "if (row) row.click();"
+        "window.webkit.messageHandlers.brochure.postMessage({method:'listTabs'});";
+    webkit_web_view_evaluate_javascript(chromeView, switchTab, -1, nullptr, nullptr, nullptr, eval_finished, nullptr);
+    g_timeout_add(2500, auto_test_final, nullptr);
+
+    // Engine client check: what does the active tab report after the load?
+    Tab* tab = active_tab();
+    if (tab) {
+        tab_refresh(tab);
+        g_printerr("brochure: engine tab %d url -> %s\n", tab->id, tab->url);
+        g_printerr("brochure: engine tab %d title -> %s\n", tab->id, tab->title);
     }
     return G_SOURCE_REMOVE;
 }
@@ -299,7 +542,13 @@ static gboolean auto_test(gpointer)
         "const i=document.getElementById('url');"
         "i.value='https://example.com/';"
         "document.getElementById('go').click();"
-        "window.webkit.messageHandlers.brochure.postMessage({method:'ping', args:['roundtrip', 42]});";
+        "document.getElementById('tabs-button').click();"
+        "window.webkit.messageHandlers.brochure.postMessage({method:'createTab', args:['https://example.org/']});"
+        "window.webkit.messageHandlers.brochure.postMessage({method:'ping', args:['roundtrip', 42]});"
+        "import('./js/tabs.js').then((t) => {"
+        "  const list = t.all();"
+        "  if (list.length > 1) { t.activate(list[0].id); t.close(list[1].id); }"
+        "});";
     webkit_web_view_evaluate_javascript(chromeView, script, -1, nullptr, nullptr, nullptr, nullptr, nullptr);
     g_timeout_add(3000, auto_test_reply, nullptr);
     g_printerr("brochure: auto test submitted\n");
@@ -353,6 +602,13 @@ int main(int argc, char** argv)
         g_printerr("brochure: no WPE display: %s\n", error ? error->message : "unknown");
         return 1;
     }
+
+    // Views from a previous shell process may still exist in the engine;
+    // the engine's view ids restart, so clear them before the first create.
+    tabs = g_hash_table_new_full(g_direct_hash, g_direct_equal, nullptr, (GDestroyNotify)tab_free);
+    gchar* resetReply = engine_method("reset", 0, nullptr);
+    g_printerr("brochure: engine reset -> %s\n", resetReply ? resetReply : "no reply");
+    g_free(resetReply);
 
     WebKitWebContext* context = webkit_web_context_get_default();
     webkit_web_context_register_uri_scheme(context, "brochure", scheme_request, nullptr, nullptr);

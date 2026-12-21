@@ -1,24 +1,57 @@
 // URL field and navigation controls.
 
 import { post } from './bridge.js';
+import * as tabs from './tabs.js';
+
+let input;
+let go;
+let clear;
+let back;
+let forward;
+
+function normalize(value) {
+    const text = value.trim();
+    if (!text)
+        return '';
+    // Plain host or words become a search; anything with a scheme is a URL.
+    if (/^[a-z][a-z0-9+.-]*:/i.test(text))
+        return text;
+    if (text.includes('.') && !text.includes(' '))
+        return 'https://' + text;
+    return 'https://www.bing.com/search?q=' + encodeURIComponent(text);
+}
+
+function submit() {
+    const url = normalize(input.value);
+    if (!url)
+        return;
+    try {
+        const tab = tabs.active();
+        if (tab)
+            tabs.load(tab.id, url);
+        else
+            tabs.create(url);
+    } catch (error) {
+        console.error('brochure: submit failed: ' + error);
+    }
+    input.blur();
+}
+
+function sync() {
+    const tab = tabs.active();
+    if (tab && tab.url && document.activeElement !== input)
+        input.value = tab.url;
+    clear.hidden = !input.value;
+}
 
 export function initNavigation() {
-    const input = document.getElementById('url');
-    const go = document.getElementById('go');
+    input = document.getElementById('url');
+    go = document.getElementById('go');
+    clear = document.getElementById('clear');
+    back = document.getElementById('back');
+    forward = document.getElementById('forward');
     if (!input || !go)
         return;
-
-    const submit = () => {
-        const value = input.value.trim();
-        if (!value)
-            return;
-        try {
-            post('loadURL', value);
-        } catch (error) {
-            console.error('brochure: submit failed: ' + error);
-        }
-        input.blur();
-    };
 
     go.addEventListener('click', submit);
     input.addEventListener('keydown', (event) => {
@@ -27,4 +60,24 @@ export function initNavigation() {
             submit();
         }
     });
+    input.addEventListener('input', () => {
+        clear.hidden = !input.value;
+    });
+    clear.addEventListener('click', () => {
+        input.value = '';
+        clear.hidden = true;
+        input.focus();
+    });
+    back.addEventListener('click', () => {
+        const tab = tabs.active();
+        if (tab)
+            post('goBack', tab.id);
+    });
+    forward.addEventListener('click', () => {
+        const tab = tabs.active();
+        if (tab)
+            post('goForward', tab.id);
+    });
+    tabs.onChange(sync);
+    sync();
 }

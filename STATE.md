@@ -3,10 +3,11 @@
 Sole developer: autonomous loop. Update after every result.
 
 ## Current phase
-Phase 1 - COMPLETE (2026-12-21): shell, scheme, bridge and engine client verified on device.
+Phase 2 - core chrome (bars, tabs, tabbar, new-tab).
 
 ## Current task
-Cleanup of the temporary diagnostics, then Phase 2 (core chrome: bars, tabs, tabbar, new-tab).
+Phase 1 is complete and committed. Phase 2 in progress: multi-tab chrome,
+tabbar and new-tab page built; continuing with title sync and bar polish.
 
 ## Device / build facts
 - USB phone reachable from the build container: `ssh bb10root` (from inside `bb10-wpe-dev`).
@@ -68,10 +69,21 @@ If the build machine is asleep, prefix with `engine/scripts/remote.sh` (WoL + wa
   - unref'ing it after the call crashes in libsoup.
 
 ## Remaining Phase 1 work
-- Confirm the engine view actually navigates to the submitted URL (visual/log).
-- Automated bridge round trip: JS -> native -> JS on brochure://.
-- Remove the temporary priority probe from `app/native/main.cpp` and the
-  BROCHURE hop logging from the engine once no longer needed.
+- None: Phase 1 is complete and committed.
+
+## Phase 2 progress (2026-12-21, in progress)
+- Native tab manager in `app/native/main.cpp`: one engine view per tab,
+  create/activate/close/load/back/forward/reload/stop, `reset` at startup to
+  clear views left by a killed shell, JSON replies to the chrome.
+- Chrome UI (`app/chrome/`): action bar (tabs, back, URL pill with clear,
+  forward, go), title bar, tabbar panel (app menu + tab rows + add), new-tab
+  page (shortcut grid, recent tabs), lazy `import()` screen stubs.
+- Self-test proves on device: URL field -> tab+load; createTab -> second tab;
+  tabbar row click switches the active tab and closes the panel; ping round
+  trip still returns its payload.
+- Deviation from the Phase 0 decision: the tabbar is currently part of the
+  chrome view, not a separate WPE view. Reason: one view is far simpler to
+  drive blind; split it when an animation actually needs independent windows.
 
 ---
 

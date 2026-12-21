@@ -13,39 +13,101 @@ html, body {
     -webkit-touch-callout: none;
 }
 
-#chrome {
+.chrome {
     display: flex;
     flex-direction: column;
     height: 100%;
 }
 
+/* Top title bar: page title, slides away on scroll. */
+.title-bar {
+    flex: none;
+    height: var(--bb-title-bar-height);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    box-sizing: border-box;
+    background: var(--bb-bg);
+    border-bottom: 1px solid var(--bb-divider);
+    overflow: hidden;
+}
+
+.title-bar-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--bb-font-xs);
+    color: var(--bb-text-muted);
+}
+
 #content {
     flex: 1;
     min-height: 0;
-    background: transparent;
+    position: relative;
 }
 
-#action-bar {
+/* Bottom action bar: tabs, back, URL, forward, go. */
+.action-bar {
     flex: none;
     height: var(--bb-action-bar-height);
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 0 12px;
+    gap: 6px;
+    padding: 0 6px;
     box-sizing: border-box;
     background: var(--bb-surface);
     border-top: 1px solid var(--bb-divider);
 }
 
+.action-button {
+    flex: none;
+    width: var(--bb-touch-target);
+    height: 72px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--bb-text);
+    font-family: inherit;
+    font-size: var(--bb-font-l);
+}
+
+.action-button:active {
+    background: var(--bb-overlay-pressed);
+}
+
+.action-button:disabled {
+    color: var(--bb-text-muted);
+}
+
+.tabs-button {
+    position: relative;
+    border: 2px solid var(--bb-text-muted);
+    border-radius: 8px;
+}
+
+.tab-count {
+    font-size: var(--bb-font-s);
+}
+
+.url-container {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    height: 60px;
+    border-radius: var(--bb-radius-pill);
+    background: var(--bb-surface-dark);
+}
+
 .url-field {
     flex: 1;
     min-width: 0;
-    height: 60px;
-    padding: 0 18px;
+    height: 100%;
+    padding: 0 8px 0 18px;
     box-sizing: border-box;
     border: 0;
-    border-radius: 6px;
-    background: var(--bb-surface-dark);
+    border-radius: var(--bb-radius-pill);
+    background: transparent;
     color: var(--bb-text);
     font-family: inherit;
     font-size: var(--bb-font-m);
@@ -62,22 +124,25 @@ html, body {
     background: var(--bb-surface-light);
 }
 
-.action-button {
+.clear-button {
     flex: none;
-    height: 60px;
-    min-width: 72px;
-    padding: 0 16px;
+    width: 56px;
+    height: 56px;
+    margin-right: 4px;
     border: 0;
-    border-radius: 6px;
-    background: var(--bb-accent);
-    color: var(--bb-text-on-accent);
-    font-family: inherit;
-    font-size: var(--bb-font-m);
-    font-weight: 600;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--bb-text-muted);
+    font-size: var(--bb-font-s);
 }
 
-.action-button:active {
-    background: var(--bb-accent-dark);
+.go-button {
+    width: auto;
+    min-width: 64px;
+    padding: 0 12px;
+    color: var(--bb-accent);
+    font-size: var(--bb-font-m);
+    font-weight: 600;
 }
 
 /* Light surfaces (settings, dialogs) reuse the .bb-light token override. */

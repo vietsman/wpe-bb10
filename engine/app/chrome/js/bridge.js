@@ -1,8 +1,12 @@
 // Bridge to the native shell.
 //
-// The shell registers the "brochure" script message handler and forwards
-// messages to the bb10-engine control API. One-way for Phase 1; replies will
-// come back through window.brochureReply.
+// The shell registers the "brochure" script message handler.
+// Outgoing: post(method, ...args) -> native.
+// Incoming: the native side evaluates
+//   window.brochureReply(<kind>, <json>)
+// which is routed to onReply(kind) listeners here.
+
+const listeners = new Map();
 
 function handler() {
     const webkit = window.webkit;
@@ -22,17 +26,17 @@ export function available() {
     return handler() !== null;
 }
 
-// Native -> JS replies. The shell evaluates
-//   window.brochureReply && window.brochureReply('pong', [...])
-// after handling a message.
-let replyHandler = null;
-
-export function onReply(callback) {
-    replyHandler = callback;
+export function onReply(kind, callback) {
+    if (!listeners.has(kind))
+        listeners.set(kind, []);
+    listeners.get(kind).push(callback);
 }
 
 window.brochureReply = function (kind, payload) {
     window.__reply = { kind, payload };
-    if (replyHandler)
-        replyHandler(kind, payload);
+    const callbacks = listeners.get(kind);
+    if (callbacks) {
+        for (const callback of callbacks)
+            callback(payload);
+    }
 };
