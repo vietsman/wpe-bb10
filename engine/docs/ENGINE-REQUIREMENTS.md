@@ -40,7 +40,29 @@ Anything marked **MUST** has broken the engine at least once when missing.
   `/opt/bb10-wpe`.
 - FTL JIT is not available on 32-bit ARM; baseline JIT + DFG is the maximum.
 
-## 3. Phone runtime layout
+## 3. Artifact locations
+
+Development tree on this Mac (`/Users/alex/Documents/Browser10/engine`):
+
+| Path | Contents |
+|---|---|
+| `service/`, `platform/bb10/`, `debugapp/`, `tools/` | engine and helper sources |
+| `patches/` | the BB10 patch series (0041-0051) |
+| `.cache/src/wpewebkit-dfg` | WPEWebKit 2.54.4 source tree, patched (2.0G) |
+| `.cache/build/wpe-dfg` | CMake/Ninja build tree (6.4G) |
+| `.cache/prefix` | install prefix counterpart of `/opt/bb10-wpe` (207M) |
+| `build/` | built binaries: `bb10-engine`, the device tools, `wpe-loadcheck`, `WPEWebProcess-dfg`, `WPENetworkProcess-dfg`, `stock-*` reference libraries |
+| `docs/` | design notes, this document, `docs/evidence/` verified captures |
+| `shim/` | deploy and start scripts (run inside the build container) |
+
+Build machine (`alex@192.168.0.20`): the same tree is synced to
+`~/wpe-bb10/engine`. Container `bb10-wpe-dev` mounts it at `/engine`, and the
+cache at `/cache/src`, `/cache/build`, `/opt/bb10-wpe`.
+
+Published copies: repo `wpe-bb10` (docs, patches, tools, shim), and the
+runtime on the phone (`$D`, see the next section).
+
+## 4. Phone runtime layout
 
 Runtime root `$D = /accounts/1000/shared/misc/bb10-wpe`:
 
@@ -67,7 +89,7 @@ Runtime root `$D = /accounts/1000/shared/misc/bb10-wpe`:
   over USB SSH to `bb10root`). It swaps files via `.tmp` + `mv` so a partial
   copy cannot leave a truncated library (this happened once).
 
-## 4. Required environment (start-engine-usb.sh)
+## 5. Required environment (start-engine-usb.sh)
 
 ```
 LD_LIBRARY_PATH=$D/lib:/base/usr/lib:/lib
@@ -101,7 +123,7 @@ Optional knobs (read by the code):
 | `BB10_ENGINE_TRACE_CALLS` | log every API call | off |
 | `JSC_gcMaxHeapSize` / `JSC_maxHeapSizeAsRAMSizeMultiple` | JSC heap caps | default (a 64 MB cap was measured as no win) |
 
-## 5. GPU requirements
+## 6. GPU requirements
 
 - Adreno GPU on QNX: `GRAPHICS_ROOT=/base/usr/lib/graphics/msm8960` and
   `ADRENO=A225` **MUST** be set, otherwise EGL fails.
@@ -118,7 +140,7 @@ Optional knobs (read by the code):
 - Cross-process `eglShareImageQNX` handles do not work; there is no DMA-BUF
   in this stack. Direct rendering is the supported design.
 
-## 6. Screen / window model
+## 7. Screen / window model
 
 - A Screen window group must be owned by an app process that creates it. The
   engine joins that group by name when a view is created (`group=...`).
@@ -135,7 +157,7 @@ Optional knobs (read by the code):
   shell (`Operation not permitted` even after `pathtrust`); they are launched
   through the navigator (drive the UI with `bb10-swipe` if needed).
 
-## 7. Processes and ports
+## 8. Processes and ports
 
 | Process | Role | Ports |
 |---|---|---|
@@ -150,7 +172,7 @@ Optional knobs (read by the code):
   setVisible, touch, key, executeJavaScript, ...), `GET /health`,
   `GET /state`.
 
-## 8. App integration requirements
+## 9. App integration requirements
 
 - The app process owns the Screen group and the touch session
   (`SCREEN_EVENT_MTOUCH_TOUCH`); it forwards touches to UDP 8766 and key
@@ -165,7 +187,7 @@ Optional knobs (read by the code):
 - Animations run continuously through the compositor (a CSS-animated box
   advanced between captures 1 s apart).
 
-## 9. Deployment and verification
+## 10. Deployment and verification
 
 Working commands (from the build container):
 
@@ -190,7 +212,7 @@ Acceptance checks, in order:
 7. `didRenderFrame` / `sendFrame` alone prove nothing visible - only a
    panel capture or a human look does.
 
-## 10. Known limits and decisions
+## 11. Known limits and decisions
 
 - No FTL JIT (32-bit ARM).
 - Cross-process GPU buffer sharing unavailable; direct rendering instead.

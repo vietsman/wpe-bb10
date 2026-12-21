@@ -71,6 +71,16 @@ If the build machine is asleep, prefix with `engine/scripts/remote.sh` (WoL + wa
 ## Remaining Phase 1 work
 - None: Phase 1 is complete and committed.
 
+## Project layout (2026-12-21 restructure)
+The app now lives in brochure-browser/ as a standard BB10 app project:
+- brochure-browser.pro, config.pri, bar-descriptor.xml - project files
+- assets/ - the chrome (index.html, styles/, js/) plus assets/images/ (stock PNGs)
+- src/main.cpp - the native shell (was engine/app/native/main.cpp)
+- translations/
+engine/app/build.sh compiles brochure-browser/src/main.cpp and
+engine/scripts/deploy-shell.sh pushes brochure-browser/assets as the
+brochure://chrome root.  Verified on device after the move.
+
 ## Phase 2 progress (2026-12-21, in progress)
 - Native tab manager in `app/native/main.cpp`: one engine view per tab,
   create/activate/close/load/back/forward/reload/stop, `reset` at startup to
@@ -166,3 +176,18 @@ Working commands:
 - Document: engine/docs/ENGINE-REQUIREMENTS.md - full requirements list
   (device, build, runtime layout, env, GPU, Screen model, ports, app duties,
   verification, limits). Published in wpe-bb10 at 5e177ca.
+## Project layout (2026-12-21, corrected)
+brochure-browser/ is a standard BB10 app project at the workspace root:
+- brochure-browser.pro, config.pri, bar-descriptor.xml - project files
+- assets/ - chrome (index.html, styles/, js/) + assets/images/ (stock PNGs)
+- src/main.cpp - native shell (was engine/app/native/main.cpp)
+- translations/
+
+Build wiring: /engine inside bb10-wpe-dev is ~/wpe-bb10/engine on the host,
+so the app is mirrored to ~/wpe-bb10/engine/brochure-browser (container path
+/engine/brochure-browser). engine/app/build.sh compiles
+$ROOT/../brochure-browser/src/main.cpp and engine/scripts/deploy-shell.sh
+pushes /engine/brochure-browser/assets as the brochure://chrome root.
+Verified on device: 2 tabs, tab switch, History screen, find, security and
+progress indicators all pass.
+
