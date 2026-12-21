@@ -52,7 +52,9 @@ export function show() {
 
 export function hide() {
     panel.classList.remove('open');
-    scrim.hidden = true;
+    const overflowOpen = document.getElementById('overflow-menu')?.classList.contains('open');
+    if (!overflowOpen)
+        scrim.hidden = true;
     document.documentElement.dataset.tabbar = 'closed';
 }
 

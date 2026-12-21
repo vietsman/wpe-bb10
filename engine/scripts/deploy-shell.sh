@@ -9,6 +9,7 @@ HOST=${BB10_PHONE:-bb10root}
 D=/accounts/1000/shared/misc/bb10-wpe
 TEST=${1:-}
 
+ssh "$HOST" 'export PATH=/proc/boot:$PATH; slay -f brochure-shell 2>/dev/null; sleep 1; true'
 scp -O -q /engine/app/build/brochure-shell "$HOST:$D/brochure-shell"
 scp -O -q /engine/app/test-on-phone.sh "$HOST:$D/test-on-phone.sh"
 tar cf - -C /engine/app/chrome . | ssh "$HOST" "rm -rf $D/brochure-chrome && mkdir -p $D/brochure-chrome && tar xf - -C $D/brochure-chrome"

@@ -2,10 +2,12 @@
 // views; this module keeps the UI list in sync with them.
 
 import { post, onReply } from './bridge.js';
+import * as store from './store.js';
 
 const tabs = [];
 let activeId = 0;
 const listeners = new Set();
+const recordedUrls = new Map();
 
 function notify() {
     window.__tabs = tabs.map((tab) => ({ ...tab, active: tab.id === activeId }));
@@ -44,12 +46,16 @@ function upsert(tab) {
         canForward: !!state.canGoForward,
     };
     const index = tabs.findIndex((existing) => existing.id === flat.id);
+    const previous = index === -1 ? null : tabs[index];
     if (index === -1)
         tabs.push(flat);
     else
         tabs[index] = flat;
     if (flat.active)
         activeId = flat.id;
+    // Record a finished navigation once per URL.
+    if (flat.active && flat.url && !flat.loading && (!previous || previous.url !== flat.url))
+        store.addHistory(flat.url, flat.title);
     notify();
 }
 

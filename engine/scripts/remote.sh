@@ -36,4 +36,7 @@ done
 if [ "$#" -eq 0 ]; then
     exec ssh -o ConnectTimeout=3 "$HOST" 'echo online'
 fi
-exec ssh -o ConnectTimeout=3 "$HOST" "$@"
+# caffeinate keeps the build machine awake while the command runs.  The
+# arguments are joined into one remote command line, so pass simple commands
+# (or a single script invocation) rather than deeply quoted ones.
+exec ssh -o ConnectTimeout=3 "$HOST" "caffeinate -i $*"

@@ -5,6 +5,8 @@ import * as tabs from './tabs.js';
 import { initNavigation } from './navigation.js';
 import * as tabbar from './tabbar.js';
 import * as newtab from './newtab.js';
+import * as overflow from './overflow.js';
+import * as find from './find.js';
 
 function boot() {
     const ready = available();
@@ -14,6 +16,8 @@ function boot() {
     initNavigation();
     tabbar.init();
     newtab.init();
+    overflow.init();
+    find.init();
     document.getElementById('tabs-button').addEventListener('click', tabbar.toggle);
 
     const count = document.getElementById('tab-count');

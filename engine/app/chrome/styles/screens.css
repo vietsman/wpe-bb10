@@ -1,0 +1,283 @@
+/* Full-page screens, overflow menu and find bar. */
+
+.screen {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    background: var(--bb-bg);
+    color: var(--bb-text);
+    overflow: hidden;
+}
+
+.screen-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bb-bg);
+    color: var(--bb-text);
+    overflow-y: auto;
+}
+
+.screen-header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--bb-action-bar-height);
+    padding: 0 8px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--bb-divider);
+    font-size: var(--bb-font-l);
+}
+
+.screen-header h1 {
+    margin: 0;
+    font-size: var(--bb-font-l);
+    font-weight: normal;
+}
+
+.screen-back {
+    width: var(--bb-touch-target);
+    height: 72px;
+    border: 0;
+    background: transparent;
+    color: var(--bb-text);
+    font-size: var(--bb-font-xl);
+}
+
+.screen-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.screen-item {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--bb-divider);
+}
+
+.screen-item-main {
+    flex: 1;
+    min-width: 0;
+    padding: 18px 16px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--bb-font-m);
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.screen-item-action {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    border: 0;
+    background: transparent;
+    color: var(--bb-text-muted);
+    font-size: var(--bb-font-s);
+}
+
+.screen-list-item .screen-item-title {
+    display: block;
+}
+
+.screen-item-sub,
+.screen-list-meta {
+    display: block;
+    margin-top: 4px;
+    color: var(--bb-text-muted);
+    font-size: var(--bb-font-xs);
+}
+
+.screen-empty {
+    padding: 32px 16px;
+    color: var(--bb-text-muted);
+    font-size: var(--bb-font-m);
+}
+
+.screen-clear {
+    align-self: flex-start;
+    margin: 12px 16px;
+    padding: 10px 16px;
+    border: 1px solid var(--bb-divider);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--bb-text);
+    font-family: inherit;
+    font-size: var(--bb-font-s);
+}
+
+.screen-group-title {
+    margin: 16px 16px 8px;
+    font-size: var(--bb-font-s);
+    font-weight: normal;
+    color: var(--bb-text-muted);
+}
+
+.screen-toggle {
+    flex: none;
+    width: 72px;
+    height: 40px;
+    margin-right: 16px;
+    border: 1px solid var(--bb-divider);
+    border-radius: var(--bb-radius-pill);
+    background: transparent;
+    position: relative;
+}
+
+.screen-toggle::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--bb-text-muted);
+    transition: left var(--bb-duration-fast) var(--bb-ease-out);
+}
+
+.screen-toggle[data-value="true"] {
+    background: var(--bb-accent);
+    border-color: var(--bb-accent);
+}
+
+.screen-toggle[data-value="true"]::after {
+    left: 36px;
+    background: var(--bb-text-on-accent);
+}
+
+.screen-select {
+    margin-right: 16px;
+    padding: 8px;
+    border: 1px solid var(--bb-divider);
+    border-radius: 6px;
+    background: var(--bb-surface);
+    color: var(--bb-text);
+    font-family: inherit;
+    font-size: var(--bb-font-s);
+}
+
+.screen-about {
+    padding: 16px;
+    color: var(--bb-text-muted);
+    font-size: var(--bb-font-s);
+}
+
+/* Overflow menu: slides from the right. */
+.overflow-menu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 70%;
+    max-width: 560px;
+    z-index: 32;
+    display: flex;
+    flex-direction: column;
+    background: var(--bb-bg);
+    color: var(--bb-text);
+    box-shadow: var(--bb-shadow-menu);
+    transform: translateX(102%);
+    transition: transform var(--bb-duration-page) var(--bb-ease-out);
+}
+
+.overflow-menu.open {
+    transform: translateX(0);
+}
+
+.overflow-item {
+    height: 88px;
+    padding: 0 24px;
+    border: 0;
+    border-bottom: 1px solid var(--bb-divider);
+    background: transparent;
+    color: var(--bb-text);
+    font-family: inherit;
+    font-size: var(--bb-font-m);
+    text-align: left;
+}
+
+.overflow-item:active,
+.overflow-item.selected {
+    background: var(--bb-accent);
+    color: var(--bb-text-on-accent);
+}
+
+/* Find bar: sits above the action bar. */
+.find-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--bb-action-bar-height);
+    z-index: 26;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    box-sizing: border-box;
+    background: var(--bb-surface);
+    border-top: 1px solid var(--bb-divider);
+}
+
+.find-bar[hidden] {
+    display: none;
+}
+
+.find-input {
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--bb-radius-pill);
+    background: var(--bb-surface-dark);
+    color: var(--bb-text);
+    font-family: inherit;
+    font-size: var(--bb-font-m);
+    outline: none;
+}
+
+.find-button {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--bb-text);
+    font-size: var(--bb-font-s);
+}
+
+/* Toast: short-lived message above the action bar. */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bb-action-bar-height) + 24px);
+    transform: translateX(-50%) translateY(10px);
+    z-index: 40;
+    max-width: 80%;
+    padding: 12px 20px;
+    border-radius: var(--bb-radius-pill);
+    background: rgba(0, 0, 0, 0.8);
+    color: var(--bb-text);
+    font-size: var(--bb-font-s);
+    opacity: 0;
+    transition: opacity var(--bb-duration-fast) var(--bb-ease-out),
+                transform var(--bb-duration-fast) var(--bb-ease-out);
+    pointer-events: none;
+}
+
+.toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}

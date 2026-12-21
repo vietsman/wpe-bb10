@@ -153,3 +153,16 @@ Working commands:
 ### Note
 - The engine was killed externally twice (shared phone) and the runtime lib
   was once truncated by an interrupted deploy; redeploy fixed it.
+
+### Cleanup and requirements document (2026-12-20)
+- engine/build: 3.7G -> 28M. Kept: bb10-engine, bb10-swipe/screenshot/key,
+  wpe-loadcheck, WPEWebProcess-dfg, WPENetworkProcess-dfg, stock-* reference
+  libs. Deleted: all PPM/PNG captures, core dumps, crash text dumps, old probe
+  binaries and experiment data.
+- Evidence kept: engine/docs/evidence/{direct-render-corners,touch-100-200,key-q}.png
+- Phone ($D): removed test pages, debug logs, preload lib, bb10-vkb, direct
+  dumps and 69 camera PPM captures; killed the debug app. Left the other
+  track's files and the deployed tools.
+- Document: engine/docs/ENGINE-REQUIREMENTS.md - full requirements list
+  (device, build, runtime layout, env, GPU, Screen model, ports, app duties,
+  verification, limits). Published in wpe-bb10 at 5e177ca.

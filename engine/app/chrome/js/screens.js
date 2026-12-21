@@ -8,6 +8,10 @@ export function register(name, factory) {
     screens.set(name, factory);
 }
 
+export function has(name) {
+    return screens.has(name);
+}
+
 export async function open(name) {
     const factory = screens.get(name);
     if (!factory)

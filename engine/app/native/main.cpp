@@ -376,6 +376,24 @@ static void script_message(WebKitUserContentManager*, JSCValue* value, gpointer)
     } else if (!g_strcmp0(method, "goBack") || !g_strcmp0(method, "goForward")
         || !g_strcmp0(method, "reload") || !g_strcmp0(method, "stop")) {
         tab_action(message_int_arg(value, 0), method);
+    } else if (!g_strcmp0(method, "find")) {
+        // args: [text, forward]
+        int id = activeTabId;
+        gchar* text = message_arg(value, 0);
+        gchar* direction = message_arg(value, 1);
+        if (id && text) {
+            gchar* escaped = g_uri_escape_string(text, nullptr, FALSE);
+            gchar* body = g_strdup_printf(
+                "method=findString&token=%s&id=%d&arg1=%s&arg2=%s",
+                ENGINE_TOKEN, id, escaped, (direction && atoi(direction)) ? "1" : "0");
+            gchar* reply = engine_post(body);
+            g_printerr("brochure: find %s -> %s\n", text, reply ? reply : "no reply");
+            g_free(reply);
+            g_free(body);
+            g_free(escaped);
+        }
+        g_free(text);
+        g_free(direction);
     } else if (!g_strcmp0(method, "listTabs")) {
         GString* out = g_string_new("[");
         if (tabs) {
@@ -486,9 +504,16 @@ static gboolean auto_test_final(gpointer)
         "JSON.stringify({tabs: window.__tabs || null,"
         "tabbar: document.documentElement.dataset.tabbar || null,"
         "newtab: document.documentElement.dataset.newtab || null,"
+        "overflow: document.documentElement.dataset.overflow || null,"
+        "find: document.documentElement.dataset.find || null,"
+        "screen: document.documentElement.dataset.screen || null,"
+        "importError: document.documentElement.dataset.importerror || null,"
+        "imports: document.documentElement.dataset.imports || null,"
         "reload: !!document.getElementById('reload'),"
         "security: !!document.getElementById('security'),"
-        "progress: !!document.getElementById('progress')})";
+        "progress: !!document.getElementById('progress'),"
+        "opened: document.documentElement.dataset.opened || null,"
+        "screenCount: document.querySelectorAll('.screen').length})";
     webkit_web_view_evaluate_javascript(chromeView, probe, -1, nullptr, nullptr, nullptr, eval_finished, nullptr);
     return G_SOURCE_REMOVE;
 }
@@ -503,7 +528,16 @@ static gboolean auto_test_reply(gpointer)
     const char* switchTab =
         "const row = document.querySelector('.tab-row:not(.selected)');"
         "if (row) row.click();"
+        "document.getElementById('overflow-button').click();"
+        "const findItem = document.querySelector('#overflow-menu [data-action=\\\"find\\\"]');"
+        "if (findItem) findItem.click();"
+        "document.getElementById('find-input').value = 'Example';"
+        "document.getElementById('find-next').click();"
+        "import('./js/screens.js').then((s) => s.open('history'), (e) => { document.documentElement.dataset.importerror = String(e); });"
         "window.webkit.messageHandlers.brochure.postMessage({method:'listTabs'});"
+        "import('./js/screens.js').then((s) => s.open('history')).then("
+        "  () => { document.documentElement.dataset.opened = 'ok'; },"
+        "  (e) => { document.documentElement.dataset.opened = String(e); });"
         "0;";
     webkit_web_view_evaluate_javascript(chromeView, switchTab, -1, nullptr, nullptr, nullptr, eval_finished, nullptr);
     g_timeout_add(2500, auto_test_final, nullptr);
