@@ -150,3 +150,19 @@ html, body {
     background: var(--bb-bg);
     color: var(--bb-text);
 }
+
+/* Thin load-progress line above the action bar. */
+.progress {
+    position: absolute;
+    left: 0;
+    bottom: var(--bb-action-bar-height);
+    height: 3px;
+    background: var(--bb-accent);
+    transition: width var(--bb-duration-fast) linear;
+}
+
+.security-icon {
+    flex: none;
+    padding-left: 14px;
+    font-size: var(--bb-font-s);
+}

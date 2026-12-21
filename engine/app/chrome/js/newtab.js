@@ -19,6 +19,7 @@ function show(visible) {
     if (!section)
         return;
     section.hidden = !visible;
+    document.documentElement.dataset.newtab = visible ? 'shown' : 'hidden';
 }
 
 function renderShortcuts() {
@@ -58,9 +59,11 @@ export function init() {
     section = document.getElementById('newtab');
     recent = document.getElementById('newtab-recent');
     renderShortcuts();
-    tabs.onChange(() => {
+    const render = () => {
         const tab = tabs.active();
         show(!tab || !tab.url);
         renderRecent();
-    });
+    };
+    tabs.onChange(render);
+    render();
 }

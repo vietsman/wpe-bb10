@@ -8,6 +8,9 @@ let go;
 let clear;
 let back;
 let forward;
+let reload;
+let security;
+let progress;
 
 function normalize(value) {
     const text = value.trim();
@@ -49,6 +52,21 @@ function sync() {
     const title = document.getElementById('title-bar-title');
     if (title)
         title.textContent = tab ? (tab.title || tab.url || '') : '';
+
+    const loading = !!(tab && tab.loading);
+    if (reload) {
+        reload.textContent = loading ? '\u2715' : '\u21BB';
+        reload.setAttribute('aria-label', loading ? 'Stop' : 'Reload');
+    }
+    if (progress) {
+        progress.hidden = !loading;
+        progress.style.width = loading ? Math.round((tab.progress || 0) * 100) + '%' : '0%';
+    }
+    if (security) {
+        const secure = !!(tab && /^https:/i.test(tab.url || ''));
+        security.hidden = !secure;
+        security.textContent = secure ? '\uD83D\uDD12' : '';
+    }
 }
 
 export function initNavigation() {
@@ -57,6 +75,9 @@ export function initNavigation() {
     clear = document.getElementById('clear');
     back = document.getElementById('back');
     forward = document.getElementById('forward');
+    reload = document.getElementById('reload');
+    security = document.getElementById('security');
+    progress = document.getElementById('progress');
     if (!input || !go)
         return;
 
@@ -69,6 +90,9 @@ export function initNavigation() {
     });
     input.addEventListener('input', () => {
         clear.hidden = !input.value;
+    });
+    input.addEventListener('focus', () => {
+        input.select();
     });
     clear.addEventListener('click', () => {
         input.value = '';
@@ -85,6 +109,14 @@ export function initNavigation() {
         if (tab)
             post('goForward', tab.id);
     });
+    if (reload) {
+        reload.addEventListener('click', () => {
+            const tab = tabs.active();
+            if (!tab)
+                return;
+            post(tab.loading ? 'stop' : 'reload', tab.id);
+        });
+    }
     tabs.onChange(sync);
     sync();
 }

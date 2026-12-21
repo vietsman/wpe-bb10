@@ -485,7 +485,10 @@ static gboolean auto_test_final(gpointer)
     const char* probe =
         "JSON.stringify({tabs: window.__tabs || null,"
         "tabbar: document.documentElement.dataset.tabbar || null,"
-        "newtab: document.documentElement.dataset.newtab || null})";
+        "newtab: document.documentElement.dataset.newtab || null,"
+        "reload: !!document.getElementById('reload'),"
+        "security: !!document.getElementById('security'),"
+        "progress: !!document.getElementById('progress')})";
     webkit_web_view_evaluate_javascript(chromeView, probe, -1, nullptr, nullptr, nullptr, eval_finished, nullptr);
     return G_SOURCE_REMOVE;
 }
@@ -500,7 +503,8 @@ static gboolean auto_test_reply(gpointer)
     const char* switchTab =
         "const row = document.querySelector('.tab-row:not(.selected)');"
         "if (row) row.click();"
-        "window.webkit.messageHandlers.brochure.postMessage({method:'listTabs'});";
+        "window.webkit.messageHandlers.brochure.postMessage({method:'listTabs'});"
+        "0;";
     webkit_web_view_evaluate_javascript(chromeView, switchTab, -1, nullptr, nullptr, nullptr, eval_finished, nullptr);
     g_timeout_add(2500, auto_test_final, nullptr);
 
@@ -657,6 +661,18 @@ int main(int argc, char** argv)
 
     if (g_getenv("BROCHURE_AUTOTEST"))
         g_timeout_add_seconds(4, auto_test, nullptr);
+
+    // Live state for the chrome while a page loads (progress, title, back/forward).
+    g_timeout_add(500, +[](gpointer) -> gboolean {
+        Tab* tab = active_tab();
+        if (tab) {
+            tab_refresh(tab);
+            gchar* json = tab_json(tab);
+            reply_json("tabState", json);
+            g_free(json);
+        }
+        return G_SOURCE_CONTINUE;
+    }, nullptr);
 
     GMainLoop* loop = g_main_loop_new(nullptr, FALSE);
     g_unix_signal_add(SIGTERM, +[](gpointer userData) -> gboolean {

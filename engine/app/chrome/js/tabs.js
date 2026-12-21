@@ -65,6 +65,8 @@ export function close(id) {
     if (activeId === id)
         activeId = tabs.length ? tabs[0].id : 0;
     notify();
+    // The native list is authoritative; reconcile after the close.
+    post('listTabs');
 }
 
 export function activate(id) {
@@ -92,5 +94,8 @@ export function init() {
             return;
         for (const tab of list)
             upsert(tab);
+    });
+    onReply('tabState', (tab) => {
+        upsert(tab);
     });
 }
