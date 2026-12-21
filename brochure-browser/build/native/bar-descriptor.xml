@@ -1,0 +1,54 @@
+<qnx>
+    <id>ca.brewberry.brochure</id>
+    <name>
+        <text xml:lang="en">Brochure</text>
+    </name>
+    <icon>
+        <image>app_icon_browser.png</image>
+    </icon>
+    <versionNumber>1.0.1</versionNumber>
+    <buildId>1</buildId>
+    <description>Brochure: a browser for BlackBerry 10</description>
+    <author>Brochure</author>
+    <asset type="Qnx/Elf" entry="true">browser</asset>
+    <asset path="chrome">chrome</asset>
+    <asset path="resources.rx">resources.rx</asset>
+    <asset path="app_icon_browser.png">app_icon_browser.png</asset>
+    <asset path="ca_browser.png">ca_browser.png</asset>
+    <asset path="ca_browser_private.png">ca_browser_private.png</asset>
+    <entryPointType>Qnx/WebKit</entryPointType>
+    <initialWindow>
+        <autoOrients>true</autoOrients>
+        <systemChrome>none</systemChrome>
+        <transparent>true</transparent>
+    </initialWindow>
+    <env var="WK_ENABLE_SYMBOLIC_LINK_RESOLUTION_FOR_SECURITY_ORIGIN" value="true" />
+    <permission system="true">run_native</permission>
+    <permission>run_when_backgrounded</permission>
+    <permission>access_location_services</permission>
+    <permission>use_camera</permission>
+    <permission>record_audio</permission>
+    <permission>access_shared</permission>
+    <permission>access_internet</permission>
+    <permission>post_notification</permission>
+    <action>post_notification</action>
+    <invoke-target id="ca.brewberry.brochure">
+        <invoke-target-type>application</invoke-target-type>
+        <icon>
+            <image>ca_browser.png</image>
+        </icon>
+        <filter>
+            <action>bb.action.OPEN</action>
+            <mime-type>*</mime-type>
+            <property var="uris" value="http:,https:,ftp:,rtsp:,websearch:"/>
+        </filter>
+        <filter>
+            <action>bb.action.OPEN</action>
+            <mime-type>text/html</mime-type>
+            <mime-type>application/xhtml+xml</mime-type>
+            <mime-type>image/svg+xml</mime-type>
+            <property var="uris" value="file://"/>
+            <property var="exts" value="htm,html,xhtml,svg"/>
+        </filter>
+    </invoke-target>
+</qnx>

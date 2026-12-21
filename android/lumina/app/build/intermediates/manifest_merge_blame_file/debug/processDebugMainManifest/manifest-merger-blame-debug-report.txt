@@ -1,0 +1,65 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="ca.brewberry.brochure"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="23"
+8-->INJECTED
+9        android:targetSdkVersion="32" />
+9-->INJECTED
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:4:5-67
+11-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:4:22-64
+12    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+12-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:5:5-79
+12-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:5:22-76
+13
+14    <application
+14-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:7:5-27:19
+15        android:allowBackup="false"
+15-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:8:9-36
+16        android:debuggable="true"
+17        android:extractNativeLibs="true"
+17-->INJECTED
+18        android:hardwareAccelerated="true"
+18-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:9:9-43
+19        android:icon="@drawable/app_icon"
+19-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:10:9-42
+20        android:label="@string/app_name"
+20-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:11:9-41
+21        android:supportsRtl="true"
+21-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:12:9-35
+22        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+22-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:14:9-77
+23        android:usesCleartextTraffic="true" >
+23-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:13:9-44
+24        <activity
+24-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:16:9-26:20
+25            android:name="ca.brewberry.brochure.BrochureActivity"
+25-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:17:13-45
+26            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density|fontScale"
+26-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:18:13-151
+27            android:exported="true"
+27-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:19:13-36
+28            android:launchMode="singleTask"
+28-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:20:13-44
+29            android:windowSoftInputMode="adjustNothing" >
+29-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:21:13-56
+30            <intent-filter>
+30-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:22:13-25:29
+31                <action android:name="android.intent.action.MAIN" />
+31-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:23:17-69
+31-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:23:25-66
+32
+33                <category android:name="android.intent.category.LAUNCHER" />
+33-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:24:17-77
+33-->/Users/alex/Documents/Browser10/android/lumina/app/src/main/AndroidManifest.xml:24:27-74
+34            </intent-filter>
+35        </activity>
+36    </application>
+37
+38</manifest>

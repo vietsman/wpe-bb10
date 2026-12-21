@@ -1,0 +1,9 @@
+Application-Name: Browser
+
+Entry-Point-Localization: Browser
+Entry-Point-Name: Blaaier
+Entry-Point-Key: e1
+
+Invoke-Target-Key: sys.browser
+
+Invoke-Target-Key: sys.browser.personal

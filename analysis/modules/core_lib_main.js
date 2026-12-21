@@ -1,0 +1,1 @@
+define("core/lib/main",["require","exports","module","./rpc/rpc.view","./core","./automation/main"],function(e){window.wp||(window.wp={}),window.wp.view||(window.wp.view={}),window.wp.view.rpc=e("./rpc/rpc.view"),window.wp.core=e("./core"),window.wp.core.automation=e("./automation/main")})

@@ -1,0 +1,30 @@
+--- a/Source/WebCore/platform/graphics/PlatformDisplay.cpp
++++ b/Source/WebCore/platform/graphics/PlatformDisplay.cpp
+@@ -24,6 +24,10 @@
+  */
+ 
+ #include "config.h"
++
++#if OS(QNX)
++#include <dlfcn.h>
++#endif
+ #include "PlatformDisplay.h"
+ 
+ #include "BitmapTexturePool.h"
+@@ -66,6 +70,16 @@
+ 
+ PlatformDisplay& PlatformDisplay::sharedDisplay()
+ {
++#if OS(QNX)
++    if (!s_sharedDisplay) {
++        Dl_info info;
++        void* caller = __builtin_return_address(0);
++        if (dladdr(caller, &info) && info.dli_fname)
++            WTFLogAlways("PlatformDisplay::sharedDisplay: no display, caller %s + 0x%lx", info.dli_fname, static_cast<unsigned long>(reinterpret_cast<uintptr_t>(caller) - reinterpret_cast<uintptr_t>(info.dli_fbase)));
++        else
++            WTFLogAlways("PlatformDisplay::sharedDisplay: no display, caller %p", caller);
++    }
++#endif
+     RELEASE_ASSERT(s_sharedDisplay);
+     return *s_sharedDisplay;
+ }

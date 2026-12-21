@@ -1,0 +1,1 @@
+define("iris/error",function(e,t,n){n.exports={wrap:function(e,t){return function(){try{return e.apply(null,arguments)}catch(n){var i="";void 0!==t&&(i=' (during "'+(t>=0?arguments[t]:t)+'")'),console.error(n.name+": "+n.message+i),console.log(n&&n.stack||n)}}},wrapAll:function(e,t){for(var i in e)"function"==typeof e[i]&&(e[i]=n.exports.wrap(e[i],t?t+i:i))}}})

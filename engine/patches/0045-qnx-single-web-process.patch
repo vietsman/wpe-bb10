@@ -1,0 +1,14 @@
+--- a/Source/WebKit/UIProcess/API/glib/WebKitWebContext.cpp
++++ b/Source/WebKit/UIProcess/API/glib/WebKitWebContext.cpp
+@@ -442,6 +442,7 @@
+ #if OS(QNX)
+-    // BB10 has a 2 GB address space shared with the UI and network processes and
+-    // the QNX launcher is only reliable for one UI-process WebProcess at a time.
+-    // Keep every WebKitWebView in the same WebProcess.
+-    configuration->setUsesSingleWebProcess(true);
++    // BB10 has a 2 GB address space shared with the UI and network processes.
++    // One shared WebProcess is the stable default.  Multi-process is opt-in
++    // with BB10_WEBKIT_MULTI_PROCESS=1 while it is being validated on device.
++    if (!g_getenv("BB10_WEBKIT_MULTI_PROCESS"))
++        configuration->setUsesSingleWebProcess(true);
+ #endif

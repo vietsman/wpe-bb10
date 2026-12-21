@@ -1,0 +1,17 @@
+<qnx>
+    <id>io.github.browser10.owner</id>
+    <name><text xml:lang="en">Browser10 Owner</text></name>
+    <icon><image>app_icon.png</image></icon>
+    <versionNumber>0.0.1</versionNumber>
+    <buildId>4</buildId>
+    <description>Browser10 platform owner: window group and touch session</description>
+    <author>Browser10</author>
+    <asset type="Qnx/Elf" entry="true">browser</asset>
+    <asset path="app_icon.png">app_icon.png</asset>
+    <entryPointType>Qnx/Elf</entryPointType>
+    <initialWindow><autoOrients>true</autoOrients><systemChrome>none</systemChrome><transparent>true</transparent></initialWindow>
+    <permission system="true">run_native</permission>
+    <permission>run_when_backgrounded</permission>
+    <permission>access_shared</permission>
+    <permission>access_internet</permission>
+</qnx>

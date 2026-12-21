@@ -1,0 +1,1266 @@
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/WPEDisplayBB10.h
+@@ -0,0 +1,46 @@
++/*
++ * Copyright (C) 2026 Browser10 project
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#pragma once
++
++#if !defined(__WPE_BB10_H_INSIDE__) && !defined(BUILDING_WEBKIT)
++#error "Only <wpe/bb10/wpe-bb10.h> can be included directly."
++#endif
++
++#include <glib-object.h>
++#include <wpe/wpe-platform.h>
++
++G_BEGIN_DECLS
++
++#define WPE_TYPE_DISPLAY_BB10 (wpe_display_bb10_get_type())
++WPE_API G_DECLARE_FINAL_TYPE(WPEDisplayBB10, wpe_display_bb10, WPE, DISPLAY_BB10, WPEDisplay)
++
++/* @group_name is the Screen window group of the host (Cascades
++ * ForeignWindowControl::windowGroup), or NULL to create a top-level
++ * SCREEN_APPLICATION_WINDOW. @window_id is an optional ID string used by the
++ * host to identify the page window. */
++WPE_API WPEDisplay* wpe_display_bb10_new(const char* group_name, const char* window_id, GError** error);
++
++G_END_DECLS
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/WPEDisplayBB10.cpp
+@@ -0,0 +1,238 @@
++/*
++ * Copyright (C) 2026 Browser10 project
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "WPEDisplayBB10.h"
++
++#include "WPEDisplayBB10Private.h"
++#include "WPEEGLError.h"
++#include "WPEExtensions.h"
++#include "WPEScreenBB10.h"
++#include "WPEToplevelBB10.h"
++#include "WPEViewBB10.h"
++#include <stdlib.h>
++#include <string.h>
++#include <wtf/glib/GRefPtr.h>
++#include <wtf/glib/WTFGType.h>
++#include <wtf/text/CString.h>
++
++struct _WPEDisplayBB10Private {
++    screen_context_t context { nullptr };
++    screen_display_t screenDisplay { nullptr };
++    int width { 0 };
++    int height { 0 };
++    int physicalWidth { 0 };
++    int physicalHeight { 0 };
++    CString groupName;
++    CString windowId;
++    GRefPtr<WPEScreen> screen;
++};
++
++WEBKIT_DEFINE_FINAL_TYPE_WITH_CODE(WPEDisplayBB10, wpe_display_bb10, WPE_TYPE_DISPLAY, WPEDisplay,
++    wpeEnsureExtensionPointsRegistered();
++    g_io_extension_point_implement(WPE_DISPLAY_EXTENSION_POINT_NAME, g_define_type_id, "bb10", 0))
++
++static void wpeDisplayBB10Constructed(GObject* object)
++{
++    G_OBJECT_CLASS(wpe_display_bb10_parent_class)->constructed(object);
++
++    auto* priv = WPE_DISPLAY_BB10(object)->priv;
++    int width = 720;
++    int height = 720;
++    if (const char* value = g_getenv("BB10_SCREEN_WIDTH"))
++        width = atoi(value);
++    if (const char* value = g_getenv("BB10_SCREEN_HEIGHT"))
++        height = atoi(value);
++    if (width <= 0)
++        width = 720;
++    if (height <= 0)
++        height = 720;
++    priv->width = width;
++    priv->height = height;
++
++    priv->screen = adoptGRef(WPE_SCREEN(g_object_new(WPE_TYPE_SCREEN_BB10, "id", static_cast<guint>(1), nullptr)));
++    wpe_screen_set_position(priv->screen.get(), 0, 0);
++    wpe_screen_set_size(priv->screen.get(), width, height);
++    wpe_screen_set_physical_size(priv->screen.get(), 60, 60);
++    wpe_screen_set_refresh_rate(priv->screen.get(), 60000);
++}
++
++static void wpeDisplayBB10Dispose(GObject* object)
++{
++    auto* priv = WPE_DISPLAY_BB10(object)->priv;
++    priv->screen = nullptr;
++    if (priv->context) {
++        screen_destroy_context(priv->context);
++        priv->context = nullptr;
++    }
++    G_OBJECT_CLASS(wpe_display_bb10_parent_class)->dispose(object);
++}
++
++static gboolean wpeDisplayBB10Connect(WPEDisplay* display, GError** error)
++{
++    auto* priv = WPE_DISPLAY_BB10(display)->priv;
++    if (priv->context)
++        return TRUE;
++
++    if (screen_create_context(&priv->context, SCREEN_APPLICATION_CONTEXT) != 0) {
++        g_set_error_literal(error, WPE_DISPLAY_ERROR, WPE_DISPLAY_ERROR_CONNECTION_FAILED,
++            "Failed to create the Screen context");
++        priv->context = nullptr;
++        return FALSE;
++    }
++
++    int displayCount = 0;
++    screen_get_context_property_iv(priv->context, SCREEN_PROPERTY_DISPLAY_COUNT, &displayCount);
++    if (displayCount <= 0) {
++        g_set_error_literal(error, WPE_DISPLAY_ERROR, WPE_DISPLAY_ERROR_CONNECTION_FAILED,
++            "Screen reported no displays");
++        screen_destroy_context(priv->context);
++        priv->context = nullptr;
++        return FALSE;
++    }
++
++    g_autofree screen_display_t* displays = g_new0(screen_display_t, displayCount);
++    screen_get_context_property_pv(priv->context, SCREEN_PROPERTY_DISPLAYS, reinterpret_cast<void**>(displays));
++    priv->screenDisplay = displays[0];
++
++    int size[2] = { 0, 0 };
++    screen_get_display_property_iv(priv->screenDisplay, SCREEN_PROPERTY_SIZE, size);
++    priv->width = size[0];
++    priv->height = size[1];
++
++    int physicalSize[2] = { 0, 0 };
++    screen_get_display_property_iv(priv->screenDisplay, SCREEN_PROPERTY_PHYSICAL_SIZE, physicalSize);
++    priv->physicalWidth = physicalSize[0];
++    priv->physicalHeight = physicalSize[1];
++
++    if (priv->width > 0 && priv->height > 0)
++        wpe_screen_set_size(priv->screen.get(), priv->width, priv->height);
++    wpe_screen_set_physical_size(priv->screen.get(),
++        priv->physicalWidth > 0 ? priv->physicalWidth : 60,
++        priv->physicalHeight > 0 ? priv->physicalHeight : 60);
++
++    return TRUE;
++}
++
++static WPEView* wpeDisplayBB10CreateView(WPEDisplay* display)
++{
++    return WPE_VIEW(g_object_new(WPE_TYPE_VIEW_BB10, "display", display, nullptr));
++}
++
++static WPEToplevel* wpeDisplayBB10CreateToplevel(WPEDisplay* display, guint)
++{
++    return WPE_TOPLEVEL(g_object_new(WPE_TYPE_TOPLEVEL_BB10, "display", display, nullptr));
++}
++
++static gpointer wpeDisplayBB10GetEGLDisplay(WPEDisplay*, GError** error)
++{
++    g_set_error_literal(error, WPE_EGL_ERROR, WPE_EGL_ERROR_NOT_AVAILABLE,
++        "The BB10 Screen display backend does not use EGL");
++    return nullptr;
++}
++
++static guint wpeDisplayBB10GetNScreens(WPEDisplay* display)
++{
++    if (g_getenv("BB10_NO_SCREEN"))
++        return 0;
++    return WPE_DISPLAY_BB10(display)->priv->screen ? 1 : 0;
++}
++
++static WPEScreen* wpeDisplayBB10GetScreen(WPEDisplay* display, guint index)
++{
++    if (index || g_getenv("BB10_NO_SCREEN"))
++        return nullptr;
++    return WPE_DISPLAY_BB10(display)->priv->screen.get();
++}
++
++static gboolean wpeDisplayBB10UseExplicitSync(WPEDisplay*)
++{
++    return FALSE;
++}
++
++static void wpe_display_bb10_class_init(WPEDisplayBB10Class* displayClass)
++{
++    GObjectClass* objectClass = G_OBJECT_CLASS(displayClass);
++    objectClass->constructed = wpeDisplayBB10Constructed;
++    objectClass->dispose = wpeDisplayBB10Dispose;
++
++    WPEDisplayClass* parentClass = WPE_DISPLAY_CLASS(displayClass);
++    parentClass->connect = wpeDisplayBB10Connect;
++    parentClass->create_view = wpeDisplayBB10CreateView;
++    parentClass->create_toplevel = wpeDisplayBB10CreateToplevel;
++    parentClass->get_egl_display = wpeDisplayBB10GetEGLDisplay;
++    parentClass->get_n_screens = wpeDisplayBB10GetNScreens;
++    parentClass->get_screen = wpeDisplayBB10GetScreen;
++    parentClass->use_explicit_sync = wpeDisplayBB10UseExplicitSync;
++}
++
++WPEDisplay* wpe_display_bb10_new(const char* groupName, const char* windowId, GError** error)
++{
++    if (error)
++        *error = nullptr;
++
++    auto* display = WPE_DISPLAY_BB10(g_object_new(WPE_TYPE_DISPLAY_BB10, nullptr));
++    auto* priv = display->priv;
++    if (groupName && *groupName)
++        priv->groupName = CString(groupName);
++    if (windowId && *windowId)
++        priv->windowId = CString(windowId);
++    return WPE_DISPLAY(display);
++}
++
++gboolean wpeDisplayBB10EnsureConnected(WPEDisplay* display)
++{
++    GError* error = nullptr;
++    if (wpe_display_connect(display, &error))
++        return TRUE;
++    g_warning("WPEDisplayBB10: %s", error ? error->message : "failed to connect");
++    g_clear_error(&error);
++    return FALSE;
++}
++
++screen_context_t wpeDisplayBB10GetContext(WPEDisplay* display)
++{
++    return WPE_DISPLAY_BB10(display)->priv->context;
++}
++
++const char* wpeDisplayBB10GetGroupName(WPEDisplay* display)
++{
++    return WPE_DISPLAY_BB10(display)->priv->groupName.data();
++}
++
++const char* wpeDisplayBB10GetWindowId(WPEDisplay* display)
++{
++    return WPE_DISPLAY_BB10(display)->priv->windowId.data();
++}
++
++int wpeDisplayBB10GetWidth(WPEDisplay* display)
++{
++    return WPE_DISPLAY_BB10(display)->priv->width;
++}
++
++int wpeDisplayBB10GetHeight(WPEDisplay* display)
++{
++    return WPE_DISPLAY_BB10(display)->priv->height;
++}
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/WPEDisplayBB10Private.h
+@@ -0,0 +1,37 @@
++/*
++ * Copyright (C) 2026 Browser10 project
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#pragma once
++
++#include "WPEDisplayBB10.h"
++
++#include <screen/screen.h>
++
++screen_context_t wpeDisplayBB10GetContext(WPEDisplay*);
++gboolean wpeDisplayBB10EnsureConnected(WPEDisplay*);
++const char* wpeDisplayBB10GetGroupName(WPEDisplay*);
++const char* wpeDisplayBB10GetWindowId(WPEDisplay*);
++int wpeDisplayBB10GetWidth(WPEDisplay*);
++int wpeDisplayBB10GetHeight(WPEDisplay*);
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/WPEScreenBB10.h
+@@ -0,0 +1,37 @@
++/*
++ * Copyright (C) 2026 Browser10 project
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#pragma once
++
++#include <wpe/WPEDefines.h>
++#include <wpe/WPEScreen.h>
++#include <glib-object.h>
++
++G_BEGIN_DECLS
++
++#define WPE_TYPE_SCREEN_BB10 (wpe_screen_bb10_get_type())
++WPE_API G_DECLARE_FINAL_TYPE(WPEScreenBB10, wpe_screen_bb10, WPE, SCREEN_BB10, WPEScreen)
++
++G_END_DECLS
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/WPEScreenBB10.cpp
+@@ -0,0 +1,116 @@
++/*
++ * Copyright (C) 2026 Browser10 project
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "WPEScreenBB10.h"
++
++#include <wtf/glib/GRefPtr.h>
++#include <wtf/glib/WTFGType.h>
++
++struct _WPEScreenBB10Private {
++    GRefPtr<WPEScreenSyncObserver> syncObserver;
++};
++
++WEBKIT_DEFINE_FINAL_TYPE(WPEScreenBB10, wpe_screen_bb10, WPE_TYPE_SCREEN, WPEScreen)
++
++typedef struct _WPEScreenSyncObserverBB10 WPEScreenSyncObserverBB10;
++typedef struct _WPEScreenSyncObserverBB10Class WPEScreenSyncObserverBB10Class;
++GType wpe_screen_sync_observer_bb10_get_type(void);
++
++struct _WPEScreenSyncObserverBB10Private {
++    GRefPtr<GSource> timer;
++};
++
++struct _WPEScreenSyncObserverBB10Class {
++    WPEScreenSyncObserverClass parent_class;
++};
++
++#define WPE_TYPE_SCREEN_SYNC_OBSERVER_BB10 (wpe_screen_sync_observer_bb10_get_type())
++#define WPE_SCREEN_SYNC_OBSERVER_BB10(obj) (G_TYPE_CHECK_INSTANCE_CAST((obj), WPE_TYPE_SCREEN_SYNC_OBSERVER_BB10, WPEScreenSyncObserverBB10))
++
++WEBKIT_DEFINE_FINAL_TYPE(WPEScreenSyncObserverBB10, wpe_screen_sync_observer_bb10, WPE_TYPE_SCREEN_SYNC_OBSERVER, WPEScreenSyncObserver)
++
++static gboolean wpeScreenSyncObserverBB10Tick(gpointer userData)
++{
++    auto* observer = WPE_SCREEN_SYNC_OBSERVER(userData);
++    auto* observerClass = WPE_SCREEN_SYNC_OBSERVER_GET_CLASS(observer);
++    if (observerClass->sync)
++        observerClass->sync(observer);
++    return G_SOURCE_CONTINUE;
++}
++
++static void wpeScreenSyncObserverBB10Start(WPEScreenSyncObserver* observer)
++{
++    auto* priv = WPE_SCREEN_SYNC_OBSERVER_BB10(observer)->priv;
++    if (priv->timer)
++        return;
++    priv->timer = adoptGRef(g_timeout_source_new(16));
++    g_source_set_name(priv->timer.get(), "WPE bb10 screen vblank");
++    g_source_set_callback(priv->timer.get(), wpeScreenSyncObserverBB10Tick, observer, nullptr);
++    g_source_attach(priv->timer.get(), g_main_context_get_thread_default());
++}
++
++static void wpeScreenSyncObserverBB10Stop(WPEScreenSyncObserver* observer)
++{
++    auto* priv = WPE_SCREEN_SYNC_OBSERVER_BB10(observer)->priv;
++    if (!priv->timer)
++        return;
++    g_source_destroy(priv->timer.get());
++    priv->timer = nullptr;
++}
++
++static void wpeScreenSyncObserverBB10Dispose(GObject* object)
++{
++    wpeScreenSyncObserverBB10Stop(WPE_SCREEN_SYNC_OBSERVER(object));
++    G_OBJECT_CLASS(wpe_screen_sync_observer_bb10_parent_class)->dispose(object);
++}
++
++static void wpe_screen_sync_observer_bb10_class_init(WPEScreenSyncObserverBB10Class* observerClass)
++{
++    GObjectClass* objectClass = G_OBJECT_CLASS(observerClass);
++    objectClass->dispose = wpeScreenSyncObserverBB10Dispose;
++    WPEScreenSyncObserverClass* parentClass = WPE_SCREEN_SYNC_OBSERVER_CLASS(observerClass);
++    parentClass->start = wpeScreenSyncObserverBB10Start;
++    parentClass->stop = wpeScreenSyncObserverBB10Stop;
++}
++
++static void wpeScreenBB10Invalidate(WPEScreen*)
++{
++}
++
++static WPEScreenSyncObserver* wpeScreenBB10GetSyncObserver(WPEScreen* screen)
++{
++    auto* priv = WPE_SCREEN_BB10(screen)->priv;
++    if (!priv->syncObserver)
++        priv->syncObserver = adoptGRef(WPE_SCREEN_SYNC_OBSERVER(g_object_new(WPE_TYPE_SCREEN_SYNC_OBSERVER_BB10, nullptr)));
++    return priv->syncObserver.get();
++}
++
++static void wpe_screen_bb10_class_init(WPEScreenBB10Class* screenClass)
++{
++    WPEScreenClass* parentClass = WPE_SCREEN_CLASS(screenClass);
++    parentClass->invalidate = wpeScreenBB10Invalidate;
++    parentClass->get_sync_observer = wpeScreenBB10GetSyncObserver;
++}
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/WPEToplevelBB10.h
+@@ -0,0 +1,47 @@
++/*
++ * Copyright (C) 2026 Browser10 project
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#pragma once
++
++#if !defined(__WPE_BB10_H_INSIDE__) && !defined(BUILDING_WEBKIT)
++#error "Only <wpe/bb10/wpe-bb10.h> can be included directly."
++#endif
++
++#include <glib-object.h>
++#include <wpe/WPEBufferSHM.h>
++#include <wpe/wpe-platform.h>
++
++G_BEGIN_DECLS
++
++#define WPE_TYPE_TOPLEVEL_BB10 (wpe_toplevel_bb10_get_type())
++WPE_API G_DECLARE_FINAL_TYPE(WPEToplevelBB10, wpe_toplevel_bb10, WPE, TOPLEVEL_BB10, WPEToplevel)
++
++WPE_API void wpe_toplevel_bb10_set_position(WPEToplevel* toplevel, int x, int y);
++WPE_API void wpe_toplevel_bb10_set_visible(WPEToplevel* toplevel, gboolean visible);
++WPE_API void wpe_toplevel_bb10_render_buffer(WPEToplevel* toplevel, WPEBufferSHM* buffer,
++    const WPERectangle* damage_rects, guint n_damage_rects);
++WPE_API gboolean wpe_toplevel_bb10_dump_ppm(WPEToplevel* toplevel, const char* path);
++
++G_END_DECLS
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/WPEToplevelBB10.cpp
+@@ -0,0 +1,343 @@
++/*
++ * Copyright (C) 2026 Browser10 project
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "WPEToplevelBB10.h"
++
++#include "WPEDisplayBB10Private.h"
++#include "WPEViewBB10.h"
++#include <algorithm>
++#include <glib.h>
++#include <stdio.h>
++#include <string.h>
++#include <wtf/glib/WTFGType.h>
++#include <wtf/text/CString.h>
++
++struct _WPEToplevelBB10Private {
++    screen_context_t context { nullptr };
++    screen_window_t window { nullptr };
++    screen_buffer_t buffers[2] { nullptr, nullptr };
++    void* bufferData[2] { nullptr, nullptr };
++    int bufferStride[2] { 0, 0 };
++    int bufferIndex { 0 };
++    int width { 0 };
++    int height { 0 };
++    int x { 0 };
++    int y { 0 };
++    gboolean visible { FALSE };
++    gboolean buffersCreated { FALSE };
++    CString groupName;
++    CString windowId;
++};
++
++WEBKIT_DEFINE_FINAL_TYPE(WPEToplevelBB10, wpe_toplevel_bb10, WPE_TYPE_TOPLEVEL, WPEToplevel)
++
++static void wpeToplevelBB10DestroyBuffers(WPEToplevelBB10* toplevel)
++{
++    auto* priv = toplevel->priv;
++    if (!priv->buffersCreated)
++        return;
++    screen_destroy_window_buffers(priv->window);
++    priv->buffersCreated = FALSE;
++    priv->buffers[0] = priv->buffers[1] = nullptr;
++    priv->bufferData[0] = priv->bufferData[1] = nullptr;
++    priv->bufferStride[0] = priv->bufferStride[1] = 0;
++}
++
++static gboolean wpeToplevelBB10CreateBuffers(WPEToplevelBB10* toplevel, int width, int height)
++{
++    auto* priv = toplevel->priv;
++    if (width <= 0 || height <= 0)
++        return FALSE;
++
++    wpeToplevelBB10DestroyBuffers(toplevel);
++
++    int size[2] = { width, height };
++    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_SIZE, size);
++    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_BUFFER_SIZE, size);
++
++    if (screen_create_window_buffers(priv->window, 2) != 0) {
++        g_warning("WPEToplevelBB10: failed to create window buffers");
++        return FALSE;
++    }
++
++    if (screen_get_window_property_pv(priv->window, SCREEN_PROPERTY_RENDER_BUFFERS,
++            reinterpret_cast<void**>(priv->buffers)) != 0) {
++        g_warning("WPEToplevelBB10: failed to get render buffers");
++        return FALSE;
++    }
++
++    for (int i = 0; i < 2; ++i) {
++        int stride = 0;
++        void* data = nullptr;
++        screen_get_buffer_property_pv(priv->buffers[i], SCREEN_PROPERTY_POINTER, &data);
++        screen_get_buffer_property_iv(priv->buffers[i], SCREEN_PROPERTY_STRIDE, &stride);
++        priv->bufferData[i] = data;
++        priv->bufferStride[i] = stride;
++    }
++
++    priv->buffersCreated = TRUE;
++    priv->width = width;
++    priv->height = height;
++
++    // Start with a black window so nothing uninitialised is shown while the
++    // first frame is being produced.
++    for (int i = 0; i < 2; ++i) {
++        if (priv->bufferData[i] && priv->bufferStride[i])
++            memset(priv->bufferData[i], 0, static_cast<size_t>(priv->bufferStride[i]) * height);
++    }
++    int dirty[4] = { 0, 0, width, height };
++    screen_post_window(priv->window, priv->buffers[0], 1, dirty, 0);
++
++    return TRUE;
++}
++
++static gboolean wpeToplevelBB10EnsureWindow(WPEToplevelBB10* toplevel)
++{
++    auto* priv = toplevel->priv;
++    if (priv->window)
++        return TRUE;
++    if (g_getenv("BB10_NO_WINDOW"))
++        return FALSE;
++
++    auto* display = wpe_toplevel_get_display(WPE_TOPLEVEL(toplevel));
++    if (!wpeDisplayBB10EnsureConnected(display))
++        return FALSE;
++    priv->context = wpeDisplayBB10GetContext(display);
++
++    int windowType = priv->groupName.length() ? SCREEN_CHILD_WINDOW : SCREEN_APPLICATION_WINDOW;
++    if (screen_create_window_type(&priv->window, priv->context, windowType) != 0) {
++        g_warning("WPEToplevelBB10: failed to create the Screen window");
++        priv->window = nullptr;
++        return FALSE;
++    }
++
++    if (priv->windowId.length())
++        screen_set_window_property_cv(priv->window, SCREEN_PROPERTY_ID_STRING,
++            priv->windowId.length(), priv->windowId.data());
++
++    if (priv->groupName.length()) {
++        if (screen_join_window_group(priv->window, priv->groupName.data()) != 0)
++            g_warning("WPEToplevelBB10: failed to join window group '%s'", priv->groupName.data());
++    }
++
++    int usage = SCREEN_USAGE_WRITE | SCREEN_USAGE_NATIVE;
++    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_USAGE, &usage);
++    int format = SCREEN_FORMAT_RGBX8888;
++    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_FORMAT, &format);
++    int sensitivity = SCREEN_SENSITIVITY_TEST;
++    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_SENSITIVITY, &sensitivity);
++    int zorder = 1;
++    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_ZORDER, &zorder);
++
++    if (priv->x || priv->y) {
++        int position[2] = { priv->x, priv->y };
++        screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_POSITION, position);
++    }
++
++    wpeToplevelBB10CreateBuffers(toplevel, priv->width, priv->height);
++
++    if (priv->visible) {
++        int value = 1;
++        screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_VISIBLE, &value);
++    }
++    return TRUE;
++}
++
++static void wpeToplevelBB10Constructed(GObject* object)
++{
++    G_OBJECT_CLASS(wpe_toplevel_bb10_parent_class)->constructed(object);
++
++    auto* toplevel = WPE_TOPLEVEL_BB10(object);
++    auto* priv = toplevel->priv;
++    auto* display = wpe_toplevel_get_display(WPE_TOPLEVEL(object));
++    if (const char* groupName = wpeDisplayBB10GetGroupName(display))
++        priv->groupName = CString(groupName);
++    if (const char* windowId = wpeDisplayBB10GetWindowId(display))
++        priv->windowId = CString(windowId);
++    priv->width = wpeDisplayBB10GetWidth(display);
++    priv->height = wpeDisplayBB10GetHeight(display);
++    if (priv->width <= 0)
++        priv->width = 720;
++    if (priv->height <= 0)
++        priv->height = 720;
++
++    wpe_toplevel_state_changed(WPE_TOPLEVEL(object), WPE_TOPLEVEL_STATE_ACTIVE);
++}
++
++static void wpeToplevelBB10Dispose(GObject* object)
++{
++    auto* priv = WPE_TOPLEVEL_BB10(object)->priv;
++    wpeToplevelBB10DestroyBuffers(WPE_TOPLEVEL_BB10(object));
++    if (priv->window) {
++        screen_destroy_window(priv->window);
++        priv->window = nullptr;
++    }
++    G_OBJECT_CLASS(wpe_toplevel_bb10_parent_class)->dispose(object);
++}
++
++static WPEScreen* wpeToplevelBB10GetScreen(WPEToplevel* toplevel)
++{
++    return wpe_display_get_screen(wpe_toplevel_get_display(toplevel), 0);
++}
++
++static gboolean wpeToplevelBB10Resize(WPEToplevel* toplevel, int width, int height)
++{
++    auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
++    if (width <= 0 || height <= 0)
++        return FALSE;
++
++    priv->width = width;
++    priv->height = height;
++    if (wpeToplevelBB10EnsureWindow(WPE_TOPLEVEL_BB10(toplevel)))
++        wpeToplevelBB10CreateBuffers(WPE_TOPLEVEL_BB10(toplevel), width, height);
++    wpe_toplevel_resized(toplevel, width, height);
++    wpe_toplevel_foreach_view(toplevel, [](WPEToplevel* toplevel, WPEView* view, gpointer) -> gboolean {
++        int w, h;
++        wpe_toplevel_get_size(toplevel, &w, &h);
++        wpe_view_resized(view, w, h);
++        return FALSE;
++    }, nullptr);
++    return TRUE;
++}
++
++static gboolean wpeToplevelBB10SetFullscreen(WPEToplevel* toplevel, gboolean fullscreen)
++{
++    auto state = wpe_toplevel_get_state(toplevel);
++    if (fullscreen)
++        state = static_cast<WPEToplevelState>(state | WPE_TOPLEVEL_STATE_FULLSCREEN);
++    else
++        state = static_cast<WPEToplevelState>(state & ~WPE_TOPLEVEL_STATE_FULLSCREEN);
++    wpe_toplevel_state_changed(toplevel, state);
++    return TRUE;
++}
++
++static void wpe_toplevel_bb10_class_init(WPEToplevelBB10Class* toplevelClass)
++{
++    GObjectClass* objectClass = G_OBJECT_CLASS(toplevelClass);
++    objectClass->constructed = wpeToplevelBB10Constructed;
++    objectClass->dispose = wpeToplevelBB10Dispose;
++
++    WPEToplevelClass* parentClass = WPE_TOPLEVEL_CLASS(toplevelClass);
++    parentClass->get_screen = wpeToplevelBB10GetScreen;
++    parentClass->resize = wpeToplevelBB10Resize;
++    parentClass->set_fullscreen = wpeToplevelBB10SetFullscreen;
++}
++
++void wpe_toplevel_bb10_set_position(WPEToplevel* toplevel, int x, int y)
++{
++    auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
++    priv->x = x;
++    priv->y = y;
++    if (!priv->window)
++        return;
++    int position[2] = { x, y };
++    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_POSITION, position);
++}
++
++void wpe_toplevel_bb10_set_visible(WPEToplevel* toplevel, gboolean visible)
++{
++    auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
++    priv->visible = visible;
++    if (!priv->window)
++        return;
++    int value = visible ? 1 : 0;
++    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_VISIBLE, &value);
++}
++
++void wpe_toplevel_bb10_render_buffer(WPEToplevel* toplevel, WPEBufferSHM* buffer,
++    const WPERectangle*, guint)
++{
++    auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
++    if (!wpeToplevelBB10EnsureWindow(WPE_TOPLEVEL_BB10(toplevel)))
++        return;
++    if (!priv->buffersCreated || !priv->buffers[0])
++        return;
++
++    gsize size = 0;
++    const auto* source = static_cast<const uint8_t*>(g_bytes_get_data(wpe_buffer_shm_get_data(buffer), &size));
++    int sourceStride = wpe_buffer_shm_get_stride(buffer);
++    int width = std::min(wpe_buffer_get_width(WPE_BUFFER(buffer)), priv->width);
++    int height = std::min(wpe_buffer_get_height(WPE_BUFFER(buffer)), priv->height);
++    if (!source || sourceStride <= 0 || width <= 0 || height <= 0)
++        return;
++
++    int index = priv->bufferIndex;
++    auto* destination = static_cast<uint8_t*>(priv->bufferData[index]);
++    int destinationStride = priv->bufferStride[index];
++    if (!destination || destinationStride <= 0)
++        return;
++
++    size_t rowBytes = static_cast<size_t>(width) * 4;
++    for (int y = 0; y < height; ++y)
++        memcpy(destination + static_cast<size_t>(y) * destinationStride,
++            source + static_cast<size_t>(y) * sourceStride, rowBytes);
++
++    int dirty[4] = { 0, 0, width, height };
++    if (!g_getenv("BB10_NO_POST")) {
++        screen_post_window(priv->window, priv->buffers[index], 1, dirty, 0);
++    }
++    priv->bufferIndex = (index + 1) % 2;
++
++    if (!priv->visible)
++        wpe_toplevel_bb10_set_visible(toplevel, TRUE);
++}
++
++
++gboolean wpe_toplevel_bb10_dump_ppm(WPEToplevel* toplevel, const char* path)
++{
++    auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
++    if (!wpeToplevelBB10EnsureWindow(WPE_TOPLEVEL_BB10(toplevel)))
++        return FALSE;
++    if (!priv->buffersCreated || !priv->buffers[0] || !path)
++        return FALSE;
++
++    int rect[4] = { 0, 0, priv->width, priv->height };
++    if (screen_read_window(priv->window, priv->buffers[0], 1, rect, 0) != 0)
++        return FALSE;
++
++    void* data = nullptr;
++    int stride = 0;
++    screen_get_buffer_property_pv(priv->buffers[0], SCREEN_PROPERTY_POINTER, &data);
++    screen_get_buffer_property_iv(priv->buffers[0], SCREEN_PROPERTY_STRIDE, &stride);
++    if (!data || stride <= 0)
++        return FALSE;
++
++    FILE* file = fopen(path, "wb");
++    if (!file)
++        return FALSE;
++    fprintf(file, "P6\n%d %d\n255\n", priv->width, priv->height);
++
++    auto* source = static_cast<const unsigned char*>(data);
++    for (int y = 0; y < priv->height; ++y) {
++        const unsigned char* row = source + static_cast<size_t>(y) * stride;
++        for (int x = 0; x < priv->width; ++x) {
++            unsigned char pixel[3] = { row[x * 4 + 2], row[x * 4 + 1], row[x * 4 + 0] };
++            fwrite(pixel, 1, 3, file);
++        }
++    }
++    fclose(file);
++    return TRUE;
++}
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/WPEViewBB10.h
+@@ -0,0 +1,40 @@
++/*
++ * Copyright (C) 2026 Browser10 project
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#pragma once
++
++#if !defined(__WPE_BB10_H_INSIDE__) && !defined(BUILDING_WEBKIT)
++#error "Only <wpe/bb10/wpe-bb10.h> can be included directly."
++#endif
++
++#include <glib-object.h>
++#include <wpe/wpe-platform.h>
++
++G_BEGIN_DECLS
++
++#define WPE_TYPE_VIEW_BB10 (wpe_view_bb10_get_type())
++WPE_API G_DECLARE_FINAL_TYPE(WPEViewBB10, wpe_view_bb10, WPE, VIEW_BB10, WPEView)
++
++G_END_DECLS
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/WPEViewBB10.cpp
+@@ -0,0 +1,159 @@
++/*
++ * Copyright (C) 2026 Browser10 project
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "WPEViewBB10.h"
++
++#include "WPEToplevelBB10.h"
++#include <wtf/glib/GRefPtr.h>
++#include <wtf/glib/RunLoopSourcePriority.h>
++#include <wtf/glib/WTFGType.h>
++
++struct _WPEViewBB10Private {
++    GRefPtr<GSource> focusSource;
++    GRefPtr<GSource> frameSource;
++    GRefPtr<WPEBuffer> pendingBuffer;
++    GRefPtr<WPEBuffer> committedBuffer;
++};
++
++WEBKIT_DEFINE_FINAL_TYPE(WPEViewBB10, wpe_view_bb10, WPE_TYPE_VIEW, WPEView)
++
++static void wpeViewBB10Constructed(GObject* object)
++{
++    G_OBJECT_CLASS(wpe_view_bb10_parent_class)->constructed(object);
++
++    auto* view = WPE_VIEW(object);
++    auto* priv = WPE_VIEW_BB10(view)->priv;
++    priv->frameSource = adoptGRef(g_idle_source_new());
++    g_source_set_priority(priv->frameSource.get(), RunLoopSourcePriority::RunLoopDispatcher);
++    g_source_set_name(priv->frameSource.get(), "WPE bb10 frame");
++    g_source_set_callback(priv->frameSource.get(), [](gpointer userData) -> gboolean {
++        auto* view = WPE_VIEW(userData);
++        auto* priv = WPE_VIEW_BB10(view)->priv;
++        if (priv->frameSource)
++            g_source_set_ready_time(priv->frameSource.get(), -1);
++        if (priv->committedBuffer)
++            wpe_view_buffer_released(view, priv->committedBuffer.get());
++        priv->committedBuffer = WTF::move(priv->pendingBuffer);
++        if (priv->committedBuffer)
++            wpe_view_buffer_rendered(view, priv->committedBuffer.get());
++        return G_SOURCE_CONTINUE;
++    }, view, nullptr);
++    g_source_attach(priv->frameSource.get(), g_main_context_get_thread_default());
++    g_source_set_ready_time(priv->frameSource.get(), -1);
++
++    g_signal_connect(view, "notify::toplevel", G_CALLBACK(+[](WPEView* view, GParamSpec*, gpointer) {
++        auto* priv = WPE_VIEW_BB10(view)->priv;
++        auto* toplevel = wpe_view_get_toplevel(view);
++        if (!toplevel) {
++            if (priv->focusSource) {
++                g_source_destroy(priv->focusSource.get());
++                priv->focusSource = nullptr;
++            }
++            if (priv->frameSource)
++                g_source_set_ready_time(priv->frameSource.get(), -1);
++            if (priv->pendingBuffer)
++                wpe_view_buffer_released(view, priv->pendingBuffer.get());
++            if (priv->committedBuffer)
++                wpe_view_buffer_released(view, priv->committedBuffer.get());
++            priv->pendingBuffer = nullptr;
++            priv->committedBuffer = nullptr;
++            wpe_view_focus_out(view);
++            wpe_view_unmap(view);
++            return;
++        }
++
++        int width;
++        int height;
++        wpe_toplevel_get_size(toplevel, &width, &height);
++        if (width && height)
++            wpe_view_resized(view, width, height);
++        wpe_view_map(view);
++
++        if (priv->focusSource)
++            return;
++
++        priv->focusSource = adoptGRef(g_idle_source_new());
++        g_source_set_priority(priv->focusSource.get(), RunLoopSourcePriority::RunLoopDispatcher);
++        g_source_set_name(priv->focusSource.get(), "WPE bb10 view focus");
++        g_source_set_callback(priv->focusSource.get(), [](gpointer userData) -> gboolean {
++            auto* view = WPE_VIEW(userData);
++            WPE_VIEW_BB10(view)->priv->focusSource = nullptr;
++            if (wpe_view_get_mapped(view))
++                wpe_view_focus_in(view);
++            return G_SOURCE_REMOVE;
++        }, view, nullptr);
++        g_source_attach(priv->focusSource.get(), g_main_context_get_thread_default());
++    }), nullptr);
++}
++
++static void wpeViewBB10Dispose(GObject* object)
++{
++    auto* priv = WPE_VIEW_BB10(object)->priv;
++    if (priv->frameSource) {
++        g_source_destroy(priv->frameSource.get());
++        priv->frameSource = nullptr;
++    }
++    if (priv->committedBuffer) {
++        wpe_view_buffer_released(WPE_VIEW(object), priv->committedBuffer.get());
++        priv->committedBuffer = nullptr;
++    }
++    if (priv->focusSource) {
++        g_source_destroy(priv->focusSource.get());
++        priv->focusSource = nullptr;
++    }
++    G_OBJECT_CLASS(wpe_view_bb10_parent_class)->dispose(object);
++}
++
++static gboolean wpeViewBB10RenderBuffer(WPEView* view, WPEBuffer* buffer, const WPERectangle* damageRects,
++    guint nDamageRects, GError** error)
++{
++    if (!WPE_IS_BUFFER_SHM(buffer)) {
++        g_set_error_literal(error, WPE_VIEW_ERROR, WPE_VIEW_ERROR_RENDER_FAILED,
++            "The BB10 Screen backend only supports WPEBufferSHM");
++        return FALSE;
++    }
++
++    if (auto* toplevel = wpe_view_get_toplevel(view)) {
++        if (WPE_IS_TOPLEVEL_BB10(toplevel))
++            wpe_toplevel_bb10_render_buffer(toplevel, WPE_BUFFER_SHM(buffer), damageRects, nDamageRects);
++    }
++
++    auto* priv = WPE_VIEW_BB10(view)->priv;
++    priv->pendingBuffer = buffer;
++    if (priv->frameSource)
++        g_source_set_ready_time(priv->frameSource.get(), 0);
++    return TRUE;
++}
++
++static void wpe_view_bb10_class_init(WPEViewBB10Class* viewClass)
++{
++    GObjectClass* objectClass = G_OBJECT_CLASS(viewClass);
++    objectClass->constructed = wpeViewBB10Constructed;
++    objectClass->dispose = wpeViewBB10Dispose;
++
++    WPEViewClass* parentClass = WPE_VIEW_CLASS(viewClass);
++    parentClass->render_buffer = wpeViewBB10RenderBuffer;
++}
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/wpe-bb10.h
+@@ -0,0 +1,34 @@
++/*
++ * Copyright (C) 2026 Browser10 project
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#ifndef __WPE_BB10_H_INSIDE__
++#define __WPE_BB10_H_INSIDE__
++
++#include <wpe/bb10/WPEDisplayBB10.h>
++#include <wpe/bb10/WPEScreenBB10.h>
++#include <wpe/bb10/WPEToplevelBB10.h>
++#include <wpe/bb10/WPEViewBB10.h>
++
++#endif /* __WPE_BB10_H_INSIDE__ */
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/CMakeLists.txt
+@@ -0,0 +1,50 @@
++configure_file(wpe-platform-bb10.pc.in ${CMAKE_BINARY_DIR}/wpe-platform-bb10-${WPE_API_VERSION}.pc @ONLY)
++configure_file(wpe-platform-bb10-uninstalled.pc.in ${CMAKE_BINARY_DIR}/wpe-platform-bb10-${WPE_API_VERSION}-uninstalled.pc @ONLY)
++
++set(WPEPlatformBB10_SOURCES
++    ${WEBKIT_DIR}/WPEPlatform/wpe/bb10/WPEDisplayBB10.cpp
++    ${WEBKIT_DIR}/WPEPlatform/wpe/bb10/WPEScreenBB10.cpp
++    ${WEBKIT_DIR}/WPEPlatform/wpe/bb10/WPEToplevelBB10.cpp
++    ${WEBKIT_DIR}/WPEPlatform/wpe/bb10/WPEViewBB10.cpp
++)
++
++set(WPEPlatformBB10_INSTALLED_HEADERS
++    ${WEBKIT_DIR}/WPEPlatform/wpe/bb10/WPEDisplayBB10.h
++    ${WEBKIT_DIR}/WPEPlatform/wpe/bb10/WPEScreenBB10.h
++    ${WEBKIT_DIR}/WPEPlatform/wpe/bb10/WPEToplevelBB10.h
++    ${WEBKIT_DIR}/WPEPlatform/wpe/bb10/WPEViewBB10.h
++    ${WEBKIT_DIR}/WPEPlatform/wpe/bb10/wpe-bb10.h
++)
++
++set(WPEPlatformBB10_PRIVATE_INCLUDE_DIRECTORIES
++    ${WPEPlatform_PRIVATE_INCLUDE_DIRECTORIES}
++    "${WEBKIT_DIR}/WPEPlatform/wpe/bb10"
++)
++
++add_library(WPEPlatformBB10 OBJECT ${WPEPlatformBB10_SOURCES})
++target_compile_options(WPEPlatformBB10 PRIVATE ${DEVELOPER_MODE_CXX_FLAGS})
++target_include_directories(WPEPlatformBB10 PRIVATE ${WPEPlatformBB10_PRIVATE_INCLUDE_DIRECTORIES})
++target_include_directories(WPEPlatformBB10 SYSTEM PRIVATE ${WPEPlatform_SYSTEM_INCLUDE_DIRECTORIES})
++target_link_libraries(WPEPlatformBB10
++    Epoxy::Epoxy
++    GLib::Gio
++    WebKit::WTF
++    XkbCommon::XkbCommon
++    bmalloc
++    screen
++)
++add_dependencies(WPEPlatformBB10 WPEPlatformGeneratedEnumTypesHeader)
++
++set_target_properties(WPEPlatformBB10 PROPERTIES
++    SOURCES_FOR_INTROSPECTION "${WPEPlatformBB10_INSTALLED_HEADERS};${WPEPlatformBB10_SOURCES}"
++)
++
++install(FILES "${CMAKE_BINARY_DIR}/wpe-platform-bb10-${WPE_API_VERSION}.pc"
++        DESTINATION "${LIB_INSTALL_DIR}/pkgconfig"
++        COMPONENT "Development"
++)
++
++install(FILES ${WPEPlatformBB10_INSTALLED_HEADERS}
++        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/wpe-webkit-${WPE_API_VERSION}/wpe-platform/wpe/bb10"
++        COMPONENT "Development"
++)
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/wpe-platform-bb10.pc.in
+@@ -0,0 +1,10 @@
++prefix=@CMAKE_INSTALL_PREFIX@
++exec_prefix=${prefix}
++libdir=@LIB_INSTALL_DIR@
++includedir=${prefix}/include
++
++Name: WPE BB10 Screen Platform
++Description: BlackBerry 10 Screen platform implementation for WPE WebKit
++URL: https://wpewebkit.org
++Version: @PROJECT_VERSION@
++Requires: wpe-platform-@WPE_API_VERSION@
+--- /dev/null
++++ b/Source/WebKit/WPEPlatform/wpe/bb10/wpe-platform-bb10-uninstalled.pc.in
+@@ -0,0 +1,10 @@
++prefix=@CMAKE_INSTALL_PREFIX@
++exec_prefix=${prefix}
++libdir=@LIB_INSTALL_DIR@
++includedir=${prefix}/include
++
++Name: WPE BB10 Screen Platform
++Description: BlackBerry 10 Screen platform implementation for WPE WebKit (uninstalled)
++URL: https://wpewebkit.org
++Version: @PROJECT_VERSION@
++Requires: wpe-platform-@WPE_API_VERSION@-uninstalled
+--- a/Source/cmake/OptionsWPE.cmake
++++ b/Source/cmake/OptionsWPE.cmake
+@@ -105,6 +105,7 @@
+ WEBKIT_OPTION_DEFINE(ENABLE_WPE_PLATFORM "Whether to enable the WPEPlatform library" PUBLIC ON)
+ WEBKIT_OPTION_DEFINE(ENABLE_WPE_PLATFORM_DRM "Whether to enable support for DRM platform" PUBLIC ON)
+ WEBKIT_OPTION_DEFINE(ENABLE_WPE_PLATFORM_HEADLESS "Whether to enable support for headless platform" PUBLIC ON)
++WEBKIT_OPTION_DEFINE(ENABLE_WPE_PLATFORM_BB10 "Whether to enable support for the BlackBerry 10 Screen platform" PUBLIC OFF)
+ WEBKIT_OPTION_DEFINE(ENABLE_WPE_PLATFORM_WAYLAND "Whether to enable support for Wayland platform" PUBLIC ON)
+ WEBKIT_OPTION_DEFINE(ENABLE_WPE_LEGACY_API "Whether to enable the WPE legacy API (libwpe)" PUBLIC ON)
+ WEBKIT_OPTION_DEFINE(ENABLE_WPE_QT_API "Whether to enable support for the Qt/QML plugin" PUBLIC ${ENABLE_DEVELOPER_MODE})
+@@ -323,6 +324,11 @@
+         set(WPE_PLATFORM_HEADLESS ON)
+     endif ()
+ 
++    if (ENABLE_WPE_PLATFORM_BB10)
++        SET_AND_EXPOSE_TO_BUILD(ENABLE_WPE_PLATFORM_BB10 ON)
++        set(WPE_PLATFORM_BB10 ON)
++    endif ()
++
+     if (ENABLE_WPE_PLATFORM_WAYLAND)
+         find_package(Wayland 1.20 REQUIRED)
+         find_package(WaylandProtocols 1.24 REQUIRED)
+@@ -342,6 +348,7 @@
+ else ()
+     SET_AND_EXPOSE_TO_BUILD(ENABLE_WPE_PLATFORM_DRM OFF)
+     SET_AND_EXPOSE_TO_BUILD(ENABLE_WPE_PLATFORM_HEADLESS OFF)
++    SET_AND_EXPOSE_TO_BUILD(ENABLE_WPE_PLATFORM_BB10 OFF)
+     SET_AND_EXPOSE_TO_BUILD(ENABLE_WPE_PLATFORM_WAYLAND OFF)
+ endif ()
+ 
+--- a/Source/WebKit/WPEPlatform/CMakeLists.txt
++++ b/Source/WebKit/WPEPlatform/CMakeLists.txt
+@@ -166,6 +166,11 @@
+     list(APPEND WPEPlatform_LIBRARIES WPEPlatformHeadless)
+ endif ()
+ 
++if (ENABLE_WPE_PLATFORM_BB10)
++    add_subdirectory(${WEBKIT_DIR}/WPEPlatform/wpe/bb10)
++    list(APPEND WPEPlatform_LIBRARIES WPEPlatformBB10)
++endif ()
++
+ if (ENABLE_WPE_PLATFORM_WAYLAND)
+     add_subdirectory(${WEBKIT_DIR}/WPEPlatform/wpe/wayland)
+     list(APPEND WPEPlatform_LIBRARIES WPEPlatformWayland)
+--- a/Source/WebKit/PlatformWPE.cmake
++++ b/Source/WebKit/PlatformWPE.cmake
+@@ -553,6 +553,13 @@
+         endif ()
+     endif ()
+ 
++    if (ENABLE_WPE_PLATFORM_BB10)
++        list(APPEND WebKit_PRIVATE_LIBRARIES WPEPlatformBB10)
++        if (_old_cmake_swift_needs_explicit_objects)
++            list(APPEND WebKit_PRIVATE_LIBRARIES "$<TARGET_OBJECTS:WPEPlatformBB10>")
++        endif ()
++    endif ()
++
+     if (ENABLE_WPE_PLATFORM_WAYLAND)
+         list(APPEND WebKit_PRIVATE_LIBRARIES WPEPlatformWayland)
+         if (_old_cmake_swift_needs_explicit_objects)

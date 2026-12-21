@@ -1,0 +1,13 @@
+bb10-engine: main
+bb10-engine: creating display
+bb10-engine: display=1ccce0
+bb10-engine: JSC heap caps gcMaxHeapSize=67108864 maxHeapMultiple=0
+bb10-engine: creating settings
+bb10-engine: listening on 127.0.0.1:8765
+bb10-engine: input forwarding on 127.0.0.1:8766
+bb10-engine: client log: chrome setZOrder 3
+bb10-engine: client log: chrome z=3 handle=281660824 group=1599409943-72147001-1-bb-wk-win-group
+bb10-engine: view 1 touch input session created
+bb10-engine: view 1 screen input thread started
+bb10-engine: view 1 z-order 1
+WPEToplevelBB10: post 720x690 rc=0 visible=1 z=1

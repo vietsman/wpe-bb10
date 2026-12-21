@@ -1,0 +1,1 @@
+define("iris/focus",function(e,t,n){var i,r=[];i={push:function(e){r.push(e)},pop:function(){var e=r.pop();e&&e.focus()}},n.exports=i})

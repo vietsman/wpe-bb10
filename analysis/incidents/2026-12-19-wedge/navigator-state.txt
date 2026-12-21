@@ -1,0 +1,26 @@
+@state
+[n]backlightTimeoutSeconds:n:0
+[n]bedsideMode:b:false
+[n]curr_window::com.textmeow.bb10.testRel_xtmeow_bb104bbb59d3
+[n]eOwner::Nav
+[n]ePage::RunningApps
+[n]fullscreen::81678440
+[n]homescreen::ready
+[n]idleMode::not idle
+[n]invokeData:n:47256209
+[n]isDeviceLocked::notLocked
+[n]isNavMode:b:true
+[n]isWallpaperLocked:b:false
+[n]launch_queue_size:n:0
+[n]memory_level:n:0
+[n]navzorder:n:100
+[n]orientation::top_up
+[n]perimeter_fs::hybrid
+[n]perimeter_viewer::
+[n]pooled_apps_size:n:2
+[n]pooled_cards_size:n:2
+[n]running_apps_size:n:20
+view::personal
+[n]viewers::
+[n]windows_queue_size:n:0
+[n]windows_size:n:1

@@ -1,0 +1,870 @@
+Archive-Manifest-Version: 1.5
+Archive-Created-By: BlackBerry WebKit BAR Packager 1.11
+
+Package-Type: application
+Package-Author: Research In Motion Limited
+Package-Author-Id: gYAAgNpMbwE-hW4khx0h8BidUeI
+Package-Name: sys.browser
+Package-Id: gYABgJYFHAzbeFMPCCpYWBtHAm0
+Package-Version: 10.3.3.16
+Package-Version-Id: gYACgPoIKqpPWSlD4LvsfTxSZ4E
+Package-Architecture: armle-v7
+Package-Locale: en,ar,ca,cs,da,de,el,en_GB,es,eu,fi,fr,gl,he,hi,hr,hu,id,it,ja,kl,ko,nb,nl,pl,pt,pt_BR,ro,ru,sv,th,tr,vi,zh_CN,zh_TW,af,ms
+Package-Author-Certificate-Hash: EpKB7Di7mrWl9rhqx1lQBexZDwlSBK_8PBLUBpWmI6fqa0hgI0uhw3HkL86_K0Xvz2NLG01Tzall60XyX0UWIw
+Package-Issue-Date: 2016-06-29T22:53:37Z
+
+Application-Name: Browser
+Application-Id: gYADgFyhOr1hmEC7rDWNrIE4bRQ
+Application-Description: The BlackBerry Browser
+Application-Version: 10.3.3.16
+Application-Version-Id: gYAEgNkavmfACLqk5XoiFxROKf0
+Application-Requires-System: BlackBerry 10/10.0.9.0
+Application-Development-Mode: false
+
+Entry-Point-Name: Browser
+Entry-Point-Key: e1
+Entry-Point: WK_ENABLE_SYMBOLIC_LINK_RESOLUTION_FOR_SECURITY_ORIGIN=true app/native/browser
+Entry-Point-Type: Qnx/WebKit
+Entry-Point-Icon: native/app_icon_browser.png
+Entry-Point-Orientation: auto
+Entry-Point-User-Actions: run_when_backgrounded,access_location_services,use_camera,record_audio,access_shared,access_internet,post_notification,gain_oma_fl_group,access_oma_fl_write_personal,access_oma_fl_write_enterprise,access_bbjma_data,access_carrier_browser,access_cclagent_servic
+ e,access_dialog_system_control,use_certmgr_server,access_wifi_limited,access_managed_credentials,read_multimedia_settings,access_asr_appservice,use_notify_system,public_access_security_level
+Entry-Point-System-Actions: run_native,permanent
+
+Invoke-Target-Key: sys.browser
+Invoke-Target-Icon: {96x96}native/ca_browser.png
+Invoke-Target-Entry-Point-Ref: e1
+Invoke-Target-Type: application
+Invoke-Target-Filter: actions=bb.action.OPEN;types=*;uris=http:,https:,ftp:,rtsp:,websearch:;
+Invoke-Target-Filter: actions=bb.action.OPEN;types=text/html,application/xhtml+xml,image/svg+xml;uris=file://;exts=htm,html,xhtml,svg;
+
+Invoke-Target-Key: sys.browser.personal
+Invoke-Target-Label: Personal Browser
+Invoke-Target-Icon: {96x96}native/ca_browser.png
+Invoke-Target-Entry-Point-Ref: e1
+Invoke-Target-Type: application
+Invoke-Target-Filter: actions=bb.action.OPEN;types=*;uris=http:,https:,ftp:,rtsp:;perimeter=enterprise;
+
+Archive-Asset-Name: native/app_icon_browser.png
+Archive-Asset-SHA-512-Digest: X8hoDkPsvHndXy0ZQnbFycMySIBJMHBbiXEgIdUH6lB2DDvr-vyp22LIwmjcnaoPAlVvusXDQZBBBs0b9k9_jQ
+
+Archive-Asset-Name: native/ca_browser.png
+Archive-Asset-SHA-512-Digest: eB6Ff_ABd6YpEBKsypMbBmFU-w6EM7rwx0fu07dIC4Lfwb4QHfSvb4m7xNEkF8cjnyYZGHompYgi9jKxToG_aw
+
+Archive-Asset-Name: native/ca_browser_private.png
+Archive-Asset-SHA-512-Digest: tT9YJm-dqJgtYsDNM0btZjM0pS2AwM_YDFo7t70XUm6YI_ZsMGKYaL44eL7f0gv3Lg7nEZxazjYMZ2n-00lUTg
+
+Archive-Asset-Name: native/browser
+Archive-Asset-SHA-512-Digest: CYPydRbfb4pP3WyQ7wM22zrbUdK6iraid6Bd6W8owCtZGQNpQKQ8QruILgdl5G2DTJ8CiDmHlY12jM9k-NLiyQ
+Archive-Asset-Type: Qnx/Elf
+
+Archive-Asset-Name: native/resources.rx
+Archive-Asset-SHA-512-Digest: RwEo1PYb0oOxFYGkhnOIIMUr5O1ISUb5b7wfqmBwrvxdr7CKCzlJNJheBedyUy33YJVM8YieNHqxzRYcYRD2eQ
+
+Archive-Asset-Name: public/bing.png
+Archive-Asset-SHA-512-Digest: FzYAMNI-E70dUfbkAy8WFlj502crtE1lmzsvbdZP7jwF1PVgbR60nyKzOOHYowJyHNYqWwDe0J5PszLapGdo_Q
+
+Archive-Asset-Name: public/google.png
+Archive-Asset-SHA-512-Digest: R6Q4NzpICZBE8izxC581eBEtQwyHCFsjzUhd1jtCv3Q2cOsltw0hcM_bzHeCEVnaA1XY98lkSorX19GNg-og6A
+
+Archive-Asset-Name: public/yahoo.png
+Archive-Asset-SHA-512-Digest: W7X5XVx4KOnPpQziQuut9W57ySvFgv8dEVtDHJFqF16ytbumiqSIRQVdpqIEVP0bwKfkW70rzpGg2-p7RCuNRg
+
+Archive-Asset-Name: native/chrome/LICENSE
+Archive-Asset-SHA-512-Digest: 8VD4P2PrnUMUViC8TGBfUCwGji9hk61GWFVI-dYyiHYI5aw-_80CxX3MaBMwpmYFL1rUMF3B5GFqidZb5tYUAA
+
+Archive-Asset-Name: native/chrome/assets/av_default_history_list_dark.png
+Archive-Asset-SHA-512-Digest: NgCHrRfu8TriwY3qSG2axuipJB3a87GMT93CjyYneeKiMOu02YC5i62zzRxcE8urwnu9GI4LZ7B16y7Pcew48Q
+
+Archive-Asset-Name: native/chrome/assets/default_screenshots/blackberry.png
+Archive-Asset-SHA-512-Digest: 944nuuCLsYdfzytrKxVO_dwLGH3_HJ47KaklPFyySaTaehVdI4S_4CLX72oyORa8qRynuwgTt5SAg1Dj39WHxw
+
+Archive-Asset-Name: native/chrome/assets/ic_overflow_more_white.png
+Archive-Asset-SHA-512-Digest: wJgqn9-3NXCJGwzqHmq7Zr23FOJZBaeGlHw_vfXbhg1aglM8tM5ZQSYOIaYUyO8ieEpJMw1JcKDvS3XJZWrtBQ
+
+Archive-Asset-Name: native/chrome/assets/cs_blocked.png
+Archive-Asset-SHA-512-Digest: YKHeIWDQslqBxziFsbCx_jd751y3fRkFspJwg2yf4wcI5_qJ6Xx7DPhnT92D3DHFkVBjN2Ygj1_KoAXV1SRBLg
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_pdf.png
+Archive-Asset-SHA-512-Digest: 8zbOzGRVgECrehL9MYI9lPA_mVyAEEE0L-mVffsxSvhJA4KF2s6iBVLopZTClMbQrC1gLdmMQInDKrvu9dazLQ
+
+Archive-Asset-Name: native/chrome/assets/ic_info.png
+Archive-Asset-SHA-512-Digest: 1qSbzFLNrNJ13T6fZHnf0Ga_EuTo0C3o5ZV7kQIgH6ExyLrCckNzzWh3xt2G25tw67ZIidlM7hsV5erBGFUGjg
+
+Archive-Asset-Name: native/chrome/assets/ic_add_bookmark.png
+Archive-Asset-SHA-512-Digest: wOa2Zcphb30t5wUVkfGVcNorZ8_Y9jg8XiC068LrzTa4WFSh9xyJ0BlDswDNrtleigjYikwoIVwbCfWDVJHtfg
+
+Archive-Asset-Name: native/chrome/assets/ic_save_webpage.png
+Archive-Asset-SHA-512-Digest: rYjSc7uV0pq_DOIabF55Cn9jjdkylSEstVaCg3uWNlGdU5Vc_R9L3KcMLbEsd7eIWj9LPHU0Uvr_dMu-z-fPVA
+
+Archive-Asset-Name: native/chrome/assets/ic_add.png
+Archive-Asset-SHA-512-Digest: 5qZVWxuGcJ8BT-GbJbGzjMjX6kzTcgMZeHXp8FILa0nErznkdeLTg6O0ObUu7sAb4E8MIa_POTP7qKZvIxZ5Qg
+
+Archive-Asset-Name: native/chrome/assets/ic_copy_link_image.png
+Archive-Asset-SHA-512-Digest: HLD4gOPbqngFi_ZKQXf_nvmL1Y3hbqUb-tyl2ua03JgL0c755ut7KnA1KUIAK6w2ccvKaeDIY623hBNWL0o7mA
+
+Archive-Asset-Name: native/chrome/assets/top_line_shadow.png
+Archive-Asset-SHA-512-Digest: 7RVD3eEdhUurRv2-15q4rfK-de9oVuSOycRafdDkbu5w19ylV5n-3fmYHeGUWDJAYD-zW2l3xbhPWSC8EXkpfA
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_music.png
+Archive-Asset-SHA-512-Digest: cbji6Asd8fNxn2gtdj09A-b-kxpewOfAT4-_aDaMfam3HamAs2emIPLlXeiijMmW2q0cToR5ATfFuLFFPKb6Pw
+
+Archive-Asset-Name: native/chrome/assets/ic_history_small.png
+Archive-Asset-SHA-512-Digest: kPUZpWDX5Nc3klilGuV0cUz8eXLIlrBD4pCaThsP0gof7qbR3TLbb1NmskL5PjsjbvLytvFyElXQG0LZ7PKByA
+
+Archive-Asset-Name: native/chrome/assets/ca_permission.png
+Archive-Asset-SHA-512-Digest: 2OMX590ZKXlI0d9WosIJSang5GDC9j3NpzAwjuI1SZD684pYWtRdtzNswDTcePQJ26K4CfAp0GGC2W9Ynh-5IA
+
+Archive-Asset-Name: native/chrome/assets/ii_work_browsing.png
+Archive-Asset-SHA-512-Digest: HScoSQr9BwfRpbFl5CG8Mp0RbpReGMdOmtyxS2cb2PeaVGG46O0qoHd_GK0O_SJ3ynwv1jTKHcTkryVYhtyE2g
+
+Archive-Asset-Name: native/chrome/assets/core_dropdown_arrow_active.png
+Archive-Asset-SHA-512-Digest: IWJm9NYi2eXNZKK2VdT8OrMKi3lc3RSZZ0pXLLYbyJDx-pZQ_kCZFaKEmsaD__rGbYqjvGx1ZzFmu5gf_WH-ig
+
+Archive-Asset-Name: native/chrome/assets/ca_settings_interaction.png
+Archive-Asset-SHA-512-Digest: rnCWwxp4tJc-twQN68CJ55jmi__dSr8ZCk_s1NKfZ6sOQWJ14t_fZ_Hhls_P1xKHe5JQ9fZ78i6kVmhXCfU28Q
+
+Archive-Asset-Name: native/chrome/assets/ic_next.png
+Archive-Asset-SHA-512-Digest: wbPKOW9iWAKt8No980F2aqbO5G5vhyyQLZ69_74iuFf-Qbbeq8rFFlZ5y77eylIjXdlHihkQ7t0rpXLIq56enA
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_xls.png
+Archive-Asset-SHA-512-Digest: GSmCC27D0W1O_pXk_dxVDSxgYy0Epx7gq9oSE0mOloeUwYCr43MgRIlWFYf5Xwqnwej10NEB7213OyIhICI8vQ
+
+Archive-Asset-Name: native/chrome/assets/ic_select_all_text.png
+Archive-Asset-SHA-512-Digest: 632tR2K5Ic17n_T4HQOG5pHXRzYd8pHfjzc4KUmkd4w3PL26ohusVbhrvBnoXGPlcK7cMWiwb19_80vEmDDq8g
+
+Archive-Asset-Name: native/chrome/assets/ic_private_browsing_glasses.png
+Archive-Asset-SHA-512-Digest: U0SBsoQtHklwHHgpuqEoj20Gpi47fNJpLwZrHALMCYel-2q1sA0aZ_ueMkKWrObjyfaI_VqdOHMVoHhwQgQFJg
+
+Archive-Asset-Name: native/chrome/assets/credits.html
+Archive-Asset-SHA-512-Digest: 2Bt2kCjHDOzMKsRRAMG5ovPSnzdzIov-dLTPO5AqRufZNJxSQEhVJsgn7Jd_K4rn1qTaJh2fSmYxzmyQ_Fde3g
+
+Archive-Asset-Name: native/chrome/assets/ic_go_to.png
+Archive-Asset-SHA-512-Digest: mXsBmvDYyqohL9YIJq0QwUe53CgYXb-QYsGIwBxB0z2TXTkfg0RaGFQhTs0Y-NtzqWSQvbBoj71zmx-UYFOzYg
+
+Archive-Asset-Name: native/chrome/assets/cs_dv_pad_lock1.png
+Archive-Asset-SHA-512-Digest: En137uiwJW8dmoA3mjbAXsyCQSw-UTYVzcEhTkbUJ-mMAnA-Rt3nS8RDGBFxZqToQEqt3z2IBYjK-Jp5NmCqpw
+
+Archive-Asset-Name: native/chrome/assets/ic_save_image.png
+Archive-Asset-SHA-512-Digest: TB7kkbsilh0cyVDzKTIK7dmTHrON2kLAncEi2WHHtputRr_6W9XY9lWDhQUGJtm4cbCJnsLgRqfbY35R7v1Xvg
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_txt.png
+Archive-Asset-SHA-512-Digest: sEhzQImosYe9tjDrTdDdh2PJNluq_L7dA_u-ofYiSUBigO99hG2p_j2rsQCMIRdUTb6R2d4mj5_Mwew4RrPGJA
+
+Archive-Asset-Name: native/chrome/assets/cs_more_pressed.png
+Archive-Asset-SHA-512-Digest: dIiHqz86mY5LUOY0uig9TLwn7ogMDz7sXfz5flC3dYo66wTChLr9pJG16TUTXqFgIkFfs-8nmxW4-zDdlNYM_g
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_picture.png
+Archive-Asset-SHA-512-Digest: PB9fJQRRrWi37lcl7pcjE0e-QZFptpx43-qcheYW3KLcbXXiB9u8W7jcdJLchip3WUYrDy17CHg1bV7bUbUCxA
+
+Archive-Asset-Name: native/chrome/assets/ic_open_link_new_tab.png
+Archive-Asset-SHA-512-Digest: 6EORrOMluHcfri0unM7yEkCUQlgJZEvdxQUKehIwMKwRE3hHnwKLo6tL65ev0JrWq0FVtT91UEvTrn4zWbTBdg
+
+Archive-Asset-Name: native/chrome/assets/ic_view_grid.png
+Archive-Asset-SHA-512-Digest: J53mYwU1RdQDI39-yuueDVJyFDzzBBUbEUpN8cgFZhydoSsbgyzkWA5Sm-feqXepHOMmrdoJDgZDNO9Vrvqd3Q
+
+Archive-Asset-Name: native/chrome/assets/white/ca_permission.png
+Archive-Asset-SHA-512-Digest: ICiGKgEV8je1V-r7Rhy8H96xeEAbUxOncPee5-v334axH63-bcL7VPmnexBrJ8vmZN924axeaNZ0k1NTEWlUNA
+
+Archive-Asset-Name: native/chrome/assets/white/ca_settings_interaction.png
+Archive-Asset-SHA-512-Digest: ghPvNr4vxbcU_uMRjwN2glFAc48PaEHXPrOs_9P-stb94-hWs-hFQOx-NINlmQo75nGc_gFCMWZJuaqF0h6U2Q
+
+Archive-Asset-Name: native/chrome/assets/white/ca_lock.png
+Archive-Asset-SHA-512-Digest: UbkkFrSXra0cZD1sk8C-HiBbwJqC_k50ORoH_em1NtkyFV4iaZBDCe5tSiP6fiClkx3Q7OZBVswNsHK_dZbZQw
+
+Archive-Asset-Name: native/chrome/assets/white/ca_browser.png
+Archive-Asset-SHA-512-Digest: slxYpohNNeJ6EthiZqK-kpm-US-GyWySRPN6-ynkTpeTN7OK6jjfP58fyCXSJmQu8IIP-7EcamQDeouIlGZsNA
+
+Archive-Asset-Name: native/chrome/assets/white/ca_help.png
+Archive-Asset-SHA-512-Digest: Q84KGsSrTPJRUyRJWiOZBbSxXkbKZ5kXYpVq2G5U3Q9JIQoJRlN65J3cyl_423x0-3eZQUuR1eQtQi3h9kqY8g
+
+Archive-Asset-Name: native/chrome/assets/white/ca_developer_mode.png
+Archive-Asset-SHA-512-Digest: hnAFaMOLCEvcQz6oIDdDWil2q6vRwnZ-mF5KmNGMrf8kc2UzAK8HV54jtCGChmGdwK1sFehaTU9h8_1A4QLj5g
+
+Archive-Asset-Name: native/chrome/assets/white/ca_settings_experimental.png
+Archive-Asset-SHA-512-Digest: a1QssKax7tFvNbWdgV88QrmRGc4XuyE88J35XqXA9jyImktF0Ag66S0jbt2bkUsQ8njPDkWAOPkfUBDlH8OUBA
+
+Archive-Asset-Name: native/chrome/assets/white/ca_about.png
+Archive-Asset-SHA-512-Digest: pcs63QCNu88nfYVZwp0nh9m55q_AbhL-lOTVWscLwJ8bWL7NsSUeJzBOQxVi4ZR9PdpVablXun8MSluU3mYL6w
+
+Archive-Asset-Name: native/chrome/assets/ic_view_list.png
+Archive-Asset-SHA-512-Digest: Hh-xLL2f-EOJ-5AjjYiYsczAoIYikfqqcYcXx7YfnMQbFg5TjZOW8OPyxTQcEiKkPdLDPGPX5KDWaaRbQEiujw
+
+Archive-Asset-Name: native/chrome/assets/ic_reader_pause.png
+Archive-Asset-SHA-512-Digest: WuFmYxO4iLKYRUioh0MQ4fKE23oRZdu9OASJ3XIKbg8fDzlOCgGCeXtLD0YabMrLNNyaHd8E6g16ydg-1zDRrA
+
+Archive-Asset-Name: native/chrome/assets/cs_mixed_content2.png
+Archive-Asset-SHA-512-Digest: K3joFHUwH9xpHld3JRpEFpz00nB4rQ3bGksh7aqLoTfs2fBtMsmPL_WusjA8mb7KXkfNaXzoBB7UjGscfusYUA
+
+Archive-Asset-Name: native/chrome/assets/ic_select_all_list.png
+Archive-Asset-SHA-512-Digest: v3EgrjyuqgufCVXloItPy6qCtIm0JpNSrnG_sP--5XVHwai8H3Mn4BWF8CZEqSs2XVBsoe6jGTJswBnYH_nlww
+
+Archive-Asset-Name: native/chrome/assets/core_dropdown_checkmark.png
+Archive-Asset-SHA-512-Digest: bYf81eOIDK4f-cAzESYLbhNbLMASOHw0t1yzITrYJIy-QcNLpolgNPBYzv8MERTUgdfCoBFJ0TGh_5RJP3wjPA
+
+Archive-Asset-Name: native/chrome/assets/ic_previous.png
+Archive-Asset-SHA-512-Digest: HK_UZAlBethrbI51PaMZ5lpddYrSdtM8FN9skXHZcamicDYnk0vpZ2VhOxH8AHXpSSF1lqCgCYJ1qWT2cD4HSw
+
+Archive-Asset-Name: native/chrome/assets/ca_warning.png
+Archive-Asset-SHA-512-Digest: Bi0XGW92C_NeZOZSHmxbbC60S0Yf_NDHiHqVWkt3GxUgZtPb8TjgYx1nGP4O4u32igbRJjfUnuyr1h7LOjY0uw
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_web.png
+Archive-Asset-SHA-512-Digest: BmQqKcsfC-CqqG4ufCh897EH2_tMsiNAeeCk7RS2_-JnAftyUpSj3hqQz-Bs9OWpsW7riL5Gs4fsyLhFChl1_g
+
+Archive-Asset-Name: native/chrome/assets/ca_lock.png
+Archive-Asset-SHA-512-Digest: fF-dU2Md4TFGZhEbQyQSsPprz5vj-xoB7GH_0uAU5ZwvPPAZICc4mwenaFqoEfKFgbfTZN9k4KuoGRnk20d36w
+
+Archive-Asset-Name: native/chrome/assets/ic_bookmarks.png
+Archive-Asset-SHA-512-Digest: pWFLxV5q7GicA-pWMpIYPRD_Z8nFQuRI3-faad4DS1nr30AEGGPesoR_F6Z4QR-kkfLdrjBog1NQV1OwxH6pwA
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_video.png
+Archive-Asset-SHA-512-Digest: 770U02PfLP8Fbx0gStWElsegpiDqUYf21Th4AqsEqE2yLfXX_aOH3QdsNPJIT0E_qytI7u5asdIlVyjrLjGGeA
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_apk.png
+Archive-Asset-SHA-512-Digest: pUH6u1IlCt-YQAH8dyNukIIJ74KLw-DvvzwDKr55GcOT9qfxfuwqoo7eDMDhQ_eMJO7p3KVrUxHEUWkUl4FCbg
+
+Archive-Asset-Name: native/chrome/assets/ic_search.png
+Archive-Asset-SHA-512-Digest: hEKLqkP6wxYiGEb6fBqobXYdRTknAncp6Mm-M8BjWL7T6UsOGLQrTXVipt51FnPyRmT_hYJoGujhWjKAmui2SQ
+
+Archive-Asset-Name: native/chrome/assets/ic_reader_text.png
+Archive-Asset-SHA-512-Digest: vgI_fiO8O5FXSQgpMbhwEWx0164zBB3zT3Up_AoZ6q7owqZM66YIUHq9SMtO7pKTwjIFQ2D74va0yvV3DWvlWQ
+
+Archive-Asset-Name: native/chrome/assets/av_default_bookmark_grid_dark.png
+Archive-Asset-SHA-512-Digest: 6q4bxMfh4k89hyhfNfxWAr2GFcPF6rc6n7XyXPZhepZaKylO3jn5oyhPfisn3A-AQLYLAoVEyAkjmqHsZ_wR8Q
+
+Archive-Asset-Name: native/chrome/assets/cs_unknown_certificate3.png
+Archive-Asset-SHA-512-Digest: HsxhmLx7i3FoDtP5slBc2pf_0GuBd3KAfujpCAG_Orrg-BDYAbPpfGJrjuHIEmnuEzEKEe3d30TglxXYMAn7Bw
+
+Archive-Asset-Name: native/chrome/assets/ic_select_all_grid.png
+Archive-Asset-SHA-512-Digest: 3Kv0Cts4vSgSRDoC4wKEjnQ65eka8ejnTFC7bj-Ri7XAIYnZu8Nh1OO5HHkSQvD31wuLuFrUnBjJwEhA79WMIQ
+
+Archive-Asset-Name: native/chrome/assets/ic_delete.png
+Archive-Asset-SHA-512-Digest: d-GdYfvGm75uFAGLD3BOEOpmbuu7Omlpw_ayo3VJlIoWcOqQHSHgKvY86BbkBFtSaq-sxexSJIY2SSnQas_rCQ
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_generic.png
+Archive-Asset-SHA-512-Digest: MiypKDGq0ya8W-lRb9xpzg2YCP03wqF2F3WBj7eRY1yNi1sAAAYE-dqkFRCvdHWrm7H4FB7TIBdQURI8ySH4tw
+
+Archive-Asset-Name: native/chrome/assets/ic_reader_document.png
+Archive-Asset-SHA-512-Digest: 7Hvv7vVi5_aIW3_QpsuEQWIqcx9aBzB8WolKm0wPoLe_6QaysizRShwgYqzbBWu6VDqzA_QI_2QyuGAfVcmbJA
+
+Archive-Asset-Name: native/chrome/assets/ic_select_more.png
+Archive-Asset-SHA-512-Digest: xicBoE4H8mVt_BptFNIJAjevuN4bcDyaOtZ_GmAMaKwVQYmkPuEjEM0phoGvVPw0ApAh8mroZO87z4zKNb9dtQ
+
+Archive-Asset-Name: native/chrome/assets/generic_81_81_placeholder.png
+Archive-Asset-SHA-512-Digest: OuSc94Dy643Y29flH0FxSav5vcauRbEe8nIyVLWixk8HQ0G5-byXH8zbDd-A-YT_yRPVr_zOUvdo-LenRa3ajg
+
+Archive-Asset-Name: native/chrome/assets/cs_close.png
+Archive-Asset-SHA-512-Digest: gtzPgSnTkw8pGnRAx7PASgIwUaw78TjnaiJG8zNb6r2qmkg40b87GGJRdd-TO-sIc833TL-OQ3Aa2LqKruDatA
+
+Archive-Asset-Name: native/chrome/assets/cs_ev_pad_lock1.png
+Archive-Asset-SHA-512-Digest: MHQ9UD7z3-zZjVI2oG8T_vixVRkFOSZOXOPMAVreH-crNawrTa1DHlXG1U-NXPuAKNW8xSuk-E1RvtqhTNS6Cg
+
+Archive-Asset-Name: native/chrome/assets/ic_save_link.png
+Archive-Asset-SHA-512-Digest: c4o5UkApNhyQmu8JdsfvC4Z5aFS7l98mOtzWA2apBEXZDN0etlOpvPCIFI3xFz95p14hb8cCy09s-qOBo7qD9g
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_zip.png
+Archive-Asset-SHA-512-Digest: txXNo8Rb2HB6C4pLkCaYlbILNgj3XFQqwfUHdNktuBouffenvA0NczwfBakh6QTR3Gza-WOeCX6Jt9LWN41OYg
+
+Archive-Asset-Name: native/chrome/assets/ic_copy.png
+Archive-Asset-SHA-512-Digest: 4ztIp-tGD8P-zSeykqIVlEM-K5hsHPSNMd98vKWQ2Idp1-PozaCVKYMIT897cHugOVLGx1LafukOXSnWSAKqug
+
+Archive-Asset-Name: native/chrome/assets/ca_browser.png
+Archive-Asset-SHA-512-Digest: 0WmQQiXBqyaysn-9IxiSHwKL7AHDj4ZlvoT1aTCdqAt9Sjzk43-l62iFLOOhQrPmbFJxYEm00zkgOAu6Oe5gPg
+
+Archive-Asset-Name: native/chrome/assets/ic_bookmark_link.png
+Archive-Asset-SHA-512-Digest: QrktE52K8an2v_iO5Lv9O7f-qUXjMoamGSR_P7CrxUdmkdWmhagLo0qSxcduQ8ojpW3pCkpDZ7Qw55iwr51mNQ
+
+Archive-Asset-Name: native/chrome/assets/av_default_bookmark_list_dark.png
+Archive-Asset-SHA-512-Digest: AM9QBgXGkMOSnd8BRZEaMg5ilulqx8M4WIlbJxFhnBqVTqPazdFso4wIIF6jvB76VV7ARt-SxF7-xauYZsA2rg
+
+Archive-Asset-Name: native/chrome/assets/cs_default_web.png
+Archive-Asset-SHA-512-Digest: po6bHwA-33B9HLuu_h53LYDK-8FA7j-DFA7bhOnEE2Opo1Kn__G80gbdzXG5VpLcrleZ0OJRdO6hp7hKeedJrQ
+
+Archive-Asset-Name: native/chrome/assets/ic_cut.png
+Archive-Asset-SHA-512-Digest: WcF7RdI32BT2T_GF0QTcmKNYzVC2njj00bPNGHVAAW2UTqGsYDiYytWa63JKFCz9adGig8jZ6tZEGFmE-N86Xg
+
+Archive-Asset-Name: native/chrome/assets/ic_code_inspector.png
+Archive-Asset-SHA-512-Digest: o5t5bZJ_Sc0FmE0CqeedTWZX1yJO8mPO6aVdeDlrXN9shALLOYbVK1hGWQgBSax4IHVMn-Egxi3bJ8Zrjh1z4Q
+
+Archive-Asset-Name: native/chrome/assets/cs_spark_small.png
+Archive-Asset-SHA-512-Digest: MiszO26q8SK_FT0b9EpjSiRCChBBhxzDhdWbh6szcOyWwYqB3FBvsf8CZiQwOqbiYQBNQo8DpmSjdLcw6br3og
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_doc.png
+Archive-Asset-SHA-512-Digest: L8SeTnC5QeIJT3Qa_xxJNhMzBU4nSEK4T6quWwCBGuPa6ezUi3nLQq12E7wLfxDmfF_ahwDmRIMrV6fVvi_DLQ
+
+Archive-Asset-Name: native/chrome/assets/dark/core_addressfield_token_delete_button_pressed.png
+Archive-Asset-SHA-512-Digest: ZANtEqWT8lBwEP3pJOp1mPli3q1akvI4oY5krWOdcHmOSnlJEEI1QleRRK5W7P82FgFvHMmAXnzCP-T01cUZjg
+
+Archive-Asset-Name: native/chrome/assets/dark/design-units-12/core_textinput_icon_delete_d.png
+Archive-Asset-SHA-512-Digest: SmwzoVYunQ7s6rY5Y0Nu1QTJYtE0MSw20n_wBMJPwtRJz-EKkmy3DB69uKhOeOaxB4A1jjZyiJwySwzF4VPFNw
+
+Archive-Asset-Name: native/chrome/assets/dark/design-units-12/activityindicator_large_d.png
+Archive-Asset-SHA-512-Digest: 7wpphR3DFH4_caLPlasQqbr_1wIxlME1PZqqqn_5nvNYamZXPEuHhMCEz5lSfpb_QYJPCZWixMqKeWNAQNurJg
+
+Archive-Asset-Name: native/chrome/assets/dark/cs_mixed_content1.png
+Archive-Asset-SHA-512-Digest: D62yahY95hactU8T0E123Vp40lV1WvgUA7IjUrzIackLYBrKMDL9T_oDnzbclHORoLJTUhZwGTQky72CFHN6IQ
+
+Archive-Asset-Name: native/chrome/assets/dark/core_addressfield_token_delete_button.png
+Archive-Asset-SHA-512-Digest: jUOWOrmV0cZyC5YCfYfPsNXqKXqyBzmfXxBbOiIeMw9M6lHjR6c1K4kejowwdmijD6T2SnNa6nwTHoCP3j9mvA
+
+Archive-Asset-Name: native/chrome/assets/dark/design-units-9/core_textinput_icon_delete_d.png
+Archive-Asset-SHA-512-Digest: lun5UE70myrUa6_E7-6p8hEiyLW8VPxakUvUjcaKadHhY1Y6el2fhD8e6X1E-TB6ucZNLPuOTCDMUMA8Vrek_A
+
+Archive-Asset-Name: native/chrome/assets/dark/design-units-9/activityindicator_large_d.png
+Archive-Asset-SHA-512-Digest: j_8FomT0EPWRxjkpwf6I7o8YwUizmCLsJRnCEReETowxC1SMV5GTI26IfnNE5jNru7AAG633wR6B6NDibcpV_Q
+
+Archive-Asset-Name: native/chrome/assets/dark/design-units-10/core_textinput_icon_delete_d.png
+Archive-Asset-SHA-512-Digest: r4vwunjO8PVcWFGxUMlzil8j0_vm73QdBDBeSBZZ6n_Aewz1vLizZAlQ6rOUNnAaqpxEwPpH6CSRe27utb24fA
+
+Archive-Asset-Name: native/chrome/assets/dark/design-units-10/activityindicator_large_d.png
+Archive-Asset-SHA-512-Digest: FMuvnN2nZ3wqYoRNy6AvLJ1WDxJHhQoQPzLvuT4rSt5i_J_br6ZrLE7vY8LrPaQZXW3kjjD1JNjYjyegCkH6_g
+
+Archive-Asset-Name: native/chrome/assets/dark/design-units-8/core_textinput_icon_delete_d.png
+Archive-Asset-SHA-512-Digest: FkjTTqcD7bjHpqguhfqYqOg46xw0wYEvhOSXeV9bT4rccckvxJr9hGVXuPJtGwbMTuWkIssS1cnE48iHB8vefQ
+
+Archive-Asset-Name: native/chrome/assets/dark/design-units-8/activityindicator_large_d.png
+Archive-Asset-SHA-512-Digest: RBPQWmOQSFEEHvG05yyGjYswer_LLPA1CGNv9MHjTgGjsv9SAta4heOXB0gl7v2n3c9FAi75xPBYW6luplP9hQ
+
+Archive-Asset-Name: native/chrome/assets/ip_close.png
+Archive-Asset-SHA-512-Digest: Q-CnLOCa4abOPkLJit5VPavQ6RmcqzhCOaPTI4BIUGORN4cVFWcfbN_FfuUuHHqX2aubNkUo_TleJ5IJ1puuRw
+
+Archive-Asset-Name: native/chrome/assets/ic_settings.png
+Archive-Asset-SHA-512-Digest: NXASK8q25ffHoxv1B-EzIcgHYJGwtNWeIY5o1xqgw2qQULZBpV7yof-igwbsh7krZ9W0kFXGkkhe4dONiPrmUQ
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_pdf.png
+Archive-Asset-SHA-512-Digest: o-0E7MP6IjnPiS8BR36InnteS95wiDC9ivIBrrIC3rdnue8yjLOeHxdl0fo8LAfvcuQonySpJ6zEDL4oweP_jA
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_music.png
+Archive-Asset-SHA-512-Digest: oUjWpRIV9h-mrcBF9tfrBgNEC_OGm1iZDXQ01PwzKd6fWPNIJuDeWALfQyqECziakFfB-hk8ckwPNuDMWRe3Pg
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_xls.png
+Archive-Asset-SHA-512-Digest: dBFhALAowDpJwZCyKZBk0Nzr6GBmgZhTTIMc0amBW2LaKpjGw3hAfKhODBBFsVxCJ-On24eu8ALFMgKrgpx5IA
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/core_actionbar_icon_back.png
+Archive-Asset-SHA-512-Digest: m0S-_If7q8ps1Iemh4Znvs-Cue0MHopC9RjRP-L3GuASCHsNvVEgS8LuUVH3jwXIyXNmhx3in7u2qhVcI0Frmg
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_txt.png
+Archive-Asset-SHA-512-Digest: an_wTMtV2uPoH9oefndzpV2FvkZ0gbKoV2sImVDmHNlrSfe18wP3S555W9DWWmVIx_EohbeYiyQNCi_RfQRbww
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_picture.png
+Archive-Asset-SHA-512-Digest: HiE3nsqQcdNJ87SfAo9CRZD9u75P_qGlvNJnmpASJEr8qUGvDqdy4y5Acr0ifFs8YBC-PPMi3yhQ8YX5ZGOKhw
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_web.png
+Archive-Asset-SHA-512-Digest: cT-T4MZrW7VVzDtg1MGmrU0EydcSHvdZ3Xsjxk7CiSY7vm4AhYACrGRjv9YEQYNjseQ7IkZg8ZClON8SiN8tEQ
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_video.png
+Archive-Asset-SHA-512-Digest: njuQGHXnnPXccSAl_CXfCmkaJxTcyZyFwwYNqvwP3B7fj3m9nsQFuz8c2BqyEpvxnvlTPmK01aiC4-0Wq8eGUQ
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_apk.png
+Archive-Asset-SHA-512-Digest: URyuU9ZPDGMPh_yzkETgBY7kyZ4NdkwaW_DrPWUvR0On1yu3ln4HO3Wl8SM3qICb0WUKCFSYpXZsZN37PZfpxQ
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_generic.png
+Archive-Asset-SHA-512-Digest: hyEWfdFpATOUbWe6tvHQa3VYmyZ_3yyvx4wQVMn7FyKoAuTlSOBv1lVk_VwX6F8Nhvc7-9Ye4AS3z7Yn8eHIIQ
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_zip.png
+Archive-Asset-SHA-512-Digest: UuhqwIIKG3jqYenNWGsiS98paSdmV7ugnkJvmUnoddkT5xnmdyZw9bFkHrdsJ8brl-JUQrqslmKQGgpjJmu4Cg
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_doc.png
+Archive-Asset-SHA-512-Digest: sEELvx8H3oH-nd5S9BBJIX3j9PYiJy10yu1o8UBni_8ff1MQbeSfWlDKiuP20Q6IUu_AnF1oix9rxKGAGhFOrw
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/core_actionbar_icon_actionoverflow.png
+Archive-Asset-SHA-512-Digest: a04GszOfWeXmJ9Q9iVgGpnhBJQWhsmHmMpcpHHIGB85d36PYu5kYaC-3AFnFonxHlZSRUW_OVQ3c6aoYkOWaBg
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/ca_doctype_ppt.png
+Archive-Asset-SHA-512-Digest: PhvT422gjY-YSd4t7z0nP8yv4Bd3qNPnROTBqkyCamOVcu8dD_lmPGmEw-XPljYE7YI8LPPOlySbuEJ9eOeonA
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/activityindicator_large.png
+Archive-Asset-SHA-512-Digest: O5RaMEmhwC1qwhqI47A5tkWXI0Kk_uoQwX0TsAvMV3_0kyN7dLOkNCbrNAhPgVzH0yyU_oufpqKZ-D39e4Gsvw
+
+Archive-Asset-Name: native/chrome/assets/design-units-12/core_checkbox_checkmark.png
+Archive-Asset-SHA-512-Digest: LiTkjstaKzAErlVON-sJpKNT_o_lVG4lq5bj7iaJ2rLEhMtOte-gtXUbvcWs4dlbOnb8Xtsv-04K_2OlkwNJ3w
+
+Archive-Asset-Name: native/chrome/assets/bottom_shadow.png
+Archive-Asset-SHA-512-Digest: 4xBKXYH8BWjY-62b4dC0QAKg5Fw1dvOiyRH9dzLl6P6_WEA0V95QvMJUjQVGbIyzGHGywawg8oEAoOTtdSC2Pw
+
+Archive-Asset-Name: native/chrome/assets/cc_pause.png
+Archive-Asset-SHA-512-Digest: 9X01eZEWUOXXOrqpfxZEGrvOGX0FLDgfG9b8lRmsR-sq1lI20uZ0npCkYKrPDsTQtMniAaPG2DTOV4dBQ1VnyA
+
+Archive-Asset-Name: native/chrome/assets/ic_increase.png
+Archive-Asset-SHA-512-Digest: vVYKT8mv1N7O2tN2Q7cVqLfsoZgbHw-UY1s_nUkImscYkq1nri0hB7oLTEgJ_YldxbIDTgh6jtGvUXEcQK28Fw
+
+Archive-Asset-Name: native/chrome/assets/ic_paste.png
+Archive-Asset-SHA-512-Digest: -jSR-TFM9UY6muwkst7v0aBri2aIYIKxxtN_x0q9uj5Y4V1wY9rFV6B1rVifHVbvbcDjVQg2q1RAxSLWcrTjLg
+
+Archive-Asset-Name: native/chrome/assets/ic_select_text.png
+Archive-Asset-SHA-512-Digest: iidZGPTYik0eiELfv9gVnQP68O-oSHOvijRezC7QD44nrAuXwjT1Cb9MpxzqxDblcR-hWNr2MrHSrj_wtVxyfg
+
+Archive-Asset-Name: native/chrome/assets/ic_downloads.png
+Archive-Asset-SHA-512-Digest: Ia7w-VbWhMRiYgj09aNgo5R9U7QcX3wrlQ9blE0pr_u-hnL8_fnxdSBgDRNbTzB2muxGMu1zHRthbvWAPyjmHQ
+
+Archive-Asset-Name: native/chrome/assets/ic_reader_resume.png
+Archive-Asset-SHA-512-Digest: yEPgRiRsmDX-Dd5cd_WnT5uHS9Y9VxgEFSH5HyrKzj6Z9lcG_GAY6bIT8L5JauM4tqq14P-CjWOM9dOowN918Q
+
+Archive-Asset-Name: native/chrome/assets/ic_edit_bookmarks.png
+Archive-Asset-SHA-512-Digest: WXD6lCVtSNBMsA0ehQ1-bUjkbJ04iIe8z1KZSV7iS8Yc1kyFxlC9aQhqFRLl5V6wSq_WE10KB3nNoK-2qoHnZw
+
+Archive-Asset-Name: native/chrome/assets/ic_copy_link.png
+Archive-Asset-SHA-512-Digest: v4z9y5Gb3js8ndxqWx5P98Gz0k1CEdg_FWWY4fxq7jvAvjSpusqvUFD1DDbT4FxUKVoO7laFJF9wIaESwu2UaQ
+
+Archive-Asset-Name: native/chrome/assets/design-units-9/core_actionbar_icon_back.png
+Archive-Asset-SHA-512-Digest: TrRM_AY1_cnk8ODse-CFLx8hLVmGJWgni_5T55vnjFsHpDUgvVAsihwB0ZbwuzTBM7hxfB1vIneX2mlUkJWlYw
+
+Archive-Asset-Name: native/chrome/assets/design-units-9/core_actionbar_icon_actionoverflow.png
+Archive-Asset-SHA-512-Digest: HNATmvZ7vuUuo7eS60q7DBrxsHAuZjh9nEZDfoVp-3kwPuNPmO8F9p6f8LK_NVIBR7JwcbR0WAD6W4p76X7Tvw
+
+Archive-Asset-Name: native/chrome/assets/design-units-9/activityindicator_large.png
+Archive-Asset-SHA-512-Digest: tBHPov0FCYtzGibfBif0AWODiKhlCjdIZcBv-3D7YcVXkvgGTz1zAAGy5Lvvh6Jj7UmzD9rQqIG9V0uEWHUN4Q
+
+Archive-Asset-Name: native/chrome/assets/design-units-9/core_checkbox_checkmark.png
+Archive-Asset-SHA-512-Digest: rCODPbDjdQqKpm_nXx6A5Cusm8PS9ySPP3J4z1gWk1Nrr-KwUTzRsyJ17k6tdxoIN-QJnKCa-_iL-Pue_HYApA
+
+Archive-Asset-Name: native/chrome/assets/ca_help.png
+Archive-Asset-SHA-512-Digest: cSKLhzsUwmMPXZOcjtKm6MFfO5bf_DQ8vctEPCmePK0VxYEzbKic-WcTs3dHtr1cVp-ZWtxeP8j0VPdOpn-Qxg
+
+Archive-Asset-Name: native/chrome/assets/ic_add_home.png
+Archive-Asset-SHA-512-Digest: QFkRqQ4KPdPJOXf1zY-upN-8jgW-_66G6Trh075YOdLszghXZkoDoTYhPes4Pmg6qYWS8bt5HqP2Ws1zOjwVZA
+
+Archive-Asset-Name: native/chrome/assets/cs_nc_browser.png
+Archive-Asset-SHA-512-Digest: m8GCdKs9ecBsEYayYDjA8IggwHoXrdU_uWpvl3S2xJMWqdtEdGyegIF4rdAbw4VT7p6wkkZ-KfFw7ef0sHc4vQ
+
+Archive-Asset-Name: native/chrome/assets/design-units-10/core_actionbar_icon_back.png
+Archive-Asset-SHA-512-Digest: zODy6AMVk4qIzgYcEkuM4OdVrt6tSqAMqzst-_Fp_A-SKM67jkQnyX3NGG-CFirTKIbJ0eX57hcaWjQL-thK6A
+
+Archive-Asset-Name: native/chrome/assets/design-units-10/core_actionbar_icon_actionoverflow.png
+Archive-Asset-SHA-512-Digest: wrwM2X8Ij9XWCzcIqNB7Z7YaApRphoPog4GOQ761ycKAEsHyfQyf8cClM4zloer6WV6FlpMKO9BhTUBOOSxQRA
+
+Archive-Asset-Name: native/chrome/assets/design-units-10/activityindicator_large.png
+Archive-Asset-SHA-512-Digest: qXC6OgdI_1DQWPWUY7IQhPOqkR5NgzAmOWaSLYLg1H92IHy6-Rmdn-fDfrJaAouxHWk17_GS8GaxuP1T64Xtmw
+
+Archive-Asset-Name: native/chrome/assets/design-units-10/core_checkbox_checkmark.png
+Archive-Asset-SHA-512-Digest: UBWfNTdcL55e-eoJFnqtLI7bofhu8xbaidxWitTifM-6ASAa_W55Z8PcK0qfCEdw7MtYOJEy9j6ySmjaqWficg
+
+Archive-Asset-Name: native/chrome/assets/private_browsing_default_image.png
+Archive-Asset-SHA-512-Digest: yu0gtp9bZ74Li_sk89_iePNO4KQgsPUXhzCEKNE1g1Z99TwkyF_EYsPPVkSpHNn9FswVIHCiMxsl0tAAjkW-cg
+
+Archive-Asset-Name: native/chrome/assets/ic_lock_badge.png
+Archive-Asset-SHA-512-Digest: pTZIF4tqWC5k2fFOTB_9ksy5l4JO1KuqvTq5l1eP9sr3-YpvS-2vZ_Sd5ufQU8XVIqRMg2uRu67FfhEkcx8DNg
+
+Archive-Asset-Name: native/chrome/assets/design-units-8/core_actionbar_icon_back.png
+Archive-Asset-SHA-512-Digest: 8nMuaWnVsLCgyrrAbhKlXriXdxHdDbUbObDaVO30hu8XtXCi3KDlBY4vMLwdoCKGLp1bC-zMGvAm-ingFwqHog
+
+Archive-Asset-Name: native/chrome/assets/design-units-8/core_actionbar_icon_actionoverflow.png
+Archive-Asset-SHA-512-Digest: KJpI_oPUL8lwclJj3YIr-qbNcHs7gt6FzmtWQj_U5uoGjSeV8-vh8D7it7mFbIROmvTRodj_iBkfj_fGzFTefw
+
+Archive-Asset-Name: native/chrome/assets/design-units-8/activityindicator_large.png
+Archive-Asset-SHA-512-Digest: SDuxFFy_gKVy4ogauqzpi3BJEdJh6rb7ESQcrllTdT9I9Wq4aVMsuA6dCG5Il0VVnihyfSM6my2_AcT7NQbYfg
+
+Archive-Asset-Name: native/chrome/assets/design-units-8/core_checkbox_checkmark.png
+Archive-Asset-SHA-512-Digest: v1FIDjAv3uVKCRUn_HT7_7rKg_lKQ2iinpho_PBuSYWIKibFTRhCUkIayQiZnNV7TaZ2-aGiZOtpDzlwYk5jqQ
+
+Archive-Asset-Name: native/chrome/assets/ca_developer_mode.png
+Archive-Asset-SHA-512-Digest: jyi8FuyYDiQsATEsWg5uaSQwuT1xlxNlOgEw9BAN_nPj4MN6hXEy8gTd2O5RNl1ev03H2rV_eC4FjjKVcWLtKA
+
+Archive-Asset-Name: native/chrome/assets/cs_ev_pad_lock2.png
+Archive-Asset-SHA-512-Digest: gYAiw6zkOukn7VHObMxfULXJvz0P8ZgPzc-zZotmRyfyeboq7gtnZaIYhCSXEi1nThw5iJUNqvVN_nkqPVGzgg
+
+Archive-Asset-Name: native/chrome/assets/av_default_web_grid_dark.png
+Archive-Asset-SHA-512-Digest: HYGBTsd7r9a7NKZm-Pr4O0W8C_aI7DLEkRlMJCkIs6jZrzbVs7L3TYioG5bNS8h_ThJvnrQ1s3KpdXMrLO1PIQ
+
+Archive-Asset-Name: native/chrome/assets/ca_settings_experimental.png
+Archive-Asset-SHA-512-Digest: Z7ZYyvO6SjfBxyCT2Vkh4W8ZXUluc0NbXiNnN1KEvhFalmlQdpyO-MrvMvpc23oumFIpUgtYmMuyMO2FgrVv_w
+
+Archive-Asset-Name: native/chrome/assets/cs_unknown_certificate1.png
+Archive-Asset-SHA-512-Digest: udIrBojtjl8GxSHNtOdy4I4DsuSfIigQTi8QeC2aVo8Ua3Q7FwCu3ULuXjj03MtCuN8C2mpGC8nwXE-QtjNVYA
+
+Archive-Asset-Name: native/chrome/assets/ca_doctype_ppt.png
+Archive-Asset-SHA-512-Digest: pN8VSYlzkyY5zRCZkuLhyWY0ev6MBi_9KXjiPbIZLs8n7ep9mI0Oj9h0_DT7P3t1nKl5VmIFHTRRLeOZwC1psQ
+
+Archive-Asset-Name: native/chrome/assets/reader.js
+Archive-Asset-SHA-512-Digest: 5rVFCT1DHlQJRaA9goCtMWy_-xem3bpKDtq4IWrZ9oZZncYm-4iPAmd_hjCA8WsWFGRMioQqXcDML2lvmF8TCA
+
+Archive-Asset-Name: native/chrome/assets/grid_item_selected.png
+Archive-Asset-SHA-512-Digest: Zuh42mrBcQ1RI9IEzKYXoitBrmrd9sQIj88JT2vItwfpJDjaOiC4tW9xO_Per2o4S72gGWEOZAMMKKC5yqDLjQ
+
+Archive-Asset-Name: native/chrome/assets/cc_cancel.png
+Archive-Asset-SHA-512-Digest: O3x2h_0uCmMc3sVONDk6cucH7yZWL0CP8nmcyyoFIHF-ATEaO11IRxwrKTYtgyJwxeMwVZc4_KqJLgCz0u0Ljg
+
+Archive-Asset-Name: native/chrome/assets/ic_reload.png
+Archive-Asset-SHA-512-Digest: yDurVkO6N0xOqUG2NzsPDhD4qCOajWQfZ1jYgzZpazFmQarAxmc-6-8T7ZNL2_LiY6n3VMHODtRwq7rUrpcXoA
+
+Archive-Asset-Name: native/chrome/assets/ic_w_on_b.png
+Archive-Asset-SHA-512-Digest: zT8rLoWedkrU1FrO1sQyf48Z_7F6Hx3zhXJEDUe8ZzM6SnUS_Mx0TTSYHQo0OWedqxyxwcRnM7UIPQraS7FwYw
+
+Archive-Asset-Name: native/chrome/assets/ic_download.png
+Archive-Asset-SHA-512-Digest: xRwa1BnXUHRFtXOYNZkfg2xcNMGBFa_KeO6nixI8KfUulKxBlTrqVgaYRpK8Y26D6J4dFhD4kIrPdIKwrFAxvQ
+
+Archive-Asset-Name: native/chrome/assets/core_dropdown_checkmark_d.png
+Archive-Asset-SHA-512-Digest: DJnbcUI8Qh5vHz3C4Pk96RQTPUprnKr1rPVLcwbgPwGdjhBofzqvxtJvF2W2Kt7M3i6DzhPYjsvDU1BbZnfeQA
+
+Archive-Asset-Name: native/chrome/assets/ic_open_link.png
+Archive-Asset-SHA-512-Digest: rDZ1QBP8fRzComFfBrzMpzEzF0KJSkAlydJsbcLAkLfkSrGVkBU_txEK9QLzBtmTSl8XcXnQc_WIst1oJ5Gypg
+
+Archive-Asset-Name: native/chrome/assets/ca_about.png
+Archive-Asset-SHA-512-Digest: ewTQHxkD9JW3PNH-YGn_gkuvaUTHO-ThssFIMgOPr8eEACWRKnl-P51yqphmtPTw1VCF0rYjeeUl-BDF3Dgjtg
+
+Archive-Asset-Name: native/chrome/assets/ic_cancel_selection_grid.png
+Archive-Asset-SHA-512-Digest: YoVSDTmYvkd1R9Bf2YlUUY-rz6ObVU1-ces1X7XV9GAjAzKbG2Mfu0aphwwArNQaANdrMwBcFz2biU_eGZ5wCg
+
+Archive-Asset-Name: native/chrome/assets/cs_unknown_certificate2.png
+Archive-Asset-SHA-512-Digest: fpw8WB3z_Gneg2Uy8rRv26cjNQhahixzPd142weHR0vrQDvVB7yphySpvAidHFtef6AkRIfrQ_BfzkD4p1WGQA
+
+Archive-Asset-Name: native/chrome/assets/ic_tab.png
+Archive-Asset-SHA-512-Digest: NyCoj8GU47GZgqHPfwmYM_Tzf1-pVrMf8___0iHxWY13UFwCdabA4720OSaW-nGzgxpAxJ_7-NUsfTaWpNbjSA
+
+Archive-Asset-Name: native/chrome/assets/ic_view_image.png
+Archive-Asset-SHA-512-Digest: Xzkf0M8h31PAyMooPo7yxMLChbJBp29p-KHB_Ktzz37mSWf7eaMhqr20ezaYnqQ8fwSNrdaM2pQw5zehQzSa1g
+
+Archive-Asset-Name: native/chrome/assets/ic_cancel_selection_list.png
+Archive-Asset-SHA-512-Digest: js0TyTKPeYdqcQEUuWh7Hl2cqtoEFaXKFtQMs7quwZIh6G6xmkEyWyxx4TqsaAwgxBFc89SOmsJFLf1TPKFDkw
+
+Archive-Asset-Name: native/chrome/assets/ic_decrease.png
+Archive-Asset-SHA-512-Digest: pbPlbMenUyuvpcgDsKjXMqnuLsiDjv3DoumHB4QvOnu9MWMrfk248d_25XsJpaWqAzJRU3XpWc-RA3d2nmb0nA
+
+Archive-Asset-Name: native/chrome/assets/ic_history.png
+Archive-Asset-SHA-512-Digest: ujL1A_008coAq1I6aynZ_Nl1yHVbs7ZXXtJ3Fr4sSwtK2RflIksBLZUUnOBDySi0H0QgtAEz3IZ7PZdrUebrjQ
+
+Archive-Asset-Name: native/chrome/assets/ic_cancel_selection.png
+Archive-Asset-SHA-512-Digest: pRU-s31B4bzZxeYhCvsltgqUd2t1FLgCUTVWqbGNFAhW0_P8SDLXNwR7qw6ZDV8PNWUvr511GgwLH2Ya3iY9CA
+
+Archive-Asset-Name: native/chrome/assets/ic_edit_tag.png
+Archive-Asset-SHA-512-Digest: vmeX4WRM-v-2dtUE-GU4cesEFaYquaByK6LiCJ_2S9VeolyhTlqPb4x9xpOOVmCKLVMCMmqreFvXiFZQnbyC-Q
+
+Archive-Asset-Name: native/chrome/assets/ic_overflow_more.png
+Archive-Asset-SHA-512-Digest: c1wrwmyMNQT9va878Ay_9QgXS5K40qjoYaQZ9qNG01J60BsX5yq0escm124AzMN4WSjegvY_Z70f9WGLa-2NyQ
+
+Archive-Asset-Name: native/chrome/assets/cs_down_pressed.png
+Archive-Asset-SHA-512-Digest: S6R7ON0Km6GD8j-b-y0lZ0V0w5V1kdo_yDfBwiHyo41mua3LoL8SHlfn4LcCl4A64VJYCUEUZHhZ46LKaRxd2A
+
+Archive-Asset-Name: native/chrome/assets/ic_paste_blocked.png
+Archive-Asset-SHA-512-Digest: HfpthFl9RJt-YHkGToXTH4cC_Ox1swlxArDO8CNPnGmhrpe53024jOzHGTXmX1D8o2PHuoYmQs4K8i6RqipXVg
+
+Archive-Asset-Name: native/chrome/assets/cs_dv_pad_lock2.png
+Archive-Asset-SHA-512-Digest: 6DALWT7WL2HPWmo1YTjI_kBSZaIPVPsvEfJZHzWUBfEcxZon8T0CF4R3HMLcyLw_KrClWnRUALXNcNXUMZo1Tw
+
+Archive-Asset-Name: native/chrome/assets/start_page_default.png
+Archive-Asset-SHA-512-Digest: epzeVaVk9T_fWsUcrnw1EOjsJZqadEEqP6hayMsztuoJdGneOkvQeGM2mABpvH0VaTOp5viAS1zJbmV-uMtgJQ
+
+Archive-Asset-Name: native/chrome/assets/ic_b_on_w.png
+Archive-Asset-SHA-512-Digest: qFm8ZeYDO18J_MUh22H7A9blt5wShSCY31Ri3hj6IIpCcA3NonF2N-iLs0_dk6_833sQxxvj8iDRSd7jcf5_bA
+
+Archive-Asset-Name: native/chrome/assets/core_dropdown_arrow.png
+Archive-Asset-SHA-512-Digest: 5bP1lGp2ZHfCg_8uzUQsHh9dO71MdtzRIQIWdQQoVz2TogLyNYSQA21VivNYP2_2n7rYriY5fSdfvvRyE3mfSQ
+
+Archive-Asset-Name: native/chrome/assets/ic_reader_mode.png
+Archive-Asset-SHA-512-Digest: LmvuY1UsgXVnBp_3b0DVVaiJyTLJOeYe8wZzHtVNkE15N3hHUHc_Kmrmi4fA9JptqQcb7sTl-msAhXh9l46gRg
+
+Archive-Asset-Name: native/chrome/assets/ic_open_all_tabs.png
+Archive-Asset-SHA-512-Digest: II3dhYgJaI2-y9dimp7LaDbPs776cHB0VizykYkOdE5pq1eO9CBLfjd5inFxMUAowV_RRcQ_7bKkhZfmYB5EmQ
+
+Archive-Asset-Name: native/chrome/assets/ic_tag.png
+Archive-Asset-SHA-512-Digest: IJQPF9OXknBW6jL3T09wWRcJPnrrjnmOw394QLd9_k6lC8A7chONpc9VhkA8AF-jYBqnigT2KZzaeGUIyp1hoQ
+
+Archive-Asset-Name: native/chrome/index.html
+Archive-Asset-SHA-512-Digest: 6yGY5BXv969YvPNB4pZQydqobOtuT-fBLlmXuP9liSFi9MPRoTEuVIEiqiRKtTXG2OSTTcJxosEJOqiaXZRB-g
+
+Archive-Asset-Name: native/chrome/locales/ar-EG.json
+Archive-Asset-SHA-512-Digest: w1_wGMHZiBNDA446kdgnUz_Kx8OHEy7FRE5Xq0nEmbOIRt7bCHaeIB2yAm3-MMxDEXuUP4mTodQ969VKn4UGtw
+
+Archive-Asset-Name: native/chrome/locales/he-IL.json
+Archive-Asset-SHA-512-Digest: bRjCsU-T5TFiP1UzQA97ucSQpHF8LMGviKBA64Ls8DbAm3wYAeJzaXjZpJXlqPZ_vrdpk_BdqnyxhcF1kkvIsQ
+
+Archive-Asset-Name: native/chrome/locales/ko-KR.json
+Archive-Asset-SHA-512-Digest: 2Cg5aAUbwhd2Lpy2-XstqCTFiaVZvE30bRPX4JCDxeZZ50bLtTaakAfPTqvlg_kmA0J6d-ux8CCpY2gBh8S-wA
+
+Archive-Asset-Name: native/chrome/locales/da-DK.json
+Archive-Asset-SHA-512-Digest: nDcThP-4kQ7R6qHgxOWW-bhigrW19-H9xzNs-zeK5byfWdZVDdOqX7aF0WDg3DPGF1zh7fwzlnZuhpu19JMuBA
+
+Archive-Asset-Name: native/chrome/locales/cs-CZ.json
+Archive-Asset-SHA-512-Digest: RXrCHNj5kLuiuZzpxaPJQNPACI-hBjm4NwRQjPw6fWwCVvmqmsgJFLgXE7ty_NbxqfGemL_eeH7xnoKAJeTC3Q
+
+Archive-Asset-Name: native/chrome/locales/nb-NO.json
+Archive-Asset-SHA-512-Digest: AcbgyWDvEs2HJeNWaZ1gt55wWCXUZKYOiGP3zqkV2pIgxyEa5yitmweDesNvCrX9s0wotGuwyh76zwEukHsWqg
+
+Archive-Asset-Name: native/chrome/locales/hr-HR.json
+Archive-Asset-SHA-512-Digest: JMflVCB2ZVzVnRX_OoK7fY3lP1V5EhuhREW4rIZEOQi_2g5218VwLmt7PGUVbmBKgHaSG7DlPcdp9DRm5KAgGA
+
+Archive-Asset-Name: native/chrome/locales/th-TH.json
+Archive-Asset-SHA-512-Digest: cgqtppVdLb0txwqsfqSr2ttO52N5wmSrYJlxtNnMbjt8KeaRQH0snUDC09Jae6kUNGzu6kGhOHw8xBqa6N4M7A
+
+Archive-Asset-Name: native/chrome/locales/fi-FI.json
+Archive-Asset-SHA-512-Digest: vdHJjt8x5bjsMsaV9CgFHW2wdgXzJlOTDTNEBpKps5rwqj-RAdl6Hjmpr-KnG-BNXZ3ZT0lSiqHLbVNjXrU9hQ
+
+Archive-Asset-Name: native/chrome/locales/ru-RU.json
+Archive-Asset-SHA-512-Digest: ixofVarpsklmS90IJJJ74Na54u0cim8WOYPhZvTV9aWNbi-orRs8oSeg3aRhSRhmENmUtl7vMcrSWxmoWAQyOw
+
+Archive-Asset-Name: native/chrome/locales/es-ES.json
+Archive-Asset-SHA-512-Digest: _Yal1AZQm2jdIKFbS_TchkBWXLX0-6jltaFPVVDlGEUPNExko6CfGlK3T-g7rgoPT3XU_JeVr_fuC1j9cYmD9w
+
+Archive-Asset-Name: native/chrome/locales/hu-HU.json
+Archive-Asset-SHA-512-Digest: pQPLCWndKVOQW1ql02Pjj4Z038rU2OpObxXXBIf58EYuzf0dOYuhf1amlHfsbzIWK9qsNfLMaCGfUYEVNVdTfQ
+
+Archive-Asset-Name: native/chrome/locales/pt-BR.json
+Archive-Asset-SHA-512-Digest: Su8myt43ESCH3V85Wl1HER_TP19Yuns__lqNXX0L0IjoXM17gwN9JD5OaAVKcmPf1jmAM36VW09iD4Hi5I-NgQ
+
+Archive-Asset-Name: native/chrome/locales/ja-JP.json
+Archive-Asset-SHA-512-Digest: tDF-21j8QdkmrMNlNkez5QbzD8bc_K1C6kXnyc6OyZWHP-PObhzpdfwqsSQhm4fGT7Mm0QJzyW6g6IT8hGk-6A
+
+Archive-Asset-Name: native/chrome/locales/vi-VN.json
+Archive-Asset-SHA-512-Digest: E2rFivRB52Q1rCTiO-NddnUHdpvkRslkJgvgRGuev5ILf3OyK5jaIJPbAi-shezskExps1nnAMeCNHjl5Zej6A
+
+Archive-Asset-Name: native/chrome/locales/gl-ES.json
+Archive-Asset-SHA-512-Digest: 7IIeAXdRJsr9nH1TDdVJnaYaYmG6GdTUxTW4PAdgtrwZiyzvLgRt9ybAYDDiyByV7UHm971G75ajdaS9eoJLpQ
+
+Archive-Asset-Name: native/chrome/locales/zh-TW.json
+Archive-Asset-SHA-512-Digest: IJI3L-zfISa7bp4VTS8J-xd_6RkTAZUdlnTVyCo1rLo6cRjPu7BecvVG5XR7sBQ6I07yeW13W2mWVuN4W-80CQ
+
+Archive-Asset-Name: native/chrome/locales/tr-TR.json
+Archive-Asset-SHA-512-Digest: kEelxBxXzbNYNIiYmBGV-1qGL1oYBKslCGcJ6wFMUCHwSQ22DHgLQweGNgcS08rLDvP0XQzzbgeqL1OXAeyutQ
+
+Archive-Asset-Name: native/chrome/locales/sv-SE.json
+Archive-Asset-SHA-512-Digest: DoPui-xHqZTBgfBj48eQTsoGFup-SHLhbafKx6H5kOT9wKEbNxJlxxA-7db40xRPHUJv7NXF9uGrkn8rr9blGw
+
+Archive-Asset-Name: native/chrome/locales/pt-PT.json
+Archive-Asset-SHA-512-Digest: JnB-LoW75XWkRmxpgOpztxLp5Jri-xc5JD9YR4jF-x6AgyzD2Rn5LqZ7fzzQ8HqGGp13kXl6VBAhgjGBns4QyQ
+
+Archive-Asset-Name: native/chrome/locales/af-ZA.json
+Archive-Asset-SHA-512-Digest: rjsgWWTpMs78WDw-PoV9yt5IITZkkqylfHK1cJQ6DFwtG2e073TX8jocVzImn0vHuHJKvn3IquDaqORuBc6LGw
+
+Archive-Asset-Name: native/chrome/locales/de-DE.json
+Archive-Asset-SHA-512-Digest: HbmAWIbm2rPeQCeBWldGPcZBG1momc0Z1xJM-R2TCWCxPNvbgNv8geeJaL7zq4xMko918XmXY4zBBsOpWdh9lg
+
+Archive-Asset-Name: native/chrome/locales/nl-NL.json
+Archive-Asset-SHA-512-Digest: rPXVUzkOWnNSZUlVcYQkZePUO-3x0ivd9ZS90IZjRqoszGBnoXa1oeJkug1EW1rT8hYCjlq8mGAW0XVzS6UQ-w
+
+Archive-Asset-Name: native/chrome/locales/ro-RO.json
+Archive-Asset-SHA-512-Digest: PQB_5ZHL2jrEbCZ9_rtWsbDzLbmSnlbZWs7shxbvaDezswK1jePlals7Du0tlSn2VG9lMSPnhTEtQGkkZwkzsQ
+
+Archive-Asset-Name: native/chrome/locales/pl-PL.json
+Archive-Asset-SHA-512-Digest: lMZiIrWQC9Jk111U8uv2pxlO_abTwOMHgaNX7u4N1I1sl-FbEBWKJC1Qqwu2ZNHR5rKb3SuUO61Pk2izE-0x3Q
+
+Archive-Asset-Name: native/chrome/locales/ms-MY.json
+Archive-Asset-SHA-512-Digest: Mptm5l1XZJLAEohLTX6PkbzbMvIxC0um85ycJwH0VbX8fDQjIyFIEbNxMtQHcWD7ftKQ9WHzgP0dKgEBZEhiSg
+
+Archive-Asset-Name: native/chrome/locales/it-IT.json
+Archive-Asset-SHA-512-Digest: NCPe7EyxBkGSXQj0TbzvOiMr_B3X0Xxu7RGL6tfMmNIIG_ZjYyVYOit1sYXfWDEKc0f4aOYWmDntZmtcm0cV_w
+
+Archive-Asset-Name: native/chrome/locales/eu-ES.json
+Archive-Asset-SHA-512-Digest: XnQqVRICMH1_0M54eTuuKdP_k1C1tTEmpVJMy2IikCgTmzXLKpDOB9KHT2UANRGKoy1ehuAvwIUb6f1nqNgDaA
+
+Archive-Asset-Name: native/chrome/locales/en-GB.json
+Archive-Asset-SHA-512-Digest: IFTzhLn4cCv1XucIxc2gSPrnFzwEUa8ON-ldXTGgscb4M5nVZvvcwtyagaQDxUSYVsIOEHCcRyr4f-l4f1iBoQ
+
+Archive-Asset-Name: native/chrome/locales/hi-IN.json
+Archive-Asset-SHA-512-Digest: 9RvTMvXodhwP0V8QEuYzp-H2ThOFCqT89oX8E81gNcnAKqDD2N-la7KNiharIcCMbDSDbiQxEOSBl70ZV85OEg
+
+Archive-Asset-Name: native/chrome/locales/zh-CN.json
+Archive-Asset-SHA-512-Digest: 4trhhy0bjPMv6X6xqec7q73NLRcGUaRKPjpFLGqGaoM7Hy7ZLHUxKdYhnegpFpg9KItTqUoZJIU8i_TeXyFbGw
+
+Archive-Asset-Name: native/chrome/locales/id-ID.json
+Archive-Asset-SHA-512-Digest: N34NQ6dVAZUp4NqtkYbDYEXKXdToJdHhai_dTmyWyfkhUmNKFgUtF7ppkjk_oCOa2tiKqUKxqdad5X5LIz0NOw
+
+Archive-Asset-Name: native/chrome/locales/fr-FR.json
+Archive-Asset-SHA-512-Digest: Sca7V_C5H6gn_KXTRvbcoynGT4IX9GQh0gKSLeK2U03WbwPkG4a1nQY3bZZrenLnCdwOOdeY50Xaox5SMKL1JQ
+
+Archive-Asset-Name: native/chrome/locales/el-GR.json
+Archive-Asset-SHA-512-Digest: 6-iVvjmTwadrVC7ztnLX_mfoYuEzYT4FN3FzLZa3_8AilI15L0xxmC-BotExbihhdhbYeI34hUUnv2OccmIEwQ
+
+Archive-Asset-Name: native/chrome/locales/en-US.json
+Archive-Asset-SHA-512-Digest: oVwsJDUasAJ887slfNLnYMIvzRRzIfNAeKPZO1c4aDDSLZUuSIvw6jW5FKQeTnfpHTXcF6Z9_FzxALD2eiSKZQ
+
+Archive-Asset-Name: native/chrome/locales/ca-ES.json
+Archive-Asset-SHA-512-Digest: cygF8rKhz5awmMy3ZyemuM1in5Q0PsE1nSCZRJfP02N4Evm-lI4RDs5_SnmnEE88f8pRW8pxSlo7UHq0Y1YSow
+
+Archive-Asset-Name: native/chrome/browser.js
+Archive-Asset-SHA-512-Digest: 7jQeOmw8OpFY4i6EWyf83CmVqJ4ThnfOmXzdBT_rHyIdGIposvFP-piyZ1NiA0fpKO-Qtv6oQ73btkMQip6jsg
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/assets/ic_private_browsing_glasses.png
+Archive-Asset-SHA-512-Digest: lykREMYGXWK7DqFAVH0vSaoeu1yvxheihdZTd6WC4G0yKsBJgPCiqxIQKju3NyqkzXP1yacQaXii3B0p2H0LnQ
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/assets/av_default_tab_list_dk.png
+Archive-Asset-SHA-512-Digest: JPhZ5_nlQamTdZB3Fm38AMvj-q50t1oImcVc0w3Hpm_ISU5A3tQ8BLws973zn8v_SPs4gJ6RrECPlqMdauV_AA
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/assets/ic_bookmarks.png
+Archive-Asset-SHA-512-Digest: pWFLxV5q7GicA-pWMpIYPRD_Z8nFQuRI3-faad4DS1nr30AEGGPesoR_F6Z4QR-kkfLdrjBog1NQV1OwxH6pwA
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/assets/ic_home.png
+Archive-Asset-SHA-512-Digest: E4YitlZ2VqzgdLJ80Auf0wW6MIfpDUK-69-d4sYhK5Ectnz7fVJ9WnY1TFXUROlCpU8oPfLESkBksdc4iEw1Mw
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/assets/cs_close.png
+Archive-Asset-SHA-512-Digest: gtzPgSnTkw8pGnRAx7PASgIwUaw78TjnaiJG8zNb6r2qmkg40b87GGJRdd-TO-sIc833TL-OQ3Aa2LqKruDatA
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/assets/cs_spark_small.png
+Archive-Asset-SHA-512-Digest: MiszO26q8SK_FT0b9EpjSiRCChBBhxzDhdWbh6szcOyWwYqB3FBvsf8CZiQwOqbiYQBNQo8DpmSjdLcw6br3og
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/assets/ic_add_tab.png
+Archive-Asset-SHA-512-Digest: CSbBS1-m45BjIjE7QcirzROahzsAsXJXWp5RTeH_Oh5MACvqt-shMliZzlAgMoENOfKdfhEqc4gcyrv99HJJ6w
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/assets/core_dropdown_checkmark_d.png
+Archive-Asset-SHA-512-Digest: P6Nw6dNnYIsFC2XY9Bc0j5DG9O4wd9eeDpG10nDMs6TCoBV4HZ4w3ndPPePtNg1pW8X2nBu0nvB83uIzj1U5FQ
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/assets/ic_history.png
+Archive-Asset-SHA-512-Digest: ujL1A_008coAq1I6aynZ_Nl1yHVbs7ZXXtJ3Fr4sSwtK2RflIksBLZUUnOBDySi0H0QgtAEz3IZ7PZdrUebrjQ
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/index.js
+Archive-Asset-SHA-512-Digest: ere7bL7cNPghiUXg6gXiqSOH-Bp9ZzDhEnwPWv15FgF3VPkbWQIMm72p-02X38wMbwd4XgDpnLQXCTlRcUdA1A
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/index.html
+Archive-Asset-SHA-512-Digest: Ok6cG6OpUPKuLWrmN4Wl9ei0_if4EJZNmbuEk4Nyk9kmNgI1JjewzGxwMEce4vuMZ_IO23zeCKXngzRg-OGkIg
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/index.hotspot.html
+Archive-Asset-SHA-512-Digest: NeOC1qwWtmq56TD4Mdg2NUOunuWC195WbpkLYhM_z5SkMYsaB8K9vqSv7dQ3O3Ko6f2EDRQ00nH7kGd5qcaLKw
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/styles/style.css
+Archive-Asset-SHA-512-Digest: wHdA7sLw10A5Z3XFdDGwnHzN6Rn45NOHpAu4OnIuBYK-bX_TvdTivpaN7B-jBlXWx1Acain-a7QAjORzBMu12Q
+
+Archive-Asset-Name: native/chrome/extensions/tabbar/styles/hotspot.css
+Archive-Asset-SHA-512-Digest: _94K7WqZMMfcqjVhClI-2EQ67ixGbkn6Vfx8HqcrNfZKPiyQZ-WZbI4h-u4z-iXspbDGI_hRXTDnqc7BdzL_zQ
+
+Archive-Asset-Name: native/chrome/styles/design-unit-12.css
+Archive-Asset-SHA-512-Digest: MzElg-QK_FtBnZYXcWe0trxvog5_Kj01b4SlNmdjDZMfcJjyv3BFZcw12PFWzOOaS2s-Ahscpe_9ZPzZ8Af9JA
+
+Archive-Asset-Name: native/chrome/styles/chrome.css
+Archive-Asset-SHA-512-Digest: qM3tKaq8TueTLsyhktKRiv4mSaVcDjo-QUTZ6pnaq-yAu7wcvYgxAzHOxL1Sds5sI1_JQzfiuwK0jcvJzStvkw
+
+Archive-Asset-Name: native/chrome/styles/dark.css
+Archive-Asset-SHA-512-Digest: bdEN6WrE6oDhXt201GMtuyXvbxMmlT-Q_RdjmOVJphC2tKkMVEzXccEVbTlEmSjqorpjwo4Ud5k1Tb6Fo69NTw
+
+Archive-Asset-Name: native/chrome/styles/design-unit-10.css
+Archive-Asset-SHA-512-Digest: EB9KgLin9wFCw7ns3z0wI-sfrGOAo0Ja64M79CqLDokMgu3OZsYF1Vwy6J_5rH1zraTlB3SfHUrd2CPyR0q2RA
+
+Archive-Asset-Name: native/chrome/styles/oled.css
+Archive-Asset-SHA-512-Digest: yPibRbaV6Uze1iKeHel7rekFOJV-83X0kkUvLeipcoSJtvVCIkT9DCbytBHbCvusMJ2AN6LHiV7w0ksc9EBruQ
+
+Archive-Asset-Name: native/chrome/styles/design-units.scss
+Archive-Asset-SHA-512-Digest: pMw8K7GnrfWoTdg_zY5obBjnOyLwAoCIeJjqqLKIwm5KAwGh-atSII7Hc6WDUVLVI8nufmLga8FV06PgSOKwvA
+
+Archive-Asset-Name: native/chrome/styles/design-units-12/chrome.scss
+Archive-Asset-SHA-512-Digest: SkSeMAUe3RUkYd1INoFcH_e3yelsCdw32Obdfvn4vHfgNIQ72zYgZyFiwIWSk0ZZrCGnwC2MV_JGDah3aKWbpQ
+
+Archive-Asset-Name: native/chrome/styles/design-unit-8.css
+Archive-Asset-SHA-512-Digest: 5TbRlSvVqc-VRKgEJ8eWQlutxXyyD3_v-XRCUzL_tnnL_U1PYIncZMK8N6qhyCgf8JLmOLaLt5wAqJKl_hRIOg
+
+Archive-Asset-Name: native/chrome/styles/design-units-9/chrome.scss
+Archive-Asset-SHA-512-Digest: _Prv1FYF3g4y3-Kl8QJUqQ5pNOsGUBKHgxTd63KndL98idwqyNP6Z--SSLtDVlsSLRinwuvNqXwqmR9xdmAQjA
+
+Archive-Asset-Name: native/chrome/styles/design-units-10/chrome.scss
+Archive-Asset-SHA-512-Digest: Ymsb2dLxJeMlJ93xxcng9O3XLADxPDDQg1XDxAO6ovfzPfTSm7_eq8bNUw5LHqelEUW5Q6uh_ecx_KZ9uji67g
+
+Archive-Asset-Name: native/chrome/styles/design-units-8/chrome.scss
+Archive-Asset-SHA-512-Digest: t7K7zmzpJe7RTb1K4I7cvICsR79IxjiZCzf0Z6LHrqBV01Xw5B3yP2JIeg6NUP1Jl_IxvMd8s3WgUHUrCpwxPQ
+
+Archive-Asset-Name: native/chrome/styles/design-unit-9.css
+Archive-Asset-SHA-512-Digest: EacNob1Lu3R39S4sKqVBXIeKZIZE1iq3lP4-KZqLRFs5T9hNM-RD7AUL_kK8U0R6C1c1ivQKaIM7PCg8HXbstA
+
+Archive-Asset-Name: native/chrome/styles/hotspot.css
+Archive-Asset-SHA-512-Digest: MMNtOKPBnp0DTOBqTGogRevUD7Z1m5AUdkP5m0ErLUQFBQoxO7zH-rBIuMFhwxdsk0mXSjsCo4a5BUmEUWUhFg
+
+Archive-Asset-Name: native/bar-descriptor.xml
+Archive-Asset-SHA-512-Digest: pOw04zwDdAvYhNQo-Wmn-DZF2zqzgy0zoKFtcKZD_Yjr1J81N3yPqgAV4isP98LWkQ16qVfLrubGHVi_Jy2zjw
+
+Archive-Asset-Name: META-INF/MANIFEST_id.bbr
+Archive-Asset-SHA-512-Digest: vWqa-0XudoPMkixBsk7Wfyy2oa1j7lP-y-MKBJ3wEQS3eobf8yRFqGLvAsB88l7jeKMcXb5Xn4Eytex1YCUTgg
+
+Archive-Asset-Name: META-INF/MANIFEST_vi.bbr
+Archive-Asset-SHA-512-Digest: uZ9unLVQxRQSp39MorPhpNefjiK-LC4wX3a6va34w1zYPt9_6FfAn1s-cDyTofa3oFt-PSkEATOt9uC-dOZTOQ
+
+Archive-Asset-Name: META-INF/MANIFEST_zh_TW.bbr
+Archive-Asset-SHA-512-Digest: QXV4Ye_1aSY4sIErgz3b9gXkU0EIy62hy408jgurygD6sozNo2eTSCBzvpGPC8pUEDs5DVFSChuZQiP63p4iOw
+
+Archive-Asset-Name: META-INF/MANIFEST_it.bbr
+Archive-Asset-SHA-512-Digest: 7tJjOyUAyOYB0S98wGqCFtHYoJiUidjgfS6vHkVx6AKfKyux91VWWQZ-u4993r1UWWgewc1xmJS9TxZSiiAOlg
+
+Archive-Asset-Name: META-INF/MANIFEST_ko.bbr
+Archive-Asset-SHA-512-Digest: cTZrO-mN4mJyR_Ux9bmtJJtDMPHQ1RXuPYJUT4Y-zDuqMu1CawGRJZa0YJpLVKZvQJnZNA9EotlHKWsnai1Ssw
+
+Archive-Asset-Name: META-INF/MANIFEST_pt_BR.bbr
+Archive-Asset-SHA-512-Digest: up_HPUO_3fFJ9jm4PhYwUdhIyFqpbzGxo_rRi9aX6F24D4DOkIXqjRS69dKY7sVefRuGQQtfOg5eB88KfK83dg
+
+Archive-Asset-Name: META-INF/MANIFEST_da.bbr
+Archive-Asset-SHA-512-Digest: r77FHhO7fNGhhUaRq1wE0wr01vkbwkgOeAGdf0sWB0u16716UBxwc2Wz90zsdxMa7nWj2Ct_8RGA6SBq5F8KTA
+
+Archive-Asset-Name: META-INF/MANIFEST_fi.bbr
+Archive-Asset-SHA-512-Digest: BEYSXnTG5JK3ZwvD5Kv6VXDB9splhpM3nOtYzN9Vs0ofmqevAy70Sual8kkbf-wgqUfCA-OZGA_pac956KGUfg
+
+Archive-Asset-Name: META-INF/MANIFEST_es.bbr
+Archive-Asset-SHA-512-Digest: FHRp2IRmaKgDXvyWUisarkeN4SKsD9u_6TJBztWcHE2KY06ZQjjohQG6uGd5u9ss8KAHNcpqF3aXEDswOY7BzA
+
+Archive-Asset-Name: META-INF/MANIFEST_eu.bbr
+Archive-Asset-SHA-512-Digest: Cg8GJoR9WGyE7pgUklo-ujTjglE4EmqlA7OfrIQKX0yO2b92a1DKAkZ3sgvQ8qC48UuvONFhts4mtyQ5ildHAg
+
+Archive-Asset-Name: META-INF/MANIFEST_tr.bbr
+Archive-Asset-SHA-512-Digest: dPQ6k3Cob7wVGK0LF4oPiecUSiXF2h5UEnGIlMw6ZvjBPqZP_vIAxJp_sdclcSNIZvCaxPrcJclcUTvyfOuICw
+
+Archive-Asset-Name: META-INF/MANIFEST_hr.bbr
+Archive-Asset-SHA-512-Digest: SS_Bi0B-hYqCIzU3C2fQObwJ0WLOFP7hHDhHdLjT-E7m-FCYZuCSCuLo2q_QkdkY32egqc1NSrEd9SxbgSbuTA
+
+Archive-Asset-Name: META-INF/MANIFEST_ro.bbr
+Archive-Asset-SHA-512-Digest: oMgqUlVnmq9qi4GGIqz4R-jEzDqHN-hjTYTJVU1bPX2xT9mXsUAPwqITCMCnh1bJUj5-DNWFsgxPNriwoPZfzg
+
+Archive-Asset-Name: META-INF/MANIFEST_th.bbr
+Archive-Asset-SHA-512-Digest: VoaEIvke72CMbdvzIUONK5zaVh2PQepW2w9o0FBVkp4nOrfQcXQIsBDUOU1Z2WrtMfYSMMFUmiKJBWPNcvf6eQ
+
+Archive-Asset-Name: META-INF/MANIFEST_pl.bbr
+Archive-Asset-SHA-512-Digest: xt7mOGRfh4B9fYIMzAm33CkdKzLw1eJiTwQVCzvn7lcUA5Rn7Obzvh_10N8dFxlokPbD_9i-vyeO5CsxpMGJ3A
+
+Archive-Asset-Name: META-INF/MANIFEST_zh_CN.bbr
+Archive-Asset-SHA-512-Digest: FvurtHRJRX5sM6mApwC1zEtBQMoNQDfKvFNIzpvgVeakfJdN4H_2_z49wnjEncBc3u93UZVcF6ELRgH8VFZGMQ
+
+Archive-Asset-Name: META-INF/MANIFEST_pt.bbr
+Archive-Asset-SHA-512-Digest: ZrJNcxknAtnFBcZ9MWsoyOdQcLRh0BtB2cAR5hs-4fQY0Gz2nlABRg8258fIVaYdp9alFn8TihaIYqaZ8vykSg
+
+Archive-Asset-Name: META-INF/MANIFEST_ar.bbr
+Archive-Asset-SHA-512-Digest: bBYVu9-pxADIW5piUT82DEYQ_i0nMqX-NifWkyGYeoCYxzR31GXwH_OxGkDAaN5aElh_u7fC159-gQs3o647-w
+
+Archive-Asset-Name: META-INF/MANIFEST_fr.bbr
+Archive-Asset-SHA-512-Digest: MTIvvzkqWV0vLI7-EA_V5s2mBUetdPIxgBxFHDDrW9zEjnnMzUl7aj0dd1514wQd_W2PfDxkgb56nM8dVPKAjA
+
+Archive-Asset-Name: META-INF/MANIFEST_ru.bbr
+Archive-Asset-SHA-512-Digest: GoOtbkmsQeY_BtMV1mGwpdfUZCL9P2ZcEpn8YT4WR7ue-Z8TiCj81Pd5CPSxy65-4hx2uwsg2EV3YTQI_UL_nw
+
+Archive-Asset-Name: META-INF/MANIFEST_gl.bbr
+Archive-Asset-SHA-512-Digest: FXar2gmN_jNkU9JKmL2GAV0Fs0Vhiwgvx_YZp_gpgidUARt6u5BW9EtqdGMl37TFcL8Q-lNIpk-zjNgWxkFqCw
+
+Archive-Asset-Name: META-INF/MANIFEST_ja.bbr
+Archive-Asset-SHA-512-Digest: p83335b48rmS75yb56iDwfLJiEPqovytr0FMtpHWYewgkf9I8jPPyvCJ0Cak5-lVoCGy5_0nA4gFgfUlDMxkxA
+
+Archive-Asset-Name: META-INF/MANIFEST_kl.bbr
+Archive-Asset-SHA-512-Digest: fjW60YUn56X7E6xrRA38nYSyHpY_Wt1_0JTuWuOOjJ2ZFAdTSkdsRzSg1oR_CM06uymWhakFU13UrKDrPoXy9g
+
+Archive-Asset-Name: META-INF/MANIFEST_ms.bbr
+Archive-Asset-SHA-512-Digest: 75DG1bFfGZszWFaF3bz5z1lh92yXZh9UK6ZoTDyFsj_bnz9vNwjOsfvB3Q0A0Z9ax7W02rrMRvhN6p9TtfJbwQ
+
+Archive-Asset-Name: META-INF/MANIFEST_he.bbr
+Archive-Asset-SHA-512-Digest: UvJmDzadzZ_a04kF3CT0J0Hk-mm7xTS95sT0jkRY2T6VzvO56fN857Qa3-GXJhItqDLV3SCTLXEJ64PD4bFquA
+
+Archive-Asset-Name: META-INF/MANIFEST_de.bbr
+Archive-Asset-SHA-512-Digest: JiuvqjIDZMWYpqS_gouPuwAmZMQpbkhVzet5ut-3adhukdnCaMSO2hmihFbp_pn8Tct40uFxUINVXEMDv9at-w
+
+Archive-Asset-Name: META-INF/MANIFEST_en.bbr
+Archive-Asset-SHA-512-Digest: i0Fj9TkkDI0CJ8f4bPPOnsMrETvgqJ-Yqa18_YFEguzsy9J7EqkfYp5T9o8uHmRkLx9W80lBuHPQ2fZCp_i9gQ
+
+Archive-Asset-Name: META-INF/MANIFEST_hi.bbr
+Archive-Asset-SHA-512-Digest: SnIBsUnZklZdDEqErOb9t1dF4koKQbgphsRHhw1XXrXZoBqbMfSk9LYyf2T6y5xohKKcBNizDPpFSBuI4ngpzA
+
+Archive-Asset-Name: META-INF/MANIFEST_nb.bbr
+Archive-Asset-SHA-512-Digest: uYhHq3qqMMHfWS6xRl6U1i3BQp2KURaNcqGabOf8W2gV-O7eep7xaBQmZ4NB_K9VRAhgd6Pkps5xErqe5oO5KA
+
+Archive-Asset-Name: META-INF/MANIFEST_cs.bbr
+Archive-Asset-SHA-512-Digest: vwgb0hvf9TVJpe0WxQW4N3a5oQiVY3lF2A76cTwzfubKNsl06XRfjojrOww9Nqwodx9rCbbQx0ALHnL5hTJ9eA
+
+Archive-Asset-Name: META-INF/MANIFEST_sv.bbr
+Archive-Asset-SHA-512-Digest: cTs6hypBmTbOMuVzxLdpTBSqwU3KWi3OekcGtFraWh4B67X-3751ILSsR_NldvKnCKanvesKIPX_x_taD5ICuw
+
+Archive-Asset-Name: META-INF/MANIFEST_el.bbr
+Archive-Asset-SHA-512-Digest: 4TVJw2kD-Q0V43X5WetxNwpwfWyZogJUaArLrTBttrrhTBQs0Hn4G6YBCDSFmUQDLqIrBA-N53keolLyUS6t8w
+
+Archive-Asset-Name: META-INF/MANIFEST_ca.bbr
+Archive-Asset-SHA-512-Digest: FHRp2IRmaKgDXvyWUisarkeN4SKsD9u_6TJBztWcHE2KY06ZQjjohQG6uGd5u9ss8KAHNcpqF3aXEDswOY7BzA
+
+Archive-Asset-Name: META-INF/MANIFEST_hu.bbr
+Archive-Asset-SHA-512-Digest: AaopUh5TLOaoWrp2LGfF2RvYeoFtk1GQzwHnnA0J9sLmZvCq0pwaSDDFtUGkDkFf6J_i97paH9jRiaoNJxB-wA
+
+Archive-Asset-Name: META-INF/MANIFEST_nl.bbr
+Archive-Asset-SHA-512-Digest: mgQtdvQJjpyHdbQtbAADx6ub-JIC7pl1x3Sgf-hK25DyJpIwZ-8uDpsVynr1pDnLrkqD9AcVnpeUkOzUc4MLmg
+
+Archive-Asset-Name: META-INF/MANIFEST_en_GB.bbr
+Archive-Asset-SHA-512-Digest: i0Fj9TkkDI0CJ8f4bPPOnsMrETvgqJ-Yqa18_YFEguzsy9J7EqkfYp5T9o8uHmRkLx9W80lBuHPQ2fZCp_i9gQ
+
+Archive-Asset-Name: META-INF/MANIFEST_af.bbr
+Archive-Asset-SHA-512-Digest: rWr4_PNgdHBCm3_DbTo_k1hpvFNWgC6eEy2qP7BCwrXfqe2sKRGlNtyGS43fydVvWlDzbMZCcKo_2ILvwdVlow
+

@@ -1,0 +1,7 @@
+ca.brewberry.brochure:string/app_name = 0x7f040000
+ca.brewberry.brochure:layout/activity_main = 0x7f030000
+ca.brewberry.brochure:drawable/app_icon = 0x7f010000
+ca.brewberry.brochure:id/page_container = 0x7f020001
+ca.brewberry.brochure:id/chrome = 0x7f020000
+ca.brewberry.brochure:id/root = 0x7f020002
+ca.brewberry.brochure:drawable/app_icon_art = 0x7f010001

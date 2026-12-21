@@ -1,0 +1,164 @@
+$designBucket: 10;
+$portraitOnly: unquote('only screen and (height: 1280px) and (width: 768px)');
+$landscapeOnly: unquote('only screen and (height: 768px) and (width: 1280px)');
+$portraitAndLandscape: unquote('only screen and (height: 1280px) and (width: 768px), only screen and (height: 768px) and (width: 1280px)');
+$squareOnly: null;
+$largeSquare: null;
+$classic: null;
+$roundedCornerRadius: 6px;
+
+/* L-series portrait */
+@media only screen and (height: 1280px) and (width: 768px) {
+
+    .dark input[type="search"]::-webkit-search-cancel-button {
+        height: 42px;
+        width: 52px;
+    }
+
+    input[type="radio"] {
+        border-width: 12px;
+    }
+
+    .bookmarkTag .mainTag {
+        min-width: 217px;
+        max-width: 340px;
+    }
+
+    /* Expand the touch areas by growing the border box and then shrinking the margin box */
+    .pause-action {
+        border-width: 24px 0 24px 15px;
+        margin: -24px 0 -24px -15px;
+    }
+
+    .cancel-action {
+        border-width: 24px 20px 24px 0;
+        margin: -24px -20px -24px 0;
+    }
+
+    .gridItemGeneric {
+        /* A change to the width or height must alter corresponding constants in ui/container/grid/domContoller.js */
+        width: 249px;
+        height: 249px;
+    }
+
+    .gridItemGeneric:not(.new-tab-page):nth-child(3n+1),
+    .new-tab-page.gridItemGeneric:nth-child(2n+1) {
+        -webkit-margin-start: 0;
+    }
+
+    .new-tab-page.gridItemGeneric {
+        width: 379px;
+        height: 379px;
+    }
+
+    .show-search-providers {
+        max-height: 360px !important;
+    }
+}
+
+/* L-series landscape */
+@media only screen and (height: 768px) and (width: 1280px) {
+
+    /* Expand the touch areas by growing the border box and then shrinking the margin box */
+    .pause-action {
+        border-width: 22px 0 21px 15px;
+        margin: -22px 0 -21px -15px;
+    }
+
+    .cancel-action {
+        border-width: 22px 20px 21px 0;
+        margin: -22px -20px -21px 0;
+    }
+
+    .gridItemGeneric {
+        /* A change to the width or height must alter corresponding constants in ui/container/grid/domContoller.js */
+        width: 248px;
+        height: 248px;
+    }
+
+    .gridItemGeneric:not(.new-tab-page):nth-child(5n+1),
+    .new-tab-page.gridItemGeneric:nth-child(4n+1) {
+        -webkit-margin-start: 0;
+    }
+
+    .new-tab-page.gridItemGeneric {
+        width: 312px;
+        height: 312px;
+    }
+
+    .listItemGeneric {
+        height: 2.475em;
+    }
+
+    .dark input[type="search"]::-webkit-search-cancel-button {
+        height: 38px;
+        width: 48px;
+    }
+
+    input[type="radio"] {
+        border-width: 14px;
+    }
+
+    .bookmarkTag .mainTag {
+        min-width: 177px;
+        max-width: 331px;
+    }
+
+    .show-search-providers {
+        max-height: 260px !important;
+    }
+
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    input[type="file"]::-webkit-file-upload-button,
+    button,
+    .form-control > button,
+    .dropdown-drop-button-text,
+    .dropdown-list,
+    .tagText,
+    .segmented-text {
+        font-size: 33px;
+    }
+
+    .listItemGeneric .list-item-title {
+        margin-top: -0.15em;
+    }
+
+    .listItemGeneric .listItemDescriptionContainer {
+        margin-top: -0.7em;
+    }
+}
+
+/* L-series */
+@media only screen and (height: 768px) and (width: 1280px),
+        only screen and (height: 1280px) and (width: 768px) {
+
+    .listItemGeneric {
+        height: 2.75em;
+        /* When changing the height make sure to adjust the corresponding javascript value */
+    }
+
+    .tab-counter {
+        margin-top: 34px;
+        font-size: 30px;
+    }
+
+    .small-tab-counter {
+        margin-top: 41px;
+        font-size: 20px;
+    }
+
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    input[type="file"]::-webkit-file-upload-button,
+    button,
+    .form-control > button,
+    .dropdown-drop-button-text,
+    .dropdown-list,
+    .tagText,
+    .segmented-text {
+        font-size: 36px;
+    }
+} /* L-series */

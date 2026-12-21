@@ -1,0 +1,15 @@
+--- a/Source/WebKit/UIProcess/wpe/WebPreferencesWPE.cpp
++++ b/Source/WebKit/UIProcess/wpe/WebPreferencesWPE.cpp
+@@ -30,7 +30,12 @@
+ 
+ void WebPreferences::platformInitializeStore()
+ {
++#if OS(QNX)
++    // BB10 has no EGL display; use the CPU/Skia shared-memory path.
++    setAcceleratedCompositingEnabled(false);
++#else
+     setAcceleratedCompositingEnabled(true);
++#endif
+     setForceCompositingMode(true);
+     setThreadedScrollingEnabled(true);
+ }

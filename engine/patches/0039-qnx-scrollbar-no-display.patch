@@ -1,0 +1,33 @@
+--- a/Source/WebCore/page/scrolling/coordinated/ScrollerCoordinated.cpp
++++ b/Source/WebCore/page/scrolling/coordinated/ScrollerCoordinated.cpp
+@@ -122,12 +122,16 @@
+     state.thumbPosition = (values.visibleSize - state.thumbLength) * values.value;
+     state.frameRect = rect;
+ 
+-    auto& display = PlatformDisplay::sharedDisplay();
+-    auto* glContext = display.skiaGLContext();
++    // On QNX the CPU-only web process has no shared EGL display; skip the
++    // accelerated scrollbar painting instead of asserting.
++    auto* display = PlatformDisplay::sharedDisplayIfExists();
++    if (!display)
++        return;
++    auto* glContext = display->skiaGLContext();
+     if (!glContext)
+         return;
+ 
+-    auto* grContext = display.skiaGrContext();
++    auto* grContext = display->skiaGrContext();
+     RELEASE_ASSERT(grContext);
+     GLContext::ScopedGLContextCurrent scopedCurrent(*glContext);
+ 
+@@ -154,8 +158,8 @@
+     context.scale(contentsScale);
+     scrollerImp->paint(context, state.frameRect, state);
+ 
+-    grContext->flushAndSubmit(surface.get(), GLFence::isSupported(display.glDisplay()) ? GrSyncCpu::kNo : GrSyncCpu::kYes);
+-    auto buffer = CoordinatedPlatformLayerBufferRGB::create(WTF::move(texture), { TextureMapperFlags::ShouldBlend }, GLFence::create(display.glDisplay()));
++    grContext->flushAndSubmit(surface.get(), GLFence::isSupported(display->glDisplay()) ? GrSyncCpu::kNo : GrSyncCpu::kYes);
++    auto buffer = CoordinatedPlatformLayerBufferRGB::create(WTF::move(texture), { TextureMapperFlags::ShouldBlend }, GLFence::create(display->glDisplay()));
+     if (!buffer)
+         return;
+ 

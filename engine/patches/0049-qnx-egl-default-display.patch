@@ -1,0 +1,72 @@
+--- a/Source/WebCore/platform/graphics/egl/PlatformDisplayDefault.h
++++ b/Source/WebCore/platform/graphics/egl/PlatformDisplayDefault.h
+@@ -25,7 +25,7 @@
+ 
+ #pragma once
+ 
+-#if PLATFORM(GTK) || OS(ANDROID)
++#if PLATFORM(GTK) || OS(ANDROID) || OS(QNX)
+ 
+ #include "PlatformDisplay.h"
+ 
+@@ -44,4 +44,4 @@
+ 
+ } // namespace WebCore
+ 
+-#endif // PLATFORM(GTK) || OS(ANDROID)
++#endif // PLATFORM(GTK) || OS(ANDROID) || OS(QNX)
+--- a/Source/WebCore/platform/graphics/PlatformDisplay.h
++++ b/Source/WebCore/platform/graphics/PlatformDisplay.h
+@@ -82,7 +82,7 @@
+ #if OS(ANDROID)
+         Android,
+ #endif
+-#if PLATFORM(GTK) || OS(ANDROID)
++#if PLATFORM(GTK) || OS(ANDROID) || OS(QNX)
+         Default,
+ #endif
+     };
+--- a/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp
++++ b/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp
+@@ -71,7 +71,7 @@
+ #include <WebCore/PlatformDisplayAndroid.h>
+ #endif
+ 
+-#if PLATFORM(GTK) || OS(ANDROID)
++#if PLATFORM(GTK) || OS(ANDROID) || OS(QNX)
+ #include <WebCore/PlatformDisplayDefault.h>
+ #endif
+ 
+@@ -186,7 +186,7 @@
+         return;
+     }
+ 
+-#if PLATFORM(GTK) || OS(ANDROID)
++#if PLATFORM(GTK) || OS(ANDROID) || OS(QNX)
+     if (auto display = PlatformDisplayDefault::create()) {
+         PlatformDisplay::setSharedDisplay(WTF::move(display));
+         return;
+--- a/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp
++++ b/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp
+@@ -71,6 +71,9 @@
+ #include <WebCore/PlatformDisplayAndroid.h>
+ #endif
+ 
++#if OS(QNX)
++#include <dlfcn.h>
++#endif
+ #if PLATFORM(GTK) || OS(ANDROID) || OS(QNX)
+ #include <WebCore/PlatformDisplayDefault.h>
+ #endif
+@@ -186,6 +189,11 @@
+         return;
+     }
+ 
++#if OS(QNX)
++    // The Adreno GLESv2 driver resolves symbols from libEGL; epoxy loads it
++    // with RTLD_LOCAL, so make it global before EGL initializes.
++    dlopen("libEGL.so.1", RTLD_NOW | RTLD_GLOBAL);
++#endif
+ #if PLATFORM(GTK) || OS(ANDROID) || OS(QNX)
+     if (auto display = PlatformDisplayDefault::create()) {
+         PlatformDisplay::setSharedDisplay(WTF::move(display));

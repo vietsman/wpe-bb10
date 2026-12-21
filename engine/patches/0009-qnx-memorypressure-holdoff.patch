@@ -1,0 +1,14 @@
+--- a/Source/WTF/wtf/generic/MemoryPressureHandlerGeneric.cpp
++++ b/Source/WTF/wtf/generic/MemoryPressureHandlerGeneric.cpp
+@@ -44,6 +44,11 @@
+ {
+ }
+ 
++void MemoryPressureHandler::holdOffTimerFired()
++{
++    install();
++}
++
+ void MemoryPressureHandler::respondToMemoryPressure(Critical, Synchronous)
+ {
+ }

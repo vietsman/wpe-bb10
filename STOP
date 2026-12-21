@@ -1,0 +1,9 @@
+Every remaining task is waiting on the human.
+
+Phases 1, 2, 3, 6 complete. Phase 7: no further safe memory win found.
+Phase 8: repo synced and pushed (d7d70d9).
+
+Phase 5 (direct-render presentation) and phase 4 (VKB/animations) need the
+bb10webkit display awake: press the power button or touch the screen, then
+remove the HUMAN.md item. The panel capture is black even while an opaque gray
+holder window is mapped, so the display is asleep, not our window.

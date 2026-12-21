@@ -1,0 +1,10 @@
+Application-Name: Private Browser
+
+Entry-Point-Localization: Private Browser
+Entry-Point-Name: Trình duyệt bảo mật
+Entry-Point-Key: e1
+
+Invoke-Target-Key: sys.browser.private
+
+Invoke-Target-Key: sys.browser.private.personal
+Invoke-Target-Label: Trình duyệt bảo mật cá nhân

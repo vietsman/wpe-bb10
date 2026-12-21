@@ -1,0 +1,30 @@
+--- a/Source/cmake/WebKitFeatures.cmake
++++ b/Source/cmake/WebKitFeatures.cmake
+@@ -103,6 +103,16 @@
+         set(USE_MIMALLOC_DEFAULT ON)
+         set(ENABLE_C_LOOP_DEFAULT OFF)
+         set(ENABLE_SAMPLING_PROFILER_DEFAULT ON)
++    elseif (WTF_CPU_ARM AND CMAKE_SYSTEM_NAME STREQUAL "QNX")
++        # BB10: the stock WebKit-BB10 port enabled JIT, DFG and LLInt for
++        # non-x86 targets (Source/cmake/OptionsBlackBerry.cmake).  JSC's ARMv7
++        # assembler is the Thumb2 one, so the build must use -mthumb.
++        set(ENABLE_JIT_DEFAULT ON)
++        set(ENABLE_FTL_DEFAULT OFF)
++        set(USE_SYSTEM_MALLOC_DEFAULT ON)
++        set(USE_MIMALLOC_DEFAULT OFF)
++        set(ENABLE_C_LOOP_DEFAULT OFF)
++        set(ENABLE_SAMPLING_PROFILER_DEFAULT OFF)
+     elseif (WTF_CPU_MIPS AND WTF_OS_LINUX)
+         set(ENABLE_JIT_DEFAULT OFF)
+         set(ENABLE_FTL_DEFAULT OFF)
+@@ -130,6 +140,10 @@
+         set(ENABLE_WEBASSEMBLY_DEFAULT OFF)
+     else ()
+         set(ENABLE_WEBASSEMBLY_DEFAULT ON)
++    endif ()
++    if (CMAKE_SYSTEM_NAME STREQUAL "QNX")
++        # WebAssembly's JIT tiers depend on FTL, which is 64-bit only here.
++        set(ENABLE_WEBASSEMBLY_DEFAULT OFF)
+     endif ()
+ 
+     if (APPLE)

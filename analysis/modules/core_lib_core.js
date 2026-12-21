@@ -1,0 +1,1 @@
+define("core/lib/core",["require","exports","module","./events","./pps/ppsUtils","./invocation","./error","./automation/main"],function(e,n,i){i.exports={events:e("./events"),pps:e("./pps/ppsUtils"),invocation:e("./invocation"),error:e("./error"),automation:e("./automation/main")}})

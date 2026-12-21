@@ -1,0 +1,18 @@
+--- a/Source/WebKit/CMakeLists.txt
++++ b/Source/WebKit/CMakeLists.txt
+@@ -1453,6 +1453,15 @@
+     DIRS DerivedSources)
+ 
+ WEBKIT_FRAMEWORK(WebKit)
++
++# Extra libraries required by statically linked dependencies on QNX. The framework
++# link interface orders libicuuc before its data archive and fontconfig before
++# freetype; WebKit links with --no-undefined, so append a complete group at the
++# very end of the link line.
++if (CMAKE_SYSTEM_NAME STREQUAL "QNX" AND WPE_QNX_LINK_LIBRARIES)
++    target_link_libraries(WebKit PRIVATE ${WPE_QNX_LINK_LIBRARIES})
++endif ()
++
+ if (USE_APPLE_INTERNAL_SDK)
+     WEBKIT_TARGET_USE_PGO(WebKit PROFILE WebKit)
+ endif ()

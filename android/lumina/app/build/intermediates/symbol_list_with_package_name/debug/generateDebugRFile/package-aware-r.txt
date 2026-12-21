@@ -1,0 +1,8 @@
+ca.brewberry.brochure
+drawable app_icon
+drawable app_icon_art
+id chrome
+id page_container
+id root
+layout activity_main
+string app_name

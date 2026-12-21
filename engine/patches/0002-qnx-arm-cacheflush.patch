@@ -1,0 +1,24 @@
+--- a/Source/JavaScriptCore/assembler/ARMv7Assembler.h
++++ b/Source/JavaScriptCore/assembler/ARMv7Assembler.h
+@@ -37,6 +37,10 @@
+ #include <wtf/Assertions.h>
+ #include <wtf/Vector.h>
+ #include <stdint.h>
++
++#if OS(QNX)
++#include <sys/mman.h>
++#endif
+ 
+ namespace JSC {
+ 
+@@ -2886,6 +2890,10 @@
+             linuxPageFlush(current, current + page);
+ 
+         linuxPageFlush(current, end);
++#elif OS(QNX)
++        // QNX has no sys_icache_invalidate/__clear_cache.  msync() with
++        // MS_INVALIDATE_ICACHE is what the stock WebKit-BB10 ARMAssembler used.
++        msync(code, size, MS_INVALIDATE_ICACHE);
+ #else
+ #error "The cacheFlush support is missing on this platform."
+ #endif

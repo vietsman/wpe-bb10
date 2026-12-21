@@ -1,0 +1,19 @@
+--- a/Source/JavaScriptCore/runtime/Options.h
++++ b/Source/JavaScriptCore/runtime/Options.h
+@@ -174,7 +174,15 @@
+     static unsigned computeNumberOfGCMarkers(unsigned maxNumberOfGCMarkers);
+     static unsigned computeNumberOfWorkerThreads(int maxNumberOfWorkerThreads, int minimum = 1);
+     static int32_t computePriorityDeltaOfWorkerThreads(int32_t twoCorePriorityDelta, int32_t multiCorePriorityDelta);
+-    static constexpr bool jitEnabledByDefault() { return isAddress64Bit(); }
++    static constexpr bool jitEnabledByDefault()
++    {
++#if OS(QNX) && CPU(ARM_THUMB2)
++        // Browser10: the 32-bit baseline JIT is supported on QNX ARM.
++        return true;
++#else
++        return isAddress64Bit();
++#endif
++    }
+     static constexpr bool ipintEnabledByDefault() { return isARM64() || isARM64E() || isX86_64(); }
+     static double defaultQuickDFGTierUpThresholdFactor()
+     {

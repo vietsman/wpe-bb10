@@ -1,0 +1,30 @@
+--- a/Source/JavaScriptCore/CMakeLists.txt
++++ b/Source/JavaScriptCore/CMakeLists.txt
+@@ -1852,10 +1852,23 @@
+ 
+ WEBKIT_COMPUTE_SOURCES(JavaScriptCore)
+ 
+-WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(JavaScriptCore JavaScriptCoreJIT
+-    PREFIX JavaScriptCoreJITPrefix.h
+-    PREFIX_LANGUAGES CXX
+-    DIRS jit dfg ftl bytecode bytecompiler llint lol tools)
++# BB10/QNX: 32-bit DFG code no longer compiles in 2.54 (it assumes
++# JSVALUE64 in several places).  When the DFG is disabled, drop its sources
++# from the build entirely.  This must happen before the source split: the
++# subtarget macro below only claims the DIRS it is given, and anything it
++# does not claim is compiled by the main JavaScriptCore target.
++if (ENABLE_DFG_JIT)
++    WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(JavaScriptCore JavaScriptCoreJIT
++        PREFIX JavaScriptCoreJITPrefix.h
++        PREFIX_LANGUAGES CXX
++        DIRS jit dfg ftl bytecode bytecompiler llint lol tools)
++else ()
++    list(FILTER JavaScriptCore_SOURCES EXCLUDE REGEX "(^|[-/])dfg[-/]")
++    WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(JavaScriptCore JavaScriptCoreJIT
++        PREFIX JavaScriptCoreJITPrefix.h
++        PREFIX_LANGUAGES CXX
++        DIRS jit ftl bytecode bytecompiler llint lol tools)
++endif ()
+ 
+ WEBKIT_FRAMEWORK(JavaScriptCore)
+ 

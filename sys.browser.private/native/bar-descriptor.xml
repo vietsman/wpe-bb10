@@ -1,0 +1,157 @@
+<qnx>
+    <id>sys.browser.private</id>
+    <name>
+        <text xml:lang="en">Private Browser</text>
+        <text xml:lang="af">Private blaaier</text>
+        <text xml:lang="ar">مستعرض خاص</text>
+        <text xml:lang="ca">Navegador privat</text>
+        <text xml:lang="cs">Soukromý prohlížeč</text>
+        <text xml:lang="da">Privat browser</text>
+        <text xml:lang="de">Privater Browser</text>
+        <text xml:lang="el">Ιδιωτικό πρόγραμμα περιήγησης</text>
+        <text xml:lang="en-GB">Private Browser</text>
+        <text xml:lang="es">Navegador privado</text>
+        <text xml:lang="eu">Arakatzaile pribatua</text>
+        <text xml:lang="fi">Yksityinen selain</text>
+        <text xml:lang="fr">Navigateur privé</text>
+        <text xml:lang="gl">Explorador privado</text>
+        <text xml:lang="he">דפדפן פרטי</text>
+        <text xml:lang="hi">निजी ब्राउज़र</text>
+        <text xml:lang="hr">Privatni preglednik</text>
+        <text xml:lang="hu">Saját böngésző</text>
+        <text xml:lang="id">Browser Privat</text>
+        <text xml:lang="it">Browser privato</text>
+        <text xml:lang="ja">プライベートブラウザー</text>
+        <!-- start pseudo locale -->
+        <text xml:lang="kl">klполн</text>
+        <!-- end pseudo locale -->
+        <text xml:lang="ko">비공개 브라우저</text>
+        <text xml:lang="ms">Pelayar Peribadi</text>
+        <text xml:lang="nb">Privat nettleser</text>
+        <text xml:lang="nl">Privébrowser</text>
+        <text xml:lang="pl">Przeglądarka prywatna</text>
+        <text xml:lang="pt">Browser privado</text>
+        <text xml:lang="pt-BR">Navegador particular</text>
+        <text xml:lang="ro">Browser privat</text>
+        <text xml:lang="ru">Закрытый браузер</text>
+        <text xml:lang="sv">Privat webbläsare</text>
+        <text xml:lang="th">เบราเซอร์ส่วนตัว</text>
+        <text xml:lang="tr">Gizli Tarayıcı</text>
+        <text xml:lang="vi">Trình duyệt bảo mật</text>
+        <text xml:lang="zh-CN">私密浏览器</text>
+        <text xml:lang="zh-TW">私人瀏覽器</text>
+    </name>
+    <icon>
+        <image>app_icon_browser.png</image>
+    </icon>
+    <versionNumber>10.3.3</versionNumber>
+    <buildId>16</buildId>
+    <packageId>gYABgFVHvdls21NKMN5rYRjtelM</packageId>
+    <description>BlackBerry Private Browser</description>
+    <author>Research In Motion Limited</author>
+    <asset type="Qnx/Elf" entry="true">browser</asset>
+    <asset public="true">bing.png</asset>
+    <asset public="true">google.png</asset>
+    <asset public="true">yahoo.png</asset>
+    <entryPointType>Qnx/WebKit</entryPointType>
+    <initialWindow>
+        <autoOrients>true</autoOrients>
+        <systemChrome>none</systemChrome>
+        <transparent>true</transparent>
+    </initialWindow>
+    <env var="WK_ENABLE_SYMBOLIC_LINK_RESOLUTION_FOR_SECURITY_ORIGIN" value="true" />
+    <permission system="true">run_native</permission>
+    <permission system="true">permanent</permission>
+    <permission system="true">hidden</permission>
+    <permission>run_when_backgrounded</permission>
+    <permission>access_location_services</permission>
+    <permission>use_camera</permission>
+    <permission>record_audio</permission>
+    <permission>access_shared</permission>
+    <permission>access_internet</permission>
+    <permission>post_notification</permission>
+    <permission>gain_oma_fl_group</permission>
+    <permission>access_oma_fl_write_personal</permission>
+    <permission>access_oma_fl_write_enterprise</permission>
+    <permission>access_bbjma_data</permission>
+    <permission>access_carrier_browser</permission>
+    <permission>access_dialog_system_control</permission>
+    <permission>use_certmgr_server</permission>
+    <permission>access_wifi_limited</permission>
+    <permission>access_managed_credentials</permission>
+    <permission>read_multimedia_settings</permission>
+    <permission>access_asr_appservice</permission>
+    <permission>public_access_security_level</permission>
+    <invoke-target id="sys.browser.private">
+        <invoke-target-type>application</invoke-target-type>
+        <icon>
+            <image>ca_browser_private.png</image>
+        </icon>
+        <filter>
+            <action>bb.action.OPEN</action>
+            <mime-type>*</mime-type>
+            <property var="uris" value="http:,https:,ftp:,rtsp:"/>
+        </filter>
+        <filter>
+            <action>bb.action.OPEN</action>
+            <mime-type>text/html</mime-type>
+            <mime-type>application/xhtml+xml</mime-type>
+            <mime-type>image/svg+xml</mime-type>
+            <property var="uris" value="file://"/>
+            <property var="exts" value="htm,html,xhtml,svg"/>
+        </filter>
+    </invoke-target>
+    <invoke-target id="sys.browser.private.personal">
+        <invoke-target-type>application</invoke-target-type>
+        <invoke-target-name>
+            <text xml:lang="en">Personal Private Browser</text>
+            <text xml:lang="af">Persoonlike private blaaier</text>
+            <text xml:lang="ar">المستعرض الخاص الشخصي</text>
+            <text xml:lang="ca">Navegador privat personal</text>
+            <text xml:lang="cs">Osobní soukromý prohlížeč</text>
+            <text xml:lang="da">Personlig privat browser</text>
+            <text xml:lang="de">Persönlicher privater Browser</text>
+            <text xml:lang="el">Προσωπικό ιδιωτικό πρόγραμμα περιήγησης</text>
+            <text xml:lang="en-GB">Personal Private Browser</text>
+            <text xml:lang="es">Navegador privado personal</text>
+            <text xml:lang="eu">Arakatzaile pribatu pertsonala</text>
+            <text xml:lang="fi">Oma yksityinen selain</text>
+            <text xml:lang="fr">Navigateur privé personnel</text>
+            <text xml:lang="gl">Explorador privado persoal</text>
+            <text xml:lang="he">דפדפן פרטי אישי</text>
+            <text xml:lang="hi">व्यक्तिगत निजी ब्राउज़र</text>
+            <text xml:lang="hr">Osobni privatni preglednik</text>
+            <text xml:lang="hu">Saját személyes böngésző</text>
+            <text xml:lang="id">Browser Privat Pribadi</text>
+            <text xml:lang="it">Browser privato personale</text>
+            <text xml:lang="ja">個人用プライベートブラウザー</text>
+            <!-- start pseudo locale -->
+            <text xml:lang="kl">klполн</text>
+            <!-- end pseudo locale -->
+            <text xml:lang="ko">개인용 비공개 브라우저</text>
+            <text xml:lang="ms">Pelayar Peribadi Persendirian</text>
+            <text xml:lang="nb">Personlig privat nettleser</text>
+            <text xml:lang="nl">Persoonlijke privébrowser</text>
+            <text xml:lang="pl">Osobista przeglądarka prywatna</text>
+            <text xml:lang="pt">Browser privado pessoal</text>
+            <text xml:lang="pt-BR">Navegador particular e pessoal</text>
+            <text xml:lang="ro">Browser personal privat</text>
+            <text xml:lang="ru">Персональный закрытый браузер</text>
+            <text xml:lang="sv">Personlig privat webbläsare</text>
+            <text xml:lang="th">เบราเซอร์ส่วนตัวส่วนบุคคล</text>
+            <text xml:lang="tr">Kişisel Gizli Tarayıcı</text>
+            <text xml:lang="vi">Trình duyệt bảo mật cá nhân</text>
+            <text xml:lang="zh-CN">个人私密浏览器</text>
+            <text xml:lang="zh-TW">個人瀏覽器</text>
+        </invoke-target-name>
+        <icon>
+            <image>ca_browser_private.png</image>
+        </icon>
+        <filter>
+            <action>bb.action.OPEN</action>
+            <mime-type>*</mime-type>
+            <property var="uris" value="http:,https:,ftp:,rtsp:"/>
+            <property var="perimeter" value="enterprise"/>
+        </filter>
+    </invoke-target>
+</qnx>

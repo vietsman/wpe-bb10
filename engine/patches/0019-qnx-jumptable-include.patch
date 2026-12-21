@@ -1,0 +1,10 @@
+--- a/Source/JavaScriptCore/bytecode/CodeBlockInlines.h
++++ b/Source/JavaScriptCore/bytecode/CodeBlockInlines.h
+@@ -29,6 +29,7 @@
+ #include "BytecodeStructs.h"
+ #include "CodeBlock.h"
+ #include "DFGJITCode.h"
++#include "JumpTable.h"
+ #include "UnlinkedMetadataTableInlines.h"
+ 
+ namespace JSC {

@@ -1,0 +1,71 @@
+/*
+ * Browser10 chrome design tokens.
+ *
+ * Values measured from the stock 10.3.3 browser look (720x720 Classic,
+ * design-unit 9) and the stock PNG asset inventory.  These are measurements,
+ * not copied stylesheets: every name and structure below is ours.
+ */
+
+:root {
+    /* Palette (measured from the stock chrome) */
+    --bb-accent: #0092CC;
+    --bb-accent-dark: #087099;
+    --bb-accent-shade: #0D4D66;
+    --bb-private-underlay: #00A8DF;
+
+    --bb-bg: #282828;          /* base background */
+    --bb-surface: #323232;     /* raised surface */
+    --bb-surface-dark: #303030;
+    --bb-surface-light: #3C3C3C;
+
+    --bb-text: #F0F0F0;
+    --bb-text-muted: #7D7D7D;
+    --bb-text-on-accent: #FFFFFF;
+    --bb-white: #FEFEFE;
+    --bb-light-bg: #F5F5F5;
+    --bb-light-border: #E6E6E6;
+
+    --bb-divider: rgba(255, 255, 255, 0.15);
+    --bb-divider-light: rgba(0, 0, 0, 0.1);
+    --bb-overlay-pressed: rgba(0, 0, 0, 0.3);
+
+    /* Type scale (stock uses Slate Pro; sizes measured at DU9) */
+    --bb-font-family: "Slate Pro", "Helvetica Neue", sans-serif;
+    --bb-font-xxs: 17px;
+    --bb-font-xs: 20px;
+    --bb-font-s: 25px;
+    --bb-font-m: 27px;
+    --bb-font-primary: 30px;
+    --bb-font-l: 33px;
+    --bb-font-xl: 36px;
+
+    /* Layout (DU9: 720x720 panel) */
+    --bb-action-bar-height: 90px;
+    --bb-title-bar-height: 40px;
+    --bb-url-bar-height: 72px;
+    --bb-tabbar-width: 592px;
+    --bb-tab-row-height: 80px;
+    --bb-touch-target: 88px;
+    --bb-page-width: 720px;
+
+    /* Radii, shadows, motion */
+    --bb-radius-pill: 500px;
+    --bb-shadow-menu: -1px 0 30px rgba(0, 0, 0, 0.6);
+    --bb-shadow-bar: 0 5px 5px 0 rgba(0, 0, 0, 0.25);
+    /* Motion (measured from the stock chrome timings) */
+    --bb-duration-fast: 150ms;      /* action group switch, tooltip, checkbox */
+    --bb-duration-titlebar: 100ms;  /* title bar open/close */
+    --bb-duration-list: 200ms;      /* provider / back-forward lists */
+    --bb-duration-page: 300ms;      /* page, card, overflow, context menu */
+    --bb-duration-sheet: 450ms;     /* sheet open/close */
+    --bb-ease-out: cubic-bezier(0.1, 0.5, 0.25, 1);
+}
+
+/* Light surfaces (settings, dialogs) */
+.bb-light {
+    --bb-bg: #FEFEFE;
+    --bb-surface: #F5F5F5;
+    --bb-text: #323232;
+    --bb-text-muted: #828282;
+    --bb-divider: rgba(0, 0, 0, 0.1);
+}

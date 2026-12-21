@@ -1,0 +1,75 @@
+--- a/Source/WebCore/platform/graphics/skia/PlatformDisplaySkia.cpp
++++ b/Source/WebCore/platform/graphics/skia/PlatformDisplaySkia.cpp
+@@ -24,6 +24,7 @@
+  */
+ 
+ #include "config.h"
++#include <dlfcn.h>
+ #include "PlatformDisplay.h"
+ 
+ #if USE(SKIA)
+@@ -37,6 +38,7 @@
+ #include <skia/gpu/ganesh/SkSurfaceGanesh.h>
+ #include <skia/gpu/ganesh/gl/GrGLBackendSurface.h>
+ #include <skia/gpu/ganesh/gl/GrGLDirectContext.h>
++#include <skia/gpu/ganesh/gl/GrGLAssembleInterface.h>
+ #include <skia/gpu/ganesh/gl/GrGLInterface.h>
+ 
+ #if USE(LIBEPOXY)
+@@ -80,10 +82,24 @@
+ #endif
+ 
+ #if !(PLATFORM(PLAYSTATION) && USE(COORDINATED_GRAPHICS))
++#if OS(QNX)
++static GrGLFuncPtr bb10GetGLProc(void*, const char name[])
++{
++    // Epoxy cannot resolve the Adreno ES2 entry points; eglGetProcAddress can,
++    // with dlsym as the fallback for functions exported directly by libGLESv2.
++    auto proc = reinterpret_cast<GrGLFuncPtr>(eglGetProcAddress(name));
++    if (!proc)
++        proc = reinterpret_cast<GrGLFuncPtr>(dlsym(RTLD_DEFAULT, name));
++    return proc;
++}
++#endif
++
+ static sk_sp<const GrGLInterface> skiaGLInterface()
+ {
+     static NeverDestroyed<sk_sp<const GrGLInterface>> grGLInterface {
+-#if USE(LIBEPOXY)
++#if OS(QNX)
++        GrGLMakeAssembledGLESInterface(nullptr, bb10GetGLProc)
++#elif USE(LIBEPOXY)
+         GrGLInterfaces::MakeEpoxyEGL()
+ #else
+         GrGLInterfaces::MakeEGL()
+--- a/Source/WebCore/platform/graphics/skia/PlatformDisplaySkia.cpp
++++ b/Source/WebCore/platform/graphics/skia/PlatformDisplaySkia.cpp
+@@ -24,6 +24,7 @@
+  */
+ 
+ #include "config.h"
++#include <dlfcn.h>
+ #include "PlatformDisplay.h"
+ 
+ #if USE(SKIA)
+@@ -93,11 +94,19 @@
+ }
+ #endif
+ 
++#if OS(QNX)
++static sk_sp<const GrGLInterface> bb10AssembledGLInterface()
++{
++    dlopen("libGLESv2.so.1", RTLD_NOW | RTLD_GLOBAL);
++    return GrGLMakeAssembledGLESInterface(nullptr, bb10GetGLProc);
++}
++#endif
++
+ static sk_sp<const GrGLInterface> skiaGLInterface()
+ {
+     static NeverDestroyed<sk_sp<const GrGLInterface>> grGLInterface {
+ #if OS(QNX)
+-        GrGLMakeAssembledGLESInterface(nullptr, bb10GetGLProc)
++        bb10AssembledGLInterface()
+ #elif USE(LIBEPOXY)
+         GrGLInterfaces::MakeEpoxyEGL()
+ #else

@@ -1,0 +1,222 @@
+$designBucket: 12;
+$portraitOnly: unquote('only screen and (height: 1920px) and (width: 1080px)');
+$landscapeOnly: unquote('only screen and (height: 1080px) and (width: 1920px), only screen and (height: 1440px) and (width: 1440px)');
+$portraitAndLandscape: unquote('only screen and (height: 1920px) and (width: 1080px), only screen and (height: 1080px) and (width: 1920px), only screen and (height: 1440px) and (width: 1440px)');
+$squareOnly: unquote('only screen and (height: 1440px) and (width: 1440px)');
+$largeSquare: unquote('only screen and (height: 1440px) and (width: 1440px)');
+$classic: null;
+$roundedCornerRadius: 7px;
+
+@media only screen and (height: 1440px) and (width: 1440px) {
+    /* Override the default design unit sizes only for W-series*/
+    .titlebar .left-button,
+    .titlebar .right-button {
+        min-width: du(15) !important;
+        max-width: du(30) !important;
+    }
+
+    .gridItemGeneric {
+        width: 351px;
+        height: 351px;
+    }
+
+    .gridItemGeneric:not(.new-tab-page):nth-child(4n+1),
+    .new-tab-page.gridItemGeneric:nth-child(3n+1) {
+        -webkit-margin-start: 0;
+    }
+
+    .new-tab-page.gridItemGeneric {
+        width: 472px;
+        height: 472px;
+    }
+}
+
+/* O-series portrait */
+@media only screen and (height: 1920px) and (width: 1080px) {
+
+    /* Expand the touch areas by growing the border box and then shrinking the margin box */
+    .pause-action {
+        border-width: 20px 0 20px 15px;
+        margin: -20px 0 -20px -15px;
+    }
+
+    .cancel-action {
+        border-width: 20px 20px 20px 0;
+        margin: -20px -20px -20px 0;
+    }
+
+    .gridItemGeneric {
+        /* A change to the width or height must alter corresponding constants in ui/container/grid/domContoller.js */
+        width: 352px;
+        height: 352px;
+    }
+
+    .gridItemGeneric:not(.new-tab-page):nth-child(3n+1),
+    .new-tab-page.gridItemGeneric:nth-child(2n+1) {
+        -webkit-margin-start: 0;
+    }
+
+    .new-tab-page.gridItemGeneric {
+        width: 534px;
+        height: 534px;
+    }
+
+    .listItemGeneric {
+        height: 2.588em;
+    }
+
+    .listItemGeneric .list-item-title {
+        margin-top: -0.15em;
+    }
+
+    .listItemGeneric .listItemDescriptionContainer {
+        margin-top: -0.7em;
+    }
+}
+
+/* O-series portrait & Landscape and W-series */
+@media only screen and (height: 1920px) and (width: 1080px),
+       only screen and (height: 1080px) and (width: 1920px),
+       only screen and (height: 1440px) and (width: 1440px) {
+
+    .show-search-providers {
+        max-height: 432px !important;
+    }
+
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    input[type="file"]::-webkit-file-upload-button,
+    button,
+    .form-control > button,
+    .dropdown-drop-button-text,
+    .dropdown-list,
+    .tagText,
+    .segmented-text {
+        font-size: 44px;
+    }
+
+    .dark input[type="search"]::-webkit-search-cancel-button {
+        height: 50px;
+        width: 60px;
+    }
+
+    input[type="radio"] {
+        border-width: 19px;
+    }
+
+    ::-webkit-input-placeholder {
+        font-size: 0.889em;
+    }
+
+    .bookmarkTag .mainTag {
+        min-width: 260px;
+        max-width: 408px;
+    }
+
+    #mini-bar {
+        height: 36px;
+    }
+
+    #mini-bar-cert {
+        margin-top: 2px;
+        height: 34px;
+        width: 34px;
+    }
+
+    #mini-bar-url {
+        font-size: 30px; /* Setting this to a fixed size so that it doesn't overflow vertically if the device's font size is set large */
+    }
+
+    .mini-bar-visible {
+        bottom: 36px !important;
+    }
+
+    .mini-bar-pulse {
+        margin-top: -36px !important;
+    }
+
+    #mini-bar-shutter div {
+        border-left-width: 26px;
+        border-right-width: 26px;
+        border-bottom-width: 26px;
+    }
+
+    .tab-counter {
+        margin-top: 43px;
+        font-size: 36px;
+    }
+
+    .small-tab-counter {
+        margin-top: 52px;
+        font-size: 22px;
+    }
+
+    .abhShortcutIcon {
+        height: 144px;
+        width: 144px;
+    }
+
+    .abhShortcutTitle {
+        width: 160px;
+        font-size: 32px;
+    }
+} /* O-series portrait & Landscape and W-series */
+
+/* O-series landscape */
+@media only screen and (height: 1080px) and (width: 1920px) {
+
+    .gridItemGeneric {
+        /* A change to the width or height must alter corresponding constants in ui/container/grid/domContoller.js */
+        width: 374px;
+        height: 374px;
+    }
+
+    .gridItemGeneric:not(.new-tab-page):nth-child(5n+1),
+    .new-tab-page.gridItemGeneric:nth-child(4n+1) {
+        -webkit-margin-start: 0;
+    }
+
+    .new-tab-page.gridItemGeneric {
+        width: 471px;
+        height: 471px;
+    }
+}
+
+/* O-series landscape and W-series */
+@media only screen and (height: 1080px) and (width: 1920px),
+       only screen and (height: 1440px) and (width: 1440px) {
+
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    input[type="file"]::-webkit-file-upload-button,
+    button {
+        height: 88px;
+        padding: 0 23px 8px;
+        line-height: 53px;
+    }
+
+    /* Expand the touch areas by growing the border box and then shrinking the margin box */
+    .pause-action {
+        border-width: 19px 0 19px 15px;
+        margin: -19px 0 -19px -15px;
+    }
+
+    .cancel-action {
+        border-width: 19px 20px 19px 0;
+        margin: -19px -20px -19px 0;
+    }
+
+    .listItemGeneric {
+        height: 2.588em;
+    }
+
+    .listItemGeneric .list-item-title {
+        margin-top: -0.25em;
+    }
+
+    .listItemGeneric .listItemDescriptionContainer {
+        margin-top: -0.7em;
+    }
+}

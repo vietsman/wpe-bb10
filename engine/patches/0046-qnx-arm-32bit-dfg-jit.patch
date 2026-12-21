@@ -1,0 +1,151 @@
+--- a/Source/WTF/wtf/PlatformEnable.h
++++ b/Source/WTF/wtf/PlatformEnable.h
+@@ -758,8 +758,7 @@
+ #if USE(JSVALUE32_64)
+ #undef ENABLE_FTL_JIT
+ #define ENABLE_FTL_JIT 0
+-#undef ENABLE_DFG_JIT
+-#define ENABLE_DFG_JIT 0
++/* Browser10 experiment: DFG on 32-bit is requested via CMake. */
+ #endif
+ 
+ /* BB10/QNX: modern WebKit disables the JIT for every 32-bit target
+@@ -772,8 +771,7 @@
+ #define ENABLE_C_LOOP 0
+ #undef ENABLE_FTL_JIT
+ #define ENABLE_FTL_JIT 0
+-#undef ENABLE_DFG_JIT
+-#define ENABLE_DFG_JIT 0
++/* Browser10 experiment: keep the CMake DFG setting on QNX ARM. */
+ #endif
+ 
+ /* If possible, try to enable a disassembler. This is optional. We proceed in two
+--- a/Source/JavaScriptCore/dfg/DFGSpeculativeJIT.cpp
++++ b/Source/JavaScriptCore/dfg/DFGSpeculativeJIT.cpp
+@@ -1861,7 +1861,9 @@
+     if (lengthGPR != InvalidGPRReg) {
+         // size = max(0, min(length, tempGPR))
+         moveConditionally32(LessThan, lengthGPR, tempGPR, lengthGPR, tempGPR, tempGPR);
+-        moveConditionally32(LessThan, tempGPR, TrustedImm32(0), TrustedImm32(0), tempGPR, tempGPR);
++        Jump nonNegativeSize = branch32(GreaterThanOrEqual, tempGPR, TrustedImm32(0));
++        move(TrustedImm32(0), tempGPR);
++        nonNegativeSize.link(this);
+     }
+ 
+     JumpList doneCases;
+@@ -7941,7 +7943,11 @@
+         setupArguments<decltype(operationCompareStringEq)>(LinkableConstant::globalObject(*this, node), leftGPR, rightGPR);
+         prepareForExternalCall();
+         emitStoreCodeOrigin(node->origin.semantic);
++#if USE(JSVALUE64)
+         nearCallThunk(CodeLocationLabel<JITThunkPtrTag>(vm().getCTIStub(stringEqualThunkGenerator).code()));
++#else
++        appendCall(operationCompareStringEq);
++#endif
+         auto exceptionReg = tryHandleOrGetExceptionUnderSilentSpill<decltype(operationCompareStringEq)>(savePlans, leftTempGPR);
+         setupResults(leftTempGPR);
+         silentFill(savePlans);
+@@ -15787,13 +15793,25 @@
+     SpeculateCellOperand scratch(this, node->child1());
+     SpeculateInt32Operand index(this, node->child2());
+     GPRTemporary result(this);
++#if USE(JSVALUE32_64)
++    GPRTemporary tag(this);
++#endif
+ 
+     GPRReg scratchGPR = scratch.gpr();
+     GPRReg indexGPR = index.gpr();
+     GPRReg resultGPR = result.gpr();
++#if USE(JSVALUE32_64)
++    GPRReg tagGPR = tag.gpr();
++#endif
+ 
++#if USE(JSVALUE64)
+     load64(BaseIndex(scratchGPR, indexGPR, TimesEight, JSCellButterfly::offsetOfData()), resultGPR);
+     jsValueResult(resultGPR, node);
++#else
++    load32(BaseIndex(scratchGPR, indexGPR, TimesEight, JSCellButterfly::offsetOfData()), resultGPR);
++    load32(BaseIndex(scratchGPR, indexGPR, TimesEight, JSCellButterfly::offsetOfData() + 4), tagGPR);
++    jsValueResult(tagGPR, resultGPR, node);
++#endif
+ }
+ 
+ void SpeculativeJIT::compilePutCellButterflySlot(Node* node)
+@@ -15806,7 +15824,12 @@
+     GPRReg indexGPR = index.gpr();
+     JSValueRegs valueRegs = value.jsValueRegs();
+ 
++#if USE(JSVALUE64)
+     store64(valueRegs.gpr(), BaseIndex(scratchGPR, indexGPR, TimesEight, JSCellButterfly::offsetOfData()));
++#else
++    store32(valueRegs.payloadGPR(), BaseIndex(scratchGPR, indexGPR, TimesEight, JSCellButterfly::offsetOfData()));
++    store32(valueRegs.tagGPR(), BaseIndex(scratchGPR, indexGPR, TimesEight, JSCellButterfly::offsetOfData() + 4));
++#endif
+     noResult(node);
+ }
+ 
+@@ -15821,11 +15844,17 @@
+     GPRTemporary scratch(this);
+     GPRTemporary counter(this);
+     GPRTemporary value(this);
++#if USE(JSVALUE32_64)
++    GPRTemporary valueTag(this);
++#endif
+     GPRTemporary butterfly(this);
+ 
+     GPRReg scratchGPR = scratch.gpr();
+     GPRReg counterGPR = counter.gpr();
+     GPRReg valueGPR = value.gpr();
++#if USE(JSVALUE32_64)
++    GPRReg valueTagGPR = valueTag.gpr();
++#endif
+     GPRReg butterflyGPR = butterfly.gpr();
+ 
+     loadPtr(&vm().m_cachedSortScratch, scratchGPR);
+@@ -15841,12 +15870,22 @@
+     move(lengthGPR, counterGPR);
+     auto loop = label();
+     auto done = branchSub32(Signed, counterGPR, TrustedImm32(1), counterGPR);
+-    load64(BaseIndex(butterflyGPR, counterGPR, TimesEight, 0), valueGPR);
+     JumpList holes;
++#if USE(JSVALUE64)
++    load64(BaseIndex(butterflyGPR, counterGPR, TimesEight, 0), valueGPR);
+     holes.append(branchTest64(Zero, valueGPR));
+     if (node->arrayMode().type() == Array::Contiguous)
+         holes.append(branch64(Equal, valueGPR, TrustedImm64(JSValue::encode(jsUndefined()))));
+     store64(valueGPR, BaseIndex(scratchGPR, counterGPR, TimesEight, JSCellButterfly::offsetOfData()));
++#else
++    load32(BaseIndex(butterflyGPR, counterGPR, TimesEight, 0), valueGPR);
++    load32(BaseIndex(butterflyGPR, counterGPR, TimesEight, 4), valueTagGPR);
++    holes.append(branch32(Equal, valueTagGPR, TrustedImm32(JSValue::EmptyValueTag)));
++    if (node->arrayMode().type() == Array::Contiguous)
++        holes.append(branch32(Equal, valueTagGPR, TrustedImm32(JSValue::UndefinedTag)));
++    store32(valueGPR, BaseIndex(scratchGPR, counterGPR, TimesEight, JSCellButterfly::offsetOfData()));
++    store32(valueTagGPR, BaseIndex(scratchGPR, counterGPR, TimesEight, JSCellButterfly::offsetOfData() + 4));
++#endif
+     jump().linkTo(loop, this);
+ 
+     holes.link(this);
+@@ -15883,7 +15922,12 @@
+     move(lengthGPR, counterGPR);
+     auto loop = label();
+     auto done = branchSub32(Signed, counterGPR, TrustedImm32(1), counterGPR);
++#if USE(JSVALUE64)
+     transfer64(BaseIndex(storageGPR, counterGPR, TimesEight, JSCellButterfly::offsetOfData()), BaseIndex(butterflyGPR, counterGPR, TimesEight, 0));
++#else
++    transfer32(BaseIndex(storageGPR, counterGPR, TimesEight, JSCellButterfly::offsetOfData()), BaseIndex(butterflyGPR, counterGPR, TimesEight, 0));
++    transfer32(BaseIndex(storageGPR, counterGPR, TimesEight, JSCellButterfly::offsetOfData() + 4), BaseIndex(butterflyGPR, counterGPR, TimesEight, 4));
++#endif
+     jump().linkTo(loop, this);
+ 
+     done.link(this);
+--- a/Source/JavaScriptCore/dfg/DFGSpeculativeJIT32_64.cpp
++++ b/Source/JavaScriptCore/dfg/DFGSpeculativeJIT32_64.cpp
+@@ -25,6 +25,7 @@
+  */
+ 
+ #include "config.h"
++#include "BaselineJITRegisters.h"
+ #include "DFGSpeculativeJIT.h"
+ 
+ #if ENABLE(DFG_JIT)

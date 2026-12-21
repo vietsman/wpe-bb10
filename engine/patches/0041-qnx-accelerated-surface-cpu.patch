@@ -1,0 +1,18 @@
+--- a/Source/WebKit/WebProcess/WebPage/CoordinatedGraphics/AcceleratedSurface.cpp
++++ b/Source/WebKit/WebProcess/WebPage/CoordinatedGraphics/AcceleratedSurface.cpp
+@@ -119,8 +119,14 @@
+     , m_id(generateID())
+     , m_renderingPurpose(renderingPurpose)
+ #if PLATFORM(GTK) || ENABLE(WPE_PLATFORM)
+-    , m_hardwareAccelerationEnabled(webPage.corePage()->settings().hardwareAccelerationEnabled())
++    , m_hardwareAccelerationEnabled(webPage.corePage()->settings().hardwareAccelerationEnabled()
++#if OS(QNX)
++        // No shared EGL display on BB10: force the CPU/SHM path even though the
++        // WPE settings still advertise hardware acceleration.
++        && PlatformDisplay::sharedDisplayIfExists()
+ #endif
++    )
++#endif
+     , m_backgroundColor(webPage.backgroundColor())
+     , m_swapChain(*this)
+     , m_isVisible(webPage.activityState().contains(ActivityState::IsVisible))

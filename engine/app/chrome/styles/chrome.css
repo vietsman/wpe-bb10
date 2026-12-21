@@ -1,0 +1,87 @@
+/* Browser10 chrome layout. Uses only our design tokens. */
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bb-bg);
+    color: var(--bb-text);
+    font-family: var(--bb-font-family);
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+#chrome {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+#content {
+    flex: 1;
+    min-height: 0;
+    background: transparent;
+}
+
+#action-bar {
+    flex: none;
+    height: var(--bb-action-bar-height);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    background: var(--bb-surface);
+    border-top: 1px solid var(--bb-divider);
+}
+
+.url-field {
+    flex: 1;
+    min-width: 0;
+    height: 60px;
+    padding: 0 18px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 6px;
+    background: var(--bb-surface-dark);
+    color: var(--bb-text);
+    font-family: inherit;
+    font-size: var(--bb-font-m);
+    outline: none;
+    -webkit-user-select: text;
+}
+
+.url-field::placeholder {
+    color: var(--bb-text-muted);
+    font-style: italic;
+}
+
+.url-field:focus {
+    background: var(--bb-surface-light);
+}
+
+.action-button {
+    flex: none;
+    height: 60px;
+    min-width: 72px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--bb-accent);
+    color: var(--bb-text-on-accent);
+    font-family: inherit;
+    font-size: var(--bb-font-m);
+    font-weight: 600;
+}
+
+.action-button:active {
+    background: var(--bb-accent-dark);
+}
+
+/* Light surfaces (settings, dialogs) reuse the .bb-light token override. */
+.bb-light {
+    background: var(--bb-bg);
+    color: var(--bb-text);
+}

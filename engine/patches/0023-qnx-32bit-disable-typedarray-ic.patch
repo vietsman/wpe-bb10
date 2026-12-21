@@ -1,0 +1,44 @@
+--- a/Source/JavaScriptCore/bytecode/Repatch.cpp
++++ b/Source/JavaScriptCore/bytecode/Repatch.cpp
+@@ -814,8 +814,11 @@
+         else if (isTypedView(base->type())) {
+             auto* typedArray = uncheckedDowncast<JSArrayBufferView>(base);
+ #if USE(JSVALUE32_64)
+-            if (typedArray->isResizableOrGrowableShared())
+-                return GiveUpOnCache;
++            // The baseline JIT's typed array inline paths are not maintained for
++            // JSVALUE32_64 in 2.54 and crash (executing a bogus stub address).
++            // Keep typed element access on the generic slow path.
++            UNUSED_PARAM(typedArray);
++            return GiveUpOnCache;
+ #endif
+             switch (typedArray->type()) {
+             case Int8ArrayType:
+@@ -1386,8 +1389,11 @@
+         } else if (isTypedView(base->type())) {
+             auto* typedArray = uncheckedDowncast<JSArrayBufferView>(base);
+ #if USE(JSVALUE32_64)
+-            if (typedArray->isResizableOrGrowableShared())
+-                return GiveUpOnCache;
++            // The baseline JIT's typed array inline paths are not maintained for
++            // JSVALUE32_64 in 2.54 and crash (executing a bogus stub address).
++            // Keep typed element access on the generic slow path.
++            UNUSED_PARAM(typedArray);
++            return GiveUpOnCache;
+ #endif
+             switch (typedArray->type()) {
+             case Int8ArrayType:
+@@ -1991,8 +1997,11 @@
+         else if (isTypedView(base->type())) {
+             auto* typedArray = uncheckedDowncast<JSArrayBufferView>(base);
+ #if USE(JSVALUE32_64)
+-            if (typedArray->isResizableOrGrowableShared())
+-                return GiveUpOnCache;
++            // The baseline JIT's typed array inline paths are not maintained for
++            // JSVALUE32_64 in 2.54 and crash (executing a bogus stub address).
++            // Keep typed element access on the generic slow path.
++            UNUSED_PARAM(typedArray);
++            return GiveUpOnCache;
+ #endif
+             switch (typedArray->type()) {
+             case Int8ArrayType:

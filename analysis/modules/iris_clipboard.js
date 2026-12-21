@@ -1,0 +1,1 @@
+define("iris/clipboard",function(e,t,n){function i(e){o||(o=document.getElementById("text-copy-area")),o.value=e,o.setSelectionRange(0,o.value.length),qnx.callExtensionMethod("webview.handleContextMenuResponse",iris.chromeId,"Copy")}var r,o;r={copyTextToClipboard:function(e){i(e)}},n.exports=r})

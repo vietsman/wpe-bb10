@@ -1,0 +1,23 @@
+--- a/Source/WTF/wtf/PlatformEnable.h
++++ b/Source/WTF/wtf/PlatformEnable.h
+@@ -760,6 +760,20 @@
+ #define ENABLE_FTL_JIT 0
+ #undef ENABLE_DFG_JIT
+ #define ENABLE_DFG_JIT 0
++#endif
++
++/* BB10/QNX: the stock WebKit port ran the ARMv7 JIT with JSVALUE32_64.
++   Modern WebKit's default policy disables the JIT for every 32-bit target;
++   re-enable the baseline JIT and DFG for QNX ARM only.  FTL stays off. */
++#if OS(QNX) && CPU(ARM_THUMB2)
++#undef ENABLE_JIT
++#define ENABLE_JIT 1
++#undef ENABLE_C_LOOP
++#define ENABLE_C_LOOP 0
++#undef ENABLE_FTL_JIT
++#define ENABLE_FTL_JIT 0
++#undef ENABLE_DFG_JIT
++#define ENABLE_DFG_JIT 1
+ #endif
+ 
+ /* If possible, try to enable a disassembler. This is optional. We proceed in two

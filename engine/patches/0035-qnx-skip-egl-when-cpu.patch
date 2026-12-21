@@ -1,0 +1,16 @@
+--- a/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp
++++ b/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp
+@@ -149,6 +149,13 @@
+     if (PlatformDisplay::sharedDisplayIfExists())
+         return;
+ 
++#if OS(QNX)
++    // BB10 has no surfaceless/headless EGL display. WEBKIT_SKIA_ENABLE_CPU_RENDERING=1
++    // clears CanUseAcceleratedBuffers and the CPU path does not need a shared display.
++    if (!ProcessCapabilities::canUseAcceleratedBuffers())
++        return;
++#endif
++
+ #if USE(GBM)
+     if (m_rendererBufferTransportMode.contains(RendererBufferTransportMode::Hardware)) {
+         bool disabled = false;

@@ -1,0 +1,61 @@
+     pid tid name               thread name          STATE       Blocked                     
+ 8036479   1 ator/app/navigator render               CONDVAR     (0x10e6b554)                
+ 8036479   2 ator/app/navigator EMEventThread::run   CONDVAR     (0x10e47da0)                
+ 8036479   3 ator/app/navigator screen               REPLY       3588143                     
+ 8036479   4 ator/app/navigator eventhandler         RECEIVE     3                           
+ 8036479   5 ator/app/navigator accessibility        RECEIVE     2                           
+ 8036479   6 ator/app/navigator egl-win-6            CONDVAR     (0x10f4051c)                
+ 8036479   7 ator/app/navigator egl-win-7            CONDVAR     (0x10e9bc44)                
+ 8036479   8 ator/app/navigator _state_worker_thread CONDVAR     (0x10e43ca8)                
+ 8036479   9 ator/app/navigator onitor_notifications CONDVAR     (0x10e6f748)                
+     pid tid name               thread name          STATE       Blocked                     
+ 3588143   1 base/sbin/screen   screen-monitor       SIGWAITINFO                             
+ 3588143   2 base/sbin/screen   Pwr_IdlePwrMgrThread NANOSLEEP                               
+ 3588143   3 base/sbin/screen   3                    RECEIVE     2                           
+ 3588143   4 base/sbin/screen   4                    RECEIVE     2                           
+ 3588143   5 base/sbin/screen   veryMgr_TimerRoutine RECEIVE     4                           
+ 3588143   6 base/sbin/screen   DALTimer_dispatcher  RECEIVE     7                           
+ 3588143   7 base/sbin/screen   dsi_server_thread    RECEIVE     9                           
+ 3588143   8 base/sbin/screen   _dsiHost0_IsrRoutine INTR                                    
+ 3588143   9 base/sbin/screen   lePowerManagerThread RECEIVE     12                          
+ 3588143  10 base/sbin/screen   D detection/recovery RECEIVE     16                          
+ 3588143  11 base/sbin/screen   dhal_pps_handler     RECEIVE     19                          
+ 3588143  12 base/sbin/screen   rrupts_MdpIsrRoutine INTR                                    
+ 3588143  13 base/sbin/screen   _dsProcessingRoutine CONDVAR     (0x10950310)                
+ 3588143  14 base/sbin/screen   PriVsyncMonitorTimer RECEIVE     15                          
+ 3588143  15 base/sbin/screen   ExtVsyncMonitorTimer RECEIVE     24                          
+ 3588143  16 base/sbin/screen   WBDoneMonitorTimer   RECEIVE     27                          
+ 3588143  17 base/sbin/screen   ateVsyncMonitorTimer RECEIVE     30                          
+ 3588143  18 base/sbin/screen   ts_RotatorIsrRoutine INTR                                    
+ 3588143  19 base/sbin/screen   RotDoneMonitorTimer  RECEIVE     33                          
+ 3588143  20 base/sbin/screen   D_PPS_ListenerThread SIGWAITINFO                             
+ 3588143  21 base/sbin/screen   d_RotatorAsyncThread CONDVAR     (0x10950658)                
+ 3588143  22 base/sbin/screen   ncEventHandlerThread CONDVAR     (0x10950690)                
+ 3588143  23 base/sbin/screen   fd_RateControlThread RECEIVE     36                          
+ 3588143  24 base/sbin/screen   dmiHPDGpioIsrRoutine INTR                                    
+ 3588143  25 base/sbin/screen   cec_read             CONDVAR     (0x109509d8)                
+ 3588143  26 base/sbin/screen   cec_client_thread    REPLY       3481644                     
+ 3588143  27 base/sbin/screen   27                   RECEIVE     47                          
+ 3588143  28 base/sbin/screen   screen-msg           RECEIVE     65                          
+ 3588143  29 base/sbin/screen   screen-msg           RECEIVE     65                          
+ 3588143  30 base/sbin/screen   SL_dispatcher_thread RECEIVE     41                          
+ 3588143  31 base/sbin/screen   KGSL 3D IST Thread   RECEIVE     50                          
+ 3588143  32 base/sbin/screen   KGSL 2D0 IST Thread  RECEIVE     53                          
+ 3588143  33 base/sbin/screen   KGSL 2D1 IST Thread  RECEIVE     56                          
+ 3588143  34 base/sbin/screen   gsl_statedump_thread RECEIVE     59                          
+ 3588143  35 base/sbin/screen   gpu3d_dcvs_thread    CONDVAR     (0x10950cb0)                
+ 3588143  36 base/sbin/screen   KGSL 2D ibq 0        CONDVAR     (0x10954268)                
+ 3588143  37 base/sbin/screen   KGSL 2D ibq 1        CONDVAR     (0x10954310)                
+ 3588143  38 base/sbin/screen   screen-dpy-1         CONDVAR     (0x10817a1c)                
+ 3588143  39 base/sbin/screen   screen-dpy-4         CONDVAR     (0x10818604)                
+ 3588143  40 base/sbin/screen   screen-msg           RECEIVE     65                          
+ 3588143  43 base/sbin/screen   screen-dc            CONDVAR     (0x108e40e0)                
+ 3588143  44 base/sbin/screen   tication_TimerThread RECEIVE     73                          
+ 3588143  45 base/sbin/screen   SL_dispatcher_thread RECEIVE     41                          
+ 3588143  46 base/sbin/screen   SL_dispatcher_thread RECEIVE     41                          
+ 3588143  47 base/sbin/screen   47                   RECEIVE     2                           
+ 3588143  48 base/sbin/screen   ations_event_handler REPLY       4255805                     
+ 3588143  49 base/sbin/screen   screen-msg           RECEIVE     65                          
+ 3588143  50 base/sbin/screen   screen-msg           RECEIVE     65                          
+ 3588143  51 base/sbin/screen   screen-msg           RECEIVE     65                          
+ 3588143  52 base/sbin/screen   SL_dispatcher_thread RECEIVE     41                          

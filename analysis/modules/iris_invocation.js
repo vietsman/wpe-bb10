@@ -1,0 +1,1 @@
+define("iris/invocation",function(e,t,n){n.exports=window.wp.core.invocation})

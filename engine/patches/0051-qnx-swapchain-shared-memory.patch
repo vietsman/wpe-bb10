@@ -1,0 +1,16 @@
+--- a/Source/WebKit/WebProcess/WebPage/CoordinatedGraphics/AcceleratedSurface.cpp
++++ b/Source/WebKit/WebProcess/WebPage/CoordinatedGraphics/AcceleratedSurface.cpp
+@@ -617,6 +617,13 @@
+         m_type = Type::SharedMemory;
+         break;
+ #endif
++#if OS(QNX)
++    case PlatformDisplay::Type::Default:
++        // BB10 has an EGL display but no DMA-BUF export: hand frames to the
++        // UI process through shared memory.
++        m_type = Type::SharedMemory;
++        break;
++#endif
+ #if USE(GBM)
+     case PlatformDisplay::Type::GBM:
+         if (display.eglExtensions().EXT_image_dma_buf_import) {

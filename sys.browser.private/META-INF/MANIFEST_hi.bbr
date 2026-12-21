@@ -1,0 +1,10 @@
+Application-Name: Private Browser
+
+Entry-Point-Localization: Private Browser
+Entry-Point-Name: निजी ब्राउज़र
+Entry-Point-Key: e1
+
+Invoke-Target-Key: sys.browser.private
+
+Invoke-Target-Key: sys.browser.private.personal
+Invoke-Target-Label: व्यक्तिगत निजी ब्राउज़र

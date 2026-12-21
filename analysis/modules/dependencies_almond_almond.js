@@ -1,0 +1,1 @@
+define("dependencies/almond/almond",function(){})

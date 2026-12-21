@@ -1,0 +1,32 @@
+--- a/Source/WebCore/platform/LocalizedStrings.h
++++ b/Source/WebCore/platform/LocalizedStrings.h
+@@ -41,7 +41,29 @@
+ 
+ #if USE(GLIB) && defined(GETTEXT_PACKAGE)
+ #include <glib/gi18n-lib.h>
++
++#if OS(QNX)
++/* QNX's <libintl.h> maps the stdio functions onto libintl_* via macros.
++ * That clobbers identifiers such as WTF::PrintStream::printf in headers that
++ * are included after this one, so drop the mappings for this translation unit. */
++#undef printf
++#undef fprintf
++#undef vprintf
++#undef vfprintf
++#undef sprintf
++#undef vsprintf
++#undef snprintf
++#undef vsnprintf
++#undef asprintf
++#undef vasprintf
++#undef wprintf
++#undef fwprintf
++#undef vwprintf
++#undef vfwprintf
++#undef swprintf
++#undef vswprintf
+ #endif
++#endif
+ 
+ namespace WebCore {
+ 

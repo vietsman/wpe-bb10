@@ -1,0 +1,20 @@
+--- a/Source/JavaScriptCore/offlineasm/arm.rb
++++ b/Source/JavaScriptCore/offlineasm/arm.rb
+@@ -976,7 +976,7 @@
+             $asm.puts "ldr #{operands[1].armOperand}, [#{operands[1].armOperand}]"
+ 
+             # On Linux, use ELF GOT relocation specifiers.
+-            $asm.putStr("#elif OS(LINUX)")
++            $asm.putStr("#elif OS(LINUX) || OS(QNX)")
+             gotLabel = Assembler.localLabelReference("jsc_llint_arm_got_#{uid}")
+             offsetLabel = Assembler.localLabelReference("jsc_llint_arm_got_offset_#{uid}")
+ 
+@@ -1005,7 +1005,7 @@
+                 $asm.puts "OFFLINE_ASM_TEXT_SECTION"
+                 $asm.puts ".align 4"
+ 
+-                $asm.putStr("#elif OS(LINUX)")
++                $asm.putStr("#elif OS(LINUX) || OS(QNX)")
+                 $asm.puts "#{gotLabel}:"
+                 $asm.puts ".word _GLOBAL_OFFSET_TABLE_-(#{offsetLabel}+#{offset})"
+                 $asm.puts ".word #{labelRef.asmLabel}(GOT)"

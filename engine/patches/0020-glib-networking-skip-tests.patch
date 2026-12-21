@@ -1,0 +1,20 @@
+--- a/tls/meson.build
++++ b/tls/meson.build
+@@ -14,4 +14,6 @@
+   subdir('openssl')
+ endif
+ 
+-subdir('tests')
++if get_option('installed_tests')
++  subdir('tests')
++endif
+--- a/proxy/meson.build
++++ b/proxy/meson.build
+@@ -10,4 +10,6 @@
+   subdir('environment')
+ endif
+ 
+-subdir('tests')
++if get_option('installed_tests')
++  subdir('tests')
++endif

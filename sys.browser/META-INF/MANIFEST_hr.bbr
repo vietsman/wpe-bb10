@@ -1,0 +1,10 @@
+Application-Name: Browser
+
+Entry-Point-Localization: Browser
+Entry-Point-Name: Preglednik
+Entry-Point-Key: e1
+
+Invoke-Target-Key: sys.browser
+
+Invoke-Target-Key: sys.browser.personal
+Invoke-Target-Label: Lični Preglednik

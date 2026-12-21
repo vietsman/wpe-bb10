@@ -1,0 +1,1 @@
+define("iris/validation",function(e,t,n){var i=256,r=32e3,o={conformTitle:function(e){return e?e.substr(0,i):e},isValidUrl:function(e){return e&&r>=e.length}};n.exports=o})

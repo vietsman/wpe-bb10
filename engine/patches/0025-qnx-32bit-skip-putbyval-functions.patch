@@ -1,0 +1,22 @@
+--- a/Source/JavaScriptCore/jit/JIT.cpp
++++ b/Source/JavaScriptCore/jit/JIT.cpp
+@@ -717,6 +717,19 @@
+ 
+ RefPtr<BaselineJITCode> JIT::compileAndLinkWithoutFinalizing(JITCompilationEffort effort)
+ {
++#if USE(JSVALUE32_64)
++    // The 32-bit baseline JIT's indexed store path (array and typed array)
++    // crashes in 2.54; keep such functions on the LLInt so they stay correct.
++    for (auto it = m_profiledCodeBlock->instructions().begin(); it != m_profiledCodeBlock->instructions().end(); ++it) {
++        switch (it->opcodeID()) {
++        case op_put_by_val:
++        case op_put_by_val_direct:
++            return nullptr;
++        default:
++            break;
++        }
++    }
++#endif
+     DFG::CapabilityLevel level = m_profiledCodeBlock->capabilityLevel();
+     switch (level) {
+     case DFG::CannotCompile:

@@ -1,0 +1,1 @@
+define("iris/screen",function(e,t,n){var i,r=e("iris/event"),o={};i={getHandle:function(e){if(e){if(!o[e]){if(o[e]=qnx.callExtensionMethod("webview.jsScreenWindowHandle",e),!o[e])return console.warn("Could not get screen handle for webview "+e),void 0;r.once("Destroyed",function(){delete o[e]},[e])}return o[e]}}},n.exports=i})

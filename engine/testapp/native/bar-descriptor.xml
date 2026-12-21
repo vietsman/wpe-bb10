@@ -1,0 +1,17 @@
+<qnx>
+    <id>io.github.browser10.enginetest</id>
+    <name><text xml:lang="en">Browser10 Engine Test</text></name>
+    <icon><image>app_icon.png</image></icon>
+    <versionNumber>0.0.1</versionNumber>
+    <buildId>3</buildId>
+    <description>Browser10 engine test app: touch, scroll, typing and memory report</description>
+    <author>Browser10</author>
+    <asset type="Qnx/Elf" entry="true">browser</asset>
+    <asset path="app_icon.png">app_icon.png</asset>
+    <entryPointType>Qnx/Elf</entryPointType>
+    <initialWindow><autoOrients>true</autoOrients><systemChrome>none</systemChrome><transparent>true</transparent></initialWindow>
+    <permission system="true">run_native</permission>
+    <permission>run_when_backgrounded</permission>
+    <permission>access_shared</permission>
+    <permission>access_internet</permission>
+</qnx>

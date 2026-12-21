@@ -1,0 +1,13 @@
+--- a/Source/WTF/wtf/CMakeLists.txt
++++ b/Source/WTF/wtf/CMakeLists.txt
+@@ -814,9 +814,9 @@
+ 
+ set(WTF_LIBRARIES
+     ${CMAKE_DL_LIBS}
+-    ICU::data
+     ICU::i18n
+     ICU::uc
++    ICU::data
+ )
+ 
+ set(WTF_FRAMEWORKS bmalloc)

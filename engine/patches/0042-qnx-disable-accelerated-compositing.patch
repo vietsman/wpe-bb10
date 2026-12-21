@@ -1,0 +1,10 @@
+--- a/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml
++++ b/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml
+@@ -121,6 +121,7 @@
+     WebKitLegacy:
+       default: true
+     WebKit:
++      OS(QNX): false
+       default: true
+     WebCore:
+       default: true

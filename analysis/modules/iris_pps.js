@@ -1,0 +1,1 @@
+define("iris/pps",function(e,t,n){n.exports=window.wp.core.pps})

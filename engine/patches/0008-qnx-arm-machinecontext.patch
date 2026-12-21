@@ -1,0 +1,56 @@
+--- a/Source/JavaScriptCore/runtime/MachineContext.h
++++ b/Source/JavaScriptCore/runtime/MachineContext.h
+@@ -173,6 +173,8 @@
+     return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.rsp);
+ #elif CPU(ARM64)
+     return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.gpr[AARCH64_REG_SP]);
++#elif CPU(ARM)
++    return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.gpr[13]);
+ #else
+ #error Unknown Architecture
+ #endif
+@@ -328,6 +330,8 @@
+     return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.rbp);
+ #elif CPU(ARM64)
+     return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.gpr[29]);
++#elif CPU(ARM)
++    return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.gpr[11]);
+ #else
+ #error Unknown Architecture
+ #endif
+@@ -488,6 +492,8 @@
+     return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.rip);
+ #elif CPU(ARM64)
+     return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.elr);
++#elif CPU(ARM)
++    return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.gpr[15]);
+ #else
+ #error Unknown Architecture
+ #endif
+@@ -664,6 +670,8 @@
+     return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.rsi);
+ #elif CPU(ARM64)
+     return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.gpr[1]);
++#elif CPU(ARM)
++    return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.gpr[1]);
+ #else
+ #error Unknown Architecture
+ #endif
+@@ -721,6 +729,8 @@
+     return reinterpret_cast<void*>((uintptr_t) machineContext.cpu.rbx);
+ #elif CPU(ARM64)
+     return reinterpret_cast<void*>((uintptr_t) machineContext.cpu.gpr[19]);
++#elif CPU(ARM)
++    return reinterpret_cast<void*>((uintptr_t) machineContext.cpu.gpr[10]);
+ #else
+ #error Unknown Architecture
+ #endif
+@@ -841,6 +851,8 @@
+     return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.r8);
+ #elif CPU(ARM64)
+     return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.gpr[4]);
++#elif CPU(ARM)
++    return reinterpret_cast<void*&>((uintptr_t&) machineContext.cpu.gpr[8]);
+ #else
+ #error Unknown Architecture
+ #endif

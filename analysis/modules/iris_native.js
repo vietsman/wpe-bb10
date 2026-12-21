@@ -1,0 +1,1 @@
+define("iris/native",function(e,t,n){n.exports={error:function(e){console.error("Native Error: "+e)}}})

@@ -1,0 +1,1 @@
+define("iris/event",function(e,t,n){n.exports=window.wp.core.events})

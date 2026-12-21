@@ -1,0 +1,1083 @@
+@function du($designUnits) {
+    @return $designUnits * $designBucket + px;
+}
+
+@import "chrome.scss";
+
+$actionBarHeight: du(10);
+$toggleHandleScale: 1.133333333;
+$accentColour: #0092CC;
+$softAccentColour: #0080B3;
+$strongAccentColour: #087099;
+$complementaryAccentColour: #0D4D66;
+$focusBackgroundColour: #087099;
+$focusForegroundSecondaryColour: #ABD4E0;
+$focusForegroundColour: #FFF;
+
+/* Global Styles */
+.preview-base,
+#close {
+    height: du(10);
+}
+
+#brwsr-icon {
+    padding: du(1) du(2);
+    width: du(8);
+}
+
+#preview-title {
+    margin: 0;
+    padding-top: du(1);
+    font-size: du(4);
+}
+
+#preview-msg {
+    margin: du(-0.25) 0 0 0;
+    font-size: du(3.125);
+}
+/* Global Styles */
+
+@if $portraitOnly != null {
+    /* Portrait orientation */
+    @media #{$portraitOnly} {
+
+        #back-forward-list-container {
+            max-height: 50%;
+            width: 100%;
+        }
+
+        .titlebar {
+            height: du(11);
+        }
+
+        .segmented-moat {
+            height: du(8);
+            line-height: du(7);
+            margin: du(1.5);
+        }
+
+        .segmented-button {
+            height: du(7);
+            top: du(2);
+            left: du(2);
+            width: unquote('calc(50% - #{du(2)})');
+        }
+
+        .segmented-text {
+            width: unquote('calc(50% + #{du(2)})');
+        }
+
+        .empty-contents-image {
+            height: du(18);
+            width: du(18);
+        }
+
+        .private-mode-message,
+        .empty-contents-message {
+            padding: du(2) du(4) 0 du(4);
+        }
+
+        .cancel-button {
+            min-width: du(20);
+        }
+
+        #close-icon {
+            padding-top: du(4);
+            width: du(2.25);
+        }
+    } /* Portrait orientation */
+}
+
+@if $landscapeOnly != null {
+    /* Landscape & square screen orientation */
+    @media #{$landscapeOnly} {
+
+        #back-forward-list-container {
+            height: 100%;
+            width: 50%;
+        }
+
+        .titlebar {
+            height: du(10);
+        }
+
+        .segmented-moat {
+            height: du(7);
+            line-height: du(6);
+            margin: du(1.5) du(16) du(1.5) du(16);
+        }
+
+        .segmented-button {
+            height: du(6);
+            top: du(2);
+            left: du(16.5);
+            width: unquote('calc(50% - #{du(16.5)})');
+        }
+
+        .segmented-text {
+           width: unquote('calc(50% - #{du(16.5)})');
+        }
+
+        .empty-contents-image {
+            height: du(16);
+            width: du(16);
+        }
+
+        .private-mode-message,
+        .empty-contents-message {
+            padding: du(2) du(8) 0 du(8);
+        }
+
+        #preview-msg {
+            font-size: du(3);
+        }
+
+        #close-icon {
+            position: absolute;
+            right: du(3.5);
+            padding-top: du(4);
+            width: du(2.2);
+        }
+    } /* Landscape orientation & square screen orientation */
+}
+
+@if $squareOnly != null {
+    /* Square screen */
+    @media #{$squareOnly} {
+        #back-forward-list-container {
+            max-height: 70%;
+            height: auto;
+            width: 100%;
+        }
+
+        .segmented-moat {
+            margin: du(1.5);
+        }
+
+        .segmented-button {
+            left: du(2);
+            width: unquote('calc(50% - #{du(2)})');
+        }
+
+        .segmented-text {
+            width: unquote('calc(50% + #{du(2)})');
+        }
+    }
+    /* Square screen */
+}
+
+@if $largeSquare != null {
+    /* Device with a large square screen, i.e. W-series */
+    @media #{$largeSquare} {
+        .segmented-moat {
+            margin: du(1.5) du(16) du(1.5) du(16);
+        }
+
+        .segmented-button {
+            left: du(16.5);
+            width: unquote('calc(50% - #{du(16.5)})');
+        }
+
+        .segmented-text {
+            width: unquote('calc(50% - #{du(16.5)})');
+        }
+
+        .preview-base,
+        #close {
+            height: du(11);
+        }
+
+        #brwsr-icon {
+            padding: du(1) du(2) du(2) du(2);
+        }
+
+        #preview-title {
+            padding-top: du(0.75);
+            font-size: du(4.25);
+        }
+
+        #preview-msg {
+            margin-top: du(0.1675);
+        }
+
+        #close-icon {
+            position: absolute;
+            right: du(3.4);
+            padding-top: du(4.1675);
+            width: du(1.835);
+        }
+    }
+    /* Device with a large square screen, i.e. W-series */
+}
+
+@if $portraitAndLandscape != null {
+    /* Portrait & landscape orientation */
+    @media #{$portraitAndLandscape} {
+
+        .accent-colour-highlight-background {
+            background-color: #{$accentColour} !important;
+        }
+
+        .soft-accent-colour-background {
+            background: linear-gradient(#{$accentColour}, #{$softAccentColour}) !important;
+        }
+
+        .soft-accent-colour-background-active {
+            background: linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.15)), linear-gradient(#{$accentColour}, #{$softAccentColour}) !important;
+        }
+
+        .strong-accent-colour-border-image {
+            -webkit-border-image: linear-gradient(left, #{$strongAccentColour}, #{$accentColour}) 100% 0 !important;
+        }
+
+        .action-bar-back-button-slash {
+            box-shadow: 0 0 2px 1px #{$accentColour} !important;
+        }
+
+        .accent-colour-highlight {
+            color: #{$accentColour} !important;
+        }
+
+        .accent-colour-highlight-border-color {
+            border-color: #{$accentColour} !important;
+        }
+
+        .accent-colour-complementary-shade {
+            background-color: #{$complementaryAccentColour} !important;
+        }
+
+        .border-bottom-size-xs {
+            border-width: 0 0 du(0.5);
+        }
+
+        .vertical-padding-size-s {
+            padding-top: du(1);
+            padding-bottom: du(1);
+        }
+
+        .horizontal-padding-size-xs {
+            padding-left: du(0.5);
+            padding-right: du(0.5);
+        }
+
+        .horizontal-padding-size-s,
+        .end-horizontal-padding-size-s {
+            -webkit-padding-end: du(1);
+        }
+
+        .horizontal-padding-size-s,
+        .start-horizontal-padding-size-s {
+            -webkit-padding-start: du(1);
+        }
+
+        .left-horizontal-padding-size-s {
+             padding-left: du(1);
+        }
+
+        .right-horizontal-padding-size-s {
+             padding-right: du(1);
+        }
+
+        .bottom-padding-size-s {
+             padding-bottom: du(1);
+        }
+
+        .horizontal-margin-size-s {
+            margin-left: du(1);
+            margin-right: du(1);
+        }
+
+        .start-horizontal-margin-size-s {
+            -webkit-margin-start: du(1);
+        }
+
+        .horizontal-padding-size-m,
+        .end-horizontal-padding-size-m {
+            -webkit-padding-end: du(2);
+        }
+
+        .horizontal-padding-size-m,
+        .start-horizontal-padding-size-m {
+            -webkit-padding-start: du(2);
+        }
+
+        .horizontal-margin-size-m,
+        .left-horizontal-margin-size-m {
+            margin-left: du(2);
+        }
+
+        .horizontal-margin-size-m,
+        .right-horizontal-margin-size-m {
+            margin-right: du(2);
+        }
+
+        .margin-size-m {
+            margin: du(2);
+        }
+
+        .bottom-margin-size-m {
+            margin-bottom: du(2);
+        }
+
+        .right-horizontal-padding-size-m {
+            padding-right: du(2);
+        }
+
+        .left-horizontal-padding-size-m {
+            padding-left: du(2);
+        }
+
+        .horizontal-padding-size-l,
+        .end-horizontal-padding-size-l {
+            -webkit-padding-end: du(3);
+        }
+
+        .horizontal-padding-size-l,
+        .start-horizontal-padding-size-l {
+            -webkit-padding-start: du(3);
+        }
+
+        .padding-size-m {
+            padding: du(2);
+        }
+
+        .top-margin-size-l {
+            margin-top: du(3);
+        }
+
+        .default-horizontal-padding,
+        .list-horizontal-padding {
+            padding-left: du(2);
+            padding-right: du(2);
+        }
+
+        .default-vertical-padding {
+            padding-top: du(2);
+            padding-bottom: du(2);
+        }
+
+        .menu-image, .contextMenuItem img {
+            margin: du(1.4) 0;
+        }
+
+        .toaster-bottom {
+            padding-bottom: du(3);
+        }
+
+        .toast_base {
+            min-height: du(11);
+        }
+
+        #back-forward-list .current-page .listItemIconDiv {
+            height: du(11);
+        }
+
+        #dialog-panel {
+            max-width: du(84);
+        }
+
+        .dialog-button {
+            height: du(11);
+        }
+
+        .download-row {
+            min-height: du(11);
+        }
+
+        .dropdown-drop-button {
+            min-height: du(8);
+            box-sizing: border-box;
+        }
+
+        .dropdown-list {
+            height: du(11);
+        }
+
+        .dropdown-expand {
+            max-height: du(54);
+        }
+
+        .label,
+        .settings-group-header {
+            height: du(5);
+        }
+
+        .toggle-track {
+            width: du(12);
+            height: du(7);
+        }
+
+        .toggle-aura,
+        .toggle-handle,
+        .toggle-inner-handle {
+            width: du(5);
+            height: du(5);
+        }
+
+        .toggle-handle {
+            margin: du(1);
+            -webkit-transform: translateZ(0) scale($toggleHandleScale);
+        }
+
+        .toggle-selected .toggle-handle {
+            -webkit-transform: translateX(du(5)) translateZ(0) scale($toggleHandleScale);
+        }
+
+        .toggle-symbol {
+            width: du(2);
+            height: du(2);
+            -webkit-transform: scale(1 / $toggleHandleScale);
+        }
+
+        .settings-cell,
+        .settings-row select,
+        .settings-row input[type="search"],
+        .settings-row input[type="button"] {
+            margin-top: du(2);
+        }
+
+        input[type="button"],
+        input[type="submit"],
+        input[type="reset"],
+        input[type="file"]::-webkit-file-upload-button,
+        button {
+            height: du(8);
+            padding: 0 du(2);
+        }
+
+        .dark input[type="search"]::-webkit-search-cancel-button {
+            background-image: url(../assets/dark/design-units-#{$designBucket}/core_textinput_icon_delete_d.png);
+        }
+
+        input[type="radio"],
+        .radioButtonContainer {
+            width: du(5);
+            height: du(5);
+            margin: du(2);
+            vertical-align: du(-3.2);
+        }
+
+        .radioButtonContainer {
+            position: relative;
+            box-sizing: border-box;
+            display: inline-block;
+        }
+
+        .radioButtonContainer .radioButton,
+        .radioButtonContainer .radioButtonAura {
+            position: absolute;
+            top: 0;
+            left: 0;
+            margin: 0;
+        }
+
+        .ProgressBar,
+        .ProgressBackground,
+        .ProgressBar .ProgressFill,
+        .ProgressBar .Pause  {
+            height: du(0.5);
+        }
+
+        .sheetTagList .bookmarkTag {
+            height: du(6);
+        }
+
+        .bookmarkTag .deleteTag {
+            background-size: du(6) du(6);
+            width: du(6);
+            height: du(6);
+        }
+
+        .bookmarkTag.selected .tagText {
+            -webkit-margin-end: du(8);
+        }
+
+        #search-lists-area .listItemIconDiv {
+            width: du(8);
+            height: du(8);
+        }
+
+        .search-provider-selected .listItemContents::after {
+            width: du(4);
+            height: du(3);
+            -webkit-margin-end: du(3); /* should conceptually be -webkit-padding-end, but a WebKit bug incorrectly places the padding on the right for pseudo-elements in RTL layout */
+        }
+
+        #search-for-row {
+            height: du(10);
+        }
+
+        #drop-down-container {
+            margin: du(-2);
+        }
+
+        #drop-down-container .dropdown-drop-button {
+            height: du(6);
+            padding: 0 du(0.5);
+        }
+
+        .dropdown-drop-button .search-icon {
+            width: du(5);
+            height: du(5);
+        }
+
+        html[dir="ltr"] .search-icon {
+            margin-right: du(1.5);
+            margin-left: du(1);
+        }
+
+        html[dir="rtl"] .search-icon {
+            margin-left: du(1.5);
+            margin-right: du(1);
+        }
+
+        #drop-down-container .dropdown-drop-button .dropdown-arrow {
+            -webkit-margin-start: du(2);
+            -webkit-margin-end: du(1);
+        }
+
+        .small-icon {
+            width: du(6);
+            height: du(6);
+        }
+
+        .large-icon {
+            width: du(8);
+            height: du(8);
+        }
+
+        .small-icon-background {
+            background-size: du(6) du(6);
+        }
+
+        .settingsList .listItemIconDiv,
+        .large-icon-background {
+            background-size: du(8) du(8);
+        }
+
+        .titlebar .left-button,
+        .titlebar .right-button {
+            min-width: du(15);
+            max-width: du(22);
+        }
+
+        .pipe {
+            height: du(7);
+        }
+
+        .tab-splat {
+            width: du(3);
+            height: du(3);
+            top: du(0.5);
+            right: du(1);
+        }
+
+        .listItemGeneric {
+            min-height: du(11);
+        }
+
+        .listItemGeneric .listItemIconDiv {
+            width: du(12);
+            height: du(11);
+        }
+
+        .action-item,
+        .nav-bar-action-active,
+        .show-tabs {
+            width: du(12);
+        }
+
+        .cant-go-back,
+        #back.contracted {
+            width: du(2);
+        }
+
+        .url-bar-margin {
+            margin-left: du(1);
+        }
+
+        .cancel-button {
+            min-width: du(20);
+        }
+
+        .activity-indicator {
+            background-image: url(../assets/design-units-#{$designBucket}/activityindicator_large.png);
+            width: unquote('calc(#{du(16)} + 2px)');
+            height: unquote('calc(#{du(16)} + 2px)');
+        }
+
+        .dark .activity-indicator:not(.light) {
+            background-image: url(../assets/dark/design-units-#{$designBucket}/activityindicator_large_d.png);
+        }
+
+        .context-menu, .action-bar-actions-overflow-image {
+            background-image: url(../assets/design-units-#{$designBucket}/core_actionbar_icon_actionoverflow.png);
+        }
+
+        .history-back {
+            background-image: url(../assets/design-units-#{$designBucket}/core_actionbar_icon_back.png);
+        }
+
+        .action-bar-back, .action-bar-actions-overflow {
+            width: du(12);
+        }
+
+        .action-bar-action-item {
+            width: du(16);
+            margin: 0 du(1);
+        }
+
+        #action-bar-tooltip-bar {
+            height: du(3);
+        }
+
+        #action-bar-area {
+            height: $actionBarHeight;
+        }
+
+        #toaster {
+            height: unquote('calc(100% - #{$actionBarHeight})');
+        }
+
+        #load-progress-bar, #action-bar-tooltip-bar {
+            bottom: $actionBarHeight;
+        }
+
+        .checkbox-container {
+            height: du(5);
+            width: du(5);
+        }
+
+        .rounded-corners,
+        input[type="button"],
+        input[type="submit"],
+        input[type="reset"],
+        input[type="file"]::-webkit-file-upload-button,
+        button {
+            border-radius: $roundedCornerRadius;
+        }
+
+        .checkbox-container .checkbox-checkmark {
+            background-image: url('../assets/design-units-#{$designBucket}/core_checkbox_checkmark.png');
+        }
+
+        .checkbox-container .checkbox-focus-ring {
+            top: du(-2);
+            left: du(-2);
+            padding: du(2);
+        }
+
+        .warning .warning-image {
+            width: du(10);
+            height: du(10);
+            min-width: du(10);
+        }
+
+        .form-control > button {
+            min-width: du(17);
+            max-width: du(21);
+        }
+
+        .toggle-selected .toggle-symbol {
+            width: du(0.25);
+        }
+
+        #contextMenu, .overflow-menu {
+            box-shadow: -1px 0 du(3) rgba(0,0,0,0.6);
+            width: du(56);
+            right: du(-59);
+        }
+
+        .close-area {
+            width: unquote('calc(100% - #{du(56)})');
+        }
+
+        .showPeekContextMenu {
+            -webkit-transform: translateZ(0) translate(du(-15), 0);
+        }
+
+        .showFullContextMenu, .show-menu {
+            -webkit-transform: translateZ(0) translate(du(-59), 0);
+        }
+
+        input:not([type]),
+        input[type="text"],
+        input[type="password"],
+        input[type="search"],
+        input[type="email"],
+        input[type="url"],
+        input[type="tel"],
+        input[type="number"],
+        textarea {
+            padding: du(2);
+            min-height: du(7);
+            max-height: du(8);
+        }
+
+        .dropdown-arrow {
+            width: du(3.3);
+            height: du(2);
+        }
+
+        .dropdown-checkmark {
+            width: du(3.6);
+            height: du(3);
+        }
+
+        .cert-icon {
+            top: du(1.5);
+            height: du(5);
+            width: du(5);
+        }
+
+        .url-bar .urlLeftPadding {
+            padding-left: du(5.5);
+        }
+
+        .security-learn-more-icon {
+            width: du(7.5);
+            height: du(8);
+        }
+
+        #mini-bar-shutter div {
+            border-bottom-color: #{$accentColour};
+        }
+
+        .progress-bar-pulse {
+            width: du(6);
+            height: du(6);
+            -webkit-margin-start: du(-3);
+            top: du(-3.25); /* half height and half .ProgressBar's height */
+        }
+
+        .mini-bar-pulse {
+            margin-top: du(-3.25) !important;
+        }
+
+        #formcontrol {
+            right: du(5);
+            top: du(-10);
+        }
+
+        #formcontrol_previous,
+        #formcontrol_next {
+            width: du(8);
+            height: du(8);
+            background-image: url(../assets/design-units-#{$designBucket}/core_actionbar_icon_back.png);
+        }
+
+        #urlfield:focus {
+            outline-color: #{$accentColour};
+        }
+
+        .listItemGeneric .listItemBackground {
+            height:  unquote('calc(100% - 2px)');
+        }
+
+        .segmented-text:nth-child(2) {
+            -webkit-margin-start: du(0.5);
+        }
+
+        .segmented-text:nth-child(3) {
+            -webkit-margin-end: du(0.5);
+        }
+
+        .infobar-action-item {
+            padding-left: du(3);
+            padding-right: du(3);
+        }
+
+        .infobar-message {
+            -webkit-padding-start: du(2);
+        }
+
+        .listItemGeneric .list-item-tertiary-description {
+            -webkit-padding-start: du(3);
+            -webkit-margin-start: du(1);
+            background-size: du(2.4);
+        }
+    }/* Portrait & landscape orientation */
+}
+
+@if ($designBucket == 8) { /* A-series specific styles */
+    .preview-base,
+    #close {
+        height: du(10.25);
+    }
+
+    #brwsr-icon {
+        padding: du(1) du(2) du(1.25) du(2);
+    }
+
+    #preview-title {
+        font-size: du(4.125);
+    }
+
+    #close-icon {
+        padding-top: du(3.75);
+        width: du(2.75);
+    }
+}   /* A-series specific styles */
+
+@if ($designBucket == 9) {
+    /* Item height in overflow menu and context menu */
+    .menu-item,
+    .contextMenuItem,
+    .contextMenuHeader {
+        height: du(10);
+    }
+
+    .preview-base,
+    #close {
+        height: du(10.35);
+    }
+
+    #brwsr-icon {
+        padding: du(1) du(2.2) du(2) du(2);
+    }
+
+    #preview-title {
+        font-size: du(4.1);
+    }
+
+    #preview-msg {
+        margin-top: 0;
+        font-size: du(3);
+    }
+
+    #close-icon {
+        padding-top: du(3.9);
+        width: du(2.45);
+    }
+} @else {
+    .menu-item,
+    .contextMenuItem,
+    .contextMenuHeader {
+        height: du(11);
+    }
+}
+
+@if ($classic != null or $designBucket == 9) {
+    #dialog-panel {
+        width: unquote('calc(100% - #{du(6)})');
+        margin: du(3);
+    }
+
+    .dialog-titlebar {
+        margin-bottom: du(3);
+    }
+
+    .dialog-content-container,
+    .dialog-input-container {
+        padding: du(3);
+    }
+} @else {
+    #dialog-panel {
+        width: unquote('calc(100% - #{du(10)})');
+        margin: du(5);
+    }
+
+    .dialog-titlebar {
+        margin-bottom: du(4);
+    }
+
+    .dialog-content-container,
+    .dialog-input-container {
+        padding: du(5);
+    }
+}
+
+@if $classic != null {
+    /* Classic device */
+    @media #{$classic} {
+        .action-bar-action-item:focus,
+        .animatable-action-item:focus,
+        .action-bar-actions-overflow:focus,
+        .selectmoreBack:focus,
+        .dropdown-drop-button:focus,
+        #drop-down-container.fakeFocus .dropdown-drop-button,
+        .dropdown:focus .dropdown-drop-button,
+        .dropdown-list:focus,
+        .button:focus,
+        .segmented-text:focus,
+        .securityDetailsBlue:focus,
+        .infobar-action-item:focus {
+            outline: none;
+            background-color: #{$focusBackgroundColour};
+            color: #FFF !important;
+        }
+
+        .dropdown-drop-button:focus,
+        #drop-down-container.fakeFocus .dropdown-drop-button {
+            background-image: none;
+        }
+
+        .button:focus .accent-colour-highlight {
+            color: #FFF !important;
+        }
+
+        .action-bar-back:focus {
+            outline: none;
+        }
+
+        .action-bar-back-button-underlay-focused .action-bar-back-button-underlay-background {
+            opacity: 1;
+        }
+
+        .action-bar-back-button-underlay-background {
+            box-shadow: 0 0 1px 1px #{$focusBackgroundColour};
+        }
+
+        .action-bar-back-button-underlay-background,
+        .listItemGeneric .accent-colour-shade-background,
+        .download-row .accent-colour-shade-background,
+        #search-results .search-row-selected,
+        #OverflowMenu .menu-item .accent-colour-shade-background,
+        #contextMenu .menu-item .accent-colour-shade-background {
+            background-color: #{$focusBackgroundColour};
+        }
+
+        .action-bar-back:focus .action-bar-back-button-slash,
+        .action-bar-back-button-underlay-focused + .action-bar-back .action-bar-back-button-slash {
+            opacity: 0;
+        }
+
+        .grid-container .focusOverlay {
+            background-image: linear-gradient(rgba(8,112,153,.2), rgba(8,112,153,.6));
+            opacity: 1;
+            -webkit-transform: translateZ(0);
+            visibility: hidden;
+        }
+
+        .menu-item-background.accent-colour-shade-background,
+        .listItemGeneric .list-item-focus-overlay {
+            -webkit-transform: translateZ(0);
+            opacity: 1 !important;
+            visibility: hidden;
+        }
+
+        :focus > .menu-item-background.accent-colour-shade-background,
+        :focus > .list-item-focus-overlay,
+        .gridItemGeneric:focus .focusOverlay {
+            visibility: visible;
+        }
+
+        .download-row .icon-container:focus {
+            outline: none;
+            background-color: #{$focusBackgroundColour};
+        }
+
+        input[type="button"]:focus,
+        input[type="submit"]:focus,
+        input[type="reset"]:focus,
+        input[type="file"]::-webkit-file-upload-button:focus,
+        button:focus {
+            background-color: #{$focusBackgroundColour};
+            background-image: none;
+            color: #{$focusForegroundColour};
+        }
+
+        #search-results .search-row-selected #search-text {
+            outline: none;
+            color: #{$focusForegroundColour} !important;
+        }
+
+        .toggle-track,
+        #mini-bar-shutter,
+        .checkbox-container,
+        input[type="radio"],
+        #security_learnmore_scroll,
+        #settings-about-content :focus,
+        .securityDetailsSection:focus {
+            outline: none;
+        }
+
+        .radioButtonContainer .radioButton:focus {
+            border-color: #{$focusForegroundColour};
+            background-color: #{$focusForegroundColour};
+        }
+        .radioButtonContainer .radioButton:checked:focus {
+            border-color: #{$focusBackgroundColour};
+        }
+
+        .radioButtonContainer .radioButtonAura {
+            border-radius: du(5);
+            opacity: 0;
+            background-color: #{$focusBackgroundColour};
+            -webkit-transform: scale($designBucket * 2 / 10);
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .toggle-track.toggle-focused .toggle-inner-handle {
+            background-color: #{$focusForegroundColour};
+        }
+
+        .toggle-track.toggle-focused .toggle-aura {
+            -webkit-transform: scale(1.8);
+            opacity: .15;
+            background-color: #{$focusBackgroundColour};
+        }
+
+        .dark .toggle-track.toggle-focused .toggle-aura {
+            opacity: .35;
+        }
+
+        .toggle-track.toggle-focused.soft-accent-colour-background {
+            background: linear-gradient(#075f82, #{$focusBackgroundColour}) !important;
+        }
+
+        .toggle-track.toggle-focused.toggle-selected .toggle-aura-secondary {
+            background-color: #FFF;
+            opacity: .05 !important;
+        }
+
+        .dark .toggle-track.toggle-focused.toggle-selected .toggle-aura-secondary {
+            background-color: #000;
+            opacity: .1 !important;
+        }
+
+        .checkbox-container:focus .checkbox-unselected-background {
+            background: #FFF !important;
+            opacity: 1;
+        }
+
+        .checkbox-container:focus .soft-accent-colour-background {
+            background: #{$focusBackgroundColour} !important;
+        }
+
+        .checkbox-container .checkbox-focus-ring {
+            background: #{$focusBackgroundColour};
+        }
+
+        .checkbox-container:focus .checkbox-focus-ring {
+            opacity: 0.35;
+        }
+
+        .menu-item,
+        .contextMenuItem,
+        .contextMenuHeader {
+            height: du(10);
+        }
+
+        #preview-title {
+            font-size: du(4.25);
+        }
+
+        #preview-msg {
+            margin-top: du(-0.5);
+        }
+
+        #close-icon {
+            padding-top: du(3.75);
+            width: du(2.8);
+        }
+
+        .listItemGeneric:focus .tertiary-text {
+            color: #96ABAB;
+        }
+
+    }
+    /* Classic device */
+}

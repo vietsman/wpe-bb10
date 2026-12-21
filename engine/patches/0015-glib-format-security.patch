@@ -1,0 +1,13 @@
+--- a/meson.build
++++ b/meson.build
+@@ -563,6 +563,10 @@
+     # We explicitly require variadic macros
+     '-Wno-variadic-macros',
+     '-Werror=format=2',
++    # QNX/gettext: the _() macro is gettext(), so clang's format-security
++    # and format-nonliteral checks reject translated format strings.
++    '-Wno-format-security',
++    '-Wno-format-nonliteral',
+     '-Werror=init-self',
+     '-Werror=missing-include-dirs',
+     '-Werror=pointer-arith',

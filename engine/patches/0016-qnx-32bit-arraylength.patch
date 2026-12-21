@@ -1,0 +1,33 @@
+--- a/Source/JavaScriptCore/bytecode/InlineCacheCompiler.cpp
++++ b/Source/JavaScriptCore/bytecode/InlineCacheCompiler.cpp
+@@ -2035,6 +2035,7 @@
+     }
+ 
+     case AccessCase::ArrayLengthStore: {
++#if USE(JSVALUE64)
+         ASSERT(!accessCase.viaGlobalProxy());
+ 
+         jit.load8(CCallHelpers::Address(baseGPR, JSCell::indexingTypeAndMiscOffset()), scratchGPR);
+@@ -2081,6 +2082,12 @@
+         } else
+             m_failAndIgnore.append(failAndIgnore);
+         return;
++#else
++        // The 64-bit hole-store sequence needs store64/TrustedImm64, which the
++        // 32-bit MacroAssembler does not provide.  Let the slow path handle it.
++        emitDefaultGuard();
++        break;
++#endif
+     }
+ 
+     case AccessCase::RegExpLastIndexStore: {
+--- a/Source/JavaScriptCore/bytecode/PropertyInlineCache.h
++++ b/Source/JavaScriptCore/bytecode/PropertyInlineCache.h
+@@ -405,6 +405,7 @@
+             return m_extraGPR;
+         }
+     }
++    GPRReg propertyPayloadGPR() const { return propertyGPR(); }
+ 
+ #if USE(JSVALUE32_64)
+     GPRReg thisTagGPR() const { return m_extraTagGPR; }

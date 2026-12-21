@@ -1,0 +1,44 @@
+--- a/Source/WTF/wtf/posix/ThreadingPOSIX.cpp
++++ b/Source/WTF/wtf/posix/ThreadingPOSIX.cpp
+@@ -97,6 +97,18 @@
+ 
+ namespace WTF {
+ 
++#if OS(QNX) && CPU(ARM_THUMB2)
++static void enableIEEE754Denormal()
++{
++    // QNX starts threads with ARM_VFP_FPSCR_FZ set (flush-to-zero).  JS needs
++    // denormals, and the stock WebKit-BB10 port cleared the bit on each thread.
++    unsigned fpscr;
++    asm volatile("vmrs %0, fpscr" : "=r"(fpscr));
++    fpscr &= ~0x01000000u;
++    asm volatile("vmsr fpscr, %0" : : "r"(fpscr));
++}
++#endif
++
+ Thread::~Thread() = default;
+ 
+ #if !OS(DARWIN)
+@@ -462,7 +474,9 @@
+ 
+ void Thread::initializeCurrentThreadInternal(const char* threadName)
+ {
+-#if HAVE(PTHREAD_SETNAME_NP)
++#if OS(QNX)
++    pthread_setname_np(pthread_self(), normalizeThreadName(threadName));
++#elif HAVE(PTHREAD_SETNAME_NP)
+     pthread_setname_np(normalizeThreadName(threadName));
+ #elif OS(HAIKU)
+     rename_thread(find_thread(nullptr), normalizeThreadName(threadName));
+@@ -471,6 +485,11 @@
+ #else
+     UNUSED_PARAM(threadName);
+ #endif
++
++#if OS(QNX) && CPU(ARM_THUMB2)
++    enableIEEE754Denormal();
++#endif
++
+     initializeCurrentThreadEvenIfNonWTFCreated();
+ }
+ 

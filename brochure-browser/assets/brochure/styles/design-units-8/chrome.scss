@@ -1,0 +1,186 @@
+$designBucket: 8;
+$portraitOnly: unquote('only screen and (height: 1280px) and (width: 720px)');
+$landscapeOnly: unquote('only screen and (height: 720px) and (width: 1280px), only screen and (height: 720px) and (width: 720px)');
+$portraitAndLandscape: unquote('only screen and (height: 1280px) and (width: 720px), only screen and (height: 720px) and (width: 1280px), only screen and (height: 720px) and (width: 720px)');
+$squareOnly: unquote('only screen and (height: 720px) and (width: 720px)');
+$largeSquare: null;
+$classic: unquote('only screen and (height: 720px) and (width: 720px)');
+$roundedCornerRadius: 5px;
+
+/* A-series portrait */
+@media only screen and (height: 1280px) and (width: 720px) {
+
+    /* Expand the touch areas by growing the border box and then shrinking the margin box */
+    .pause-action {
+        border-width: 20px 0 20px 15px;
+        margin: -20px 0 -20px -15px;
+    }
+
+    .cancel-action {
+        border-width: 20px 20px 20px 0;
+        margin: -20px -20px -20px 0;
+    }
+
+    .gridItemGeneric {
+        /* A change to the width or height must alter corresponding constants in ui/container/grid/domContoller.js */
+        width: 234px;
+        height: 234px;
+    }
+
+    .gridItemGeneric:not(.new-tab-page):nth-child(3n+1),
+    .new-tab-page.gridItemGeneric:nth-child(2n+1) {
+        -webkit-margin-start: 0;
+    }
+
+    .new-tab-page.gridItemGeneric {
+        width: 353px;
+        height: 353px;
+    }
+
+    .listItemGeneric {
+        height: 2.67em;
+    }
+
+    .listItemGeneric .list-item-title {
+        margin-top: -0.15em;
+    }
+
+    .listItemGeneric .listItemDescriptionContainer {
+        margin-top: -0.7em;
+    }
+}
+
+/* A-series portrait & Landscape */
+@media only screen and (height: 1280px) and (width: 720px),
+       only screen and (height: 720px) and (width: 1280px),
+       only screen and (height: 720px) and (width: 720px) {
+
+    .show-search-providers {
+        max-height: 288px !important;
+    }
+
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    input[type="file"]::-webkit-file-upload-button,
+    button,
+    .form-control > button,
+    .dropdown-drop-button-text,
+    .dropdown-list,
+    .tagText,
+    .segmented-text {
+        font-size: 29px;
+    }
+
+    .dark input[type="search"]::-webkit-search-cancel-button {
+        height: 34px;
+        width: 44px;
+    }
+
+    input[type="radio"] {
+        border-width: 13px;
+    }
+
+    ::-webkit-input-placeholder {
+        font-size: 0.889em;
+    }
+
+    .bookmarkTag .mainTag {
+        min-width: 184px;
+        max-width: 328px;
+    }
+
+    .tab-counter {
+        margin-top: 27px;
+        font-size: 25px;
+    }
+
+    .small-tab-counter {
+        margin-top: 33px;
+        font-size: 16px;
+    }
+} /* A-Series */
+
+/* A-series landscape */
+@media only screen and (height: 720px) and (width: 1280px) {
+
+    /* Expand the touch areas by growing the border box and then shrinking the margin box */
+    .pause-action {
+        border-width: 19px 0 19px 15px;
+        margin: -19px 0 -19px -15px;
+    }
+
+    .cancel-action {
+        border-width: 19px 20px 19px 0;
+        margin: -19px -20px -19px 0;
+    }
+
+    .gridItemGeneric {
+        /* A change to the width or height must alter corresponding constants in ui/container/grid/domContoller.js */
+        width: 248px;
+        height: 248px;
+    }
+
+    .gridItemGeneric:not(.new-tab-page):nth-child(5n+1),
+    .new-tab-page.gridItemGeneric:nth-child(4n+1) {
+        -webkit-margin-start: 0;
+    }
+
+    .new-tab-page.gridItemGeneric {
+        width: 312px;
+        height: 312px;
+    }
+
+    .listItemGeneric {
+        height: 2.67em;
+    }
+
+    .listItemGeneric .list-item-title {
+        margin-top: -0.15em;
+    }
+
+    .listItemGeneric .listItemDescriptionContainer {
+        margin-top: -0.7em;
+    }
+}
+
+/* Classic only */
+@media only screen and (width: 720px) and (height: 720px) {
+    /* Expand the touch areas by growing the border box and then shrinking the margin box */
+    .pause-action {
+        border-width: 19px 0 19px 15px;
+        margin: -19px 0 -19px -15px;
+    }
+
+    .cancel-action {
+        border-width: 19px 20px 19px 0;
+        margin: -19px -20px -19px 0;
+    }
+
+    .gridItemGeneric {
+        /* A change to the width or height must alter corresponding constants in ui/container/grid/domContoller.js */
+        width: 234px;
+        height: 234px;
+    }
+
+    .gridItemGeneric:nth-child(3n+1) {
+        -webkit-margin-start: 0;
+    }
+
+    .listItemGeneric {
+        height: 2.37em;
+    }
+
+    .listItemGeneric .list-item-title {
+        margin-top: -0.15em;
+    }
+
+    .listItemGeneric .listItemDescriptionContainer {
+        margin-top: -0.7em;
+    }
+
+    #urlfield:focus {
+        outline-width: medium;
+        outline-style: solid;
+    }
+}

@@ -1,0 +1,25 @@
+--- a/Source/JavaScriptCore/jit/JITInlineCacheGenerator.h
++++ b/Source/JavaScriptCore/jit/JITInlineCacheGenerator.h
+@@ -55,7 +55,11 @@
+ enum class CacheType : int8_t;
+ enum class JITType : uint8_t;
+ 
+-using CompileTimePropertyInlineCache = Variant<PropertyInlineCache*, BaselineUnlinkedPropertyInlineCache*, DFG::UnlinkedPropertyInlineCache*>;
++using CompileTimePropertyInlineCache = Variant<PropertyInlineCache*, BaselineUnlinkedPropertyInlineCache*
++#if ENABLE(DFG_JIT)
++    , DFG::UnlinkedPropertyInlineCache*
++#endif
++>;
+ 
+ class JITInlineCacheGenerator {
+ protected:
+--- a/Source/JavaScriptCore/jit/JITInlineCacheGenerator.cpp
++++ b/Source/JavaScriptCore/jit/JITInlineCacheGenerator.cpp
+@@ -33,6 +33,7 @@
+ #include "CacheableIdentifierInlines.h"
+ #include "CodeBlock.h"
+ #include "DFGJITCompiler.h"
++#include "DFGJITCode.h"
+ #include "ICStats.h"
+ #include "InlineAccess.h"
+ #include "JITInlines.h"

@@ -1,0 +1,30 @@
+--- a/Source/JavaScriptCore/bytecode/InlineCacheCompiler.cpp
++++ b/Source/JavaScriptCore/bytecode/InlineCacheCompiler.cpp
+@@ -2256,6 +2256,13 @@
+     case AccessCase::IndexedResizableTypedArrayFloat64In: {
+         ASSERT(!accessCase.viaGlobalProxy());
+         // This code is written such that the result could alias with the base or the property.
++
++#if USE(JSVALUE32_64)
++        // The generated 32-bit typed array element paths jump to a bogus stub
++        // address in 2.54. Keep them on the generic slow path.
++        emitDefaultGuard();
++        break;
++#endif
+ 
+         TypedArrayType type = toTypedArrayType(accessCase.m_type);
+         bool isResizableOrGrowableShared = forResizableTypedArray(accessCase.m_type);
+@@ -2789,6 +2796,13 @@
+         ASSERT(!accessCase.viaGlobalProxy());
+         // This code is written such that the result could alias with the base or the property.
+ 
++#if USE(JSVALUE32_64)
++        // The generated 32-bit typed array element paths jump to a bogus stub
++        // address in 2.54. Keep them on the generic slow path.
++        emitDefaultGuard();
++        break;
++#endif
++
+         TypedArrayType type = toTypedArrayType(accessCase.m_type);
+         bool isResizableOrGrowableShared = forResizableTypedArray(accessCase.m_type);
+ 

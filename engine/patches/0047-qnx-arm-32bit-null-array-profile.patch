@@ -1,0 +1,29 @@
+--- a/Source/JavaScriptCore/bytecode/InlineCacheCompiler.cpp
++++ b/Source/JavaScriptCore/bytecode/InlineCacheCompiler.cpp
+@@ -1523,7 +1523,14 @@
+     // Call slow operation
+     InlineCacheCompiler::emitDataICPrepareForCall(jit);
+     jit.prepareCallOperation(vm);
++#if USE(JSVALUE32_64)
++    // profileGPR is r9 on ARMv7, the same register the data-IC dispatch uses
++    // for handlerGPR, so the ArrayProfile pointer is already gone here.  The
++    // operation only uses it for optimization hints (guarded by `if (profile)`).
++    jit.setupArguments<SlowOperation>(baseJSR, propertyJSR, propertyCacheGPR, CCallHelpers::TrustedImmPtr(nullptr));
++#else
+     jit.setupArguments<SlowOperation>(baseJSR, propertyJSR, propertyCacheGPR, profileGPR);
++#endif
+     static_assert(preferredArgumentGPR<SlowOperation, 2>() == propertyCacheGPR, "Needed for branch to slow operation via PropertyCache");
+     jit.call(CCallHelpers::Address(propertyCacheGPR, HandlerPropertyInlineCache::offsetOfSlowOperation()), OperationPtrTag);
+     InlineCacheCompiler::emitDataICRestoreAfterCall(jit);
+@@ -1653,7 +1660,11 @@
+     // Call slow operation
+     InlineCacheCompiler::emitDataICPrepareForCall(jit);
+     jit.prepareCallOperation(vm);
++#if USE(JSVALUE32_64)
++    jit.setupArguments<SlowOperatoin>(baseJSR, propertyJSR, valueJSR, propertyCacheGPR, CCallHelpers::TrustedImmPtr(nullptr));
++#else
+     jit.setupArguments<SlowOperatoin>(baseJSR, propertyJSR, valueJSR, propertyCacheGPR, profileGPR);
++#endif
+     jit.call(CCallHelpers::Address(propertyCacheGPR, HandlerPropertyInlineCache::offsetOfSlowOperation()), OperationPtrTag);
+     InlineCacheCompiler::emitDataICRestoreAfterCall(jit);
+ #if CPU(ARM_THUMB2)

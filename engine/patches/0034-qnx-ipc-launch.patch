@@ -1,0 +1,105 @@
+--- a/Source/WebKit/UIProcess/Launcher/glib/ProcessLauncherGLib.cpp
++++ b/Source/WebKit/UIProcess/Launcher/glib/ProcessLauncherGLib.cpp
+@@ -48,6 +48,10 @@
+ #include "ProcessProviderLibWPE.h"
+ #endif
+ 
++#if OS(QNX)
++#include <unistd.h>
++#endif
++
+ #if OS(ANDROID)
+ #include <wpe/wpe-platform.h>
+ #endif
+@@ -87,6 +91,12 @@
+ 
+ static int connectionOptions()
+ {
++#if OS(QNX)
++    // The QNX spawn path cannot remap a close-on-exec descriptor into the child,
++    // so leave the client socket inheritable.
++    return IPC::PlatformConnectionOptions::SetCloexecOnServer;
++#endif
++
+ #if USE(LIBWPE) && !ENABLE(BUBBLEWRAP_SANDBOX)
+     // When using the WPE process launcher API, we cannot use CLOEXEC for the client socket because
+     // we need to leak it to the child process.
+@@ -109,8 +119,27 @@
+ 
+     GUniquePtr<gchar> processIdentifier(g_strdup_printf("%" PRIu64, m_launchOptions.processIdentifier.toUInt64()));
+ 
++#if OS(QNX)
++    // QNX defines SOCK_SEQPACKET but socketpair() rejects it (EPROTOTYPE).
++    IPC::SocketPair webkitSocketPair = IPC::createPlatformConnection(SOCK_DGRAM, connectionOptions());
++    // Datagram IPC drops messages when the default receive queue fills during
++    // page load bursts. Give both directions enough room for a full navigation.
++    {
++        int bufferSize = 1024 * 1024;
++        setsockopt(webkitSocketPair.client.value(), SOL_SOCKET, SO_RCVBUF, &bufferSize, sizeof(bufferSize));
++        setsockopt(webkitSocketPair.client.value(), SOL_SOCKET, SO_SNDBUF, &bufferSize, sizeof(bufferSize));
++        setsockopt(webkitSocketPair.server.value(), SOL_SOCKET, SO_RCVBUF, &bufferSize, sizeof(bufferSize));
++        setsockopt(webkitSocketPair.server.value(), SOL_SOCKET, SO_SNDBUF, &bufferSize, sizeof(bufferSize));
++    }
++#else
+     IPC::SocketPair webkitSocketPair = IPC::createPlatformConnection(SOCK_SEQPACKET, connectionOptions());
++#endif
++#if OS(QNX)
++    static constexpr int qnxSocketFD = 3;
++    GUniquePtr<gchar> webkitSocket(g_strdup_printf("%d", qnxSocketFD));
++#else
+     GUniquePtr<gchar> webkitSocket(g_strdup_printf("%d", webkitSocketPair.client.value()));
++#endif
+ 
+ #if OS(ANDROID)
+     if (auto* processManager = wpe_process_manager_get_default()) {
+@@ -231,6 +260,35 @@
+     // must not use a child setup fuction.
+     //
+     // Please keep this comment in sync with the duplicate comment in XDGDBusProxy::launch.
++#if OS(QNX)
++    // GLib's QNX spawn closes every descriptor above 2 before exec, and QNX
++    // posix_spawn() fails with EBADF from a threaded process. fork()+execv()
++    // with only async-signal-safe calls is reliable here.
++    {
++        int clientFD = webkitSocketPair.client.release();
++        int serverFD = webkitSocketPair.server.value();
++        pid_t pid = fork();
++        if (pid == 0) {
++            if (clientFD != qnxSocketFD) {
++                dup2(clientFD, qnxSocketFD);
++                close(clientFD);
++            }
++            close(serverFD);
++            execv(realExecutablePath.data(), argv.span().data());
++            _exit(127);
++        }
++        if (pid < 0)
++            g_error("Unable to spawn a new child process: %s", g_strerror(errno));
++
++        close(clientFD);
++        m_processID = pid;
++        RunLoop::mainSingleton().dispatch([protectedThis = protect(*this), this, serverSocket = WTF::move(webkitSocketPair.server)] mutable {
++            didFinishLaunchingProcess(m_processID, IPC::Connection::Identifier { WTF::move(serverSocket) });
++        });
++        return;
++    }
++#endif
++
+     GRefPtr<GSubprocessLauncher> launcher = adoptGRef(g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_INHERIT_FDS));
+     int webkitClientSocketValue = webkitSocketPair.client.release();
+     g_subprocess_launcher_take_fd(launcher.get(), webkitClientSocketValue, webkitClientSocketValue);
+--- a/Source/WebKit/Platform/IPC/glib/ConnectionGLib.cpp
++++ b/Source/WebKit/Platform/IPC/glib/ConnectionGLib.cpp
+@@ -513,7 +513,12 @@
+ 
+ std::optional<Connection::ConnectionIdentifierPair> Connection::createConnectionIdentifierPair()
+ {
++#if OS(QNX)
++    // QNX defines SOCK_SEQPACKET but socketpair() rejects it (EPROTOTYPE).
++    SocketPair socketPair = createPlatformConnection(SOCK_DGRAM);
++#else
+     SocketPair socketPair = createPlatformConnection(SOCK_SEQPACKET);
++#endif
+     return { { Identifier { WTF::move(socketPair.server) }, ConnectionHandle { WTF::move(socketPair.client) } } };
+ }
+ 

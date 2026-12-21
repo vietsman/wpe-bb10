@@ -1,0 +1,2 @@
+define("iris/on.demand",function(e,t,n){function i(e,t){for(var n in t)e[n]=t[n]}function r(e,t,n,r){return i(e,r),e[t]!==n&&n(),e[t].apply(this,Array.prototype.splice.call(arguments,4))
+}var o;o={wrapModule:function(e,t,n){n=n||[];var i={};for(var o in e)"function"==typeof e[o]&&-1===n.indexOf(o)&&(i[o]=e[o],e[o]=r.bind(this,e,o,t,i))}},n.exports=o})

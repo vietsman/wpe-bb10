@@ -1,0 +1,44 @@
+--- a/Source/WTF/wtf/StackBounds.cpp
++++ b/Source/WTF/wtf/StackBounds.cpp
+@@ -43,7 +43,11 @@
+ #endif
+ 
+ #if OS(QNX)
+-#include <sys/storage.h>
++#include <devctl.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <sys/procfs.h>
++#include <unistd.h>
+ #endif
+ 
+ #endif
+@@ -85,11 +89,23 @@
+ 
+ StackBounds StackBounds::currentThreadStackBoundsInternal()
+ {
+-    struct _thread_local_storage* tls = __tls();
+-    void* bound = tls->__stackaddr;
+-WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
+-    void* origin = static_cast<char*>(bound) + tls->__stacksize;
+-WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
++    // QNX's <sys/storage.h> no longer exposes __stacksize in _thread_local_storage.
++    // The stock WebKit-BB10 port asks the kernel through /proc instead.
++    struct _debug_thread_info threadInfo = { };
++    threadInfo.tid = pthread_self();
++
++    int fd = open("/proc/self", O_RDONLY);
++    if (fd == -1)
++        fd = open("/proc/self/as", O_RDONLY);
++    RELEASE_ASSERT(fd != -1);
++
++    int rc = devctl(fd, DCMD_PROC_TIDSTATUS, &threadInfo, sizeof(threadInfo), 0);
++    close(fd);
++    RELEASE_ASSERT(rc == EOK);
++
++    void* stackBase = reinterpret_cast<void*>(threadInfo.stkbase);
++    void* bound = static_cast<char*>(stackBase) + 0x1000;
++    void* origin = static_cast<char*>(stackBase) + threadInfo.stksize;
+     return StackBounds { origin, bound };
+ }
+ 

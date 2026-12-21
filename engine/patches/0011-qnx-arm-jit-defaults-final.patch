@@ -1,0 +1,23 @@
+--- a/Source/WTF/wtf/PlatformEnable.h
++++ b/Source/WTF/wtf/PlatformEnable.h
+@@ -756,6 +756,20 @@
+ /* FIXME: This should be turned into an #error invariant */
+ /* The FTL *does not* work on 32-bit platforms. Disable it even if someone asked us to enable it. */
+ #if USE(JSVALUE32_64)
++#undef ENABLE_FTL_JIT
++#define ENABLE_FTL_JIT 0
++#undef ENABLE_DFG_JIT
++#define ENABLE_DFG_JIT 0
++#endif
++
++/* BB10/QNX: modern WebKit disables the JIT for every 32-bit target
++   (USE_JSVALUE32_64).  Re-enable the baseline JIT for QNX ARM only; the DFG
++   and FTL have unmaintained 64-bit assumptions, so they stay off for now. */
++#if OS(QNX) && CPU(ARM_THUMB2)
++#undef ENABLE_JIT
++#define ENABLE_JIT 1
++#undef ENABLE_C_LOOP
++#define ENABLE_C_LOOP 0
+ #undef ENABLE_FTL_JIT
+ #define ENABLE_FTL_JIT 0
+ #undef ENABLE_DFG_JIT

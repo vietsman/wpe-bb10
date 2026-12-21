@@ -1,0 +1,9 @@
+.DS_Store
+
+# Local WebKit source/build caches (rebuilt via engine/scripts)
+engine/.cache/
+engine/build/
+engine/build-*.log
+
+# Scratch tree kept on the Mac
+work/

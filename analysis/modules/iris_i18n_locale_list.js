@@ -1,0 +1,1 @@
+define("iris/i18n/locale/list",function(e,t,n){n.exports=["af-ZA","ar-EG","ca-ES","cs-CZ","da-DK","de-DE","el-GR","en-GB","en-US","es-ES","eu-ES","fi-FI","fr-FR","gl-ES","he-IL","hi-IN","hr-HR","hu-HU","id-ID","it-IT","ja-JP","ko-KR","ms-MY","nb-NO","nl-NL","pl-PL","pt-BR","pt-PT","ro-RO","ru-RU","sv-SE","th-TH","tr-TR","vi-VN","zh-CN","zh-TW"]})

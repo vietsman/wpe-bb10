@@ -1,0 +1,50 @@
+--- a/Source/JavaScriptCore/jsc.cpp
++++ b/Source/JavaScriptCore/jsc.cpp
+@@ -4528,10 +4528,12 @@
+             bool fireAtEnabled = Options::fireExecutableAllocationFuzzAt() || Options::fireExecutableAllocationFuzzAtOrAfter();
+             if (Options::verboseExecutableAllocationFuzz() && Options::useExecutableAllocationFuzz() && !fireAtEnabled)
+                 printf("JSC EXECUTABLE ALLOCATION FUZZ: encountered %u checks.\n", numberOfExecutableAllocationFuzzChecks());
++#if ENABLE(DFG_JIT)
+             if (Options::useOSRExitFuzz() && Options::verboseOSRExitFuzz()) {
+                 printf("JSC OSR EXIT FUZZ: encountered %u static checks.\n", numberOfStaticOSRExitFuzzChecks());
+                 printf("JSC OSR EXIT FUZZ: encountered %u dynamic checks.\n", numberOfOSRExitFuzzChecks());
+             }
++#endif
+ 
+             auto compileTimeStats = JIT::compileTimeStats();
+             Vector<CString> compileTimeKeys;
+--- a/Source/JavaScriptCore/jit/AssemblyHelpers.cpp
++++ b/Source/JavaScriptCore/jit/AssemblyHelpers.cpp
+@@ -2177,6 +2177,14 @@
+ }
+ #endif
+ #endif // ENABLE(WEBASSEMBLY)
++
++#if USE(JSVALUE32_64)
++AssemblyHelpers::JumpList AssemblyHelpers::loadMegamorphicGetterSetter(VM&, GPRReg, GPRReg, UniquedStringImpl*, GPRReg, GPRReg, GPRReg, GPRReg)
++{
++    // Megamorphic getter caches are only used with JSVALUE64.
++    return { };
++}
++#endif
+ 
+ } // namespace JSC
+ 
+--- a/Source/JavaScriptCore/bytecode/InlineCacheCompiler.cpp
++++ b/Source/JavaScriptCore/bytecode/InlineCacheCompiler.cpp
+@@ -8599,7 +8599,15 @@
+     for (auto& entry : m_list)
+         out.print(comma, entry.get());
+     out.print("]"_s);
++}
++
++#if USE(JSVALUE32_64)
++MacroAssemblerCodeRef<JITThunkPtrTag> getByIdMegamorphicGetterHandler(VM&)
++{
++    // Megamorphic getter caches are only used with JSVALUE64.
++    return { };
+ }
++#endif
+ 
+ } // namespace JSC
+ 
