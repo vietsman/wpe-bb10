@@ -1,24 +1,26 @@
-// Screen stack. Screens are lazy-loaded ES modules registered by name.
+// Screen stack: full-page layers opened from the tabbar, new-tab page or
+// overflow menu. Each screen is a lazily imported module with a render()
+// that returns an element.
 
-const screens = new Map();
+const screens = {
+    bookmarks: () => import('./screens/bookmarks.js'),
+    history: () => import('./screens/history.js'),
+    downloads: () => import('./screens/downloads.js'),
+    settings: () => import('./screens/settings.js'),
+    private: () => import('./screens/private.js'),
+};
+
 let container;
 const stack = [];
 
-export function register(name, factory) {
-    screens.set(name, factory);
-}
-
-export function has(name) {
-    return screens.has(name);
-}
-
 export async function open(name) {
-    const factory = screens.get(name);
-    if (!factory)
+    const load = screens[name];
+    if (!load)
         return null;
-    const element = await factory();
+    const module = await load();
     if (!container)
         container = document.getElementById('content');
+    const element = module.render();
     element.classList.add('screen');
     element.dataset.screen = name;
     container.append(element);
@@ -34,4 +36,8 @@ export function close() {
     document.documentElement.dataset.screen = stack.length
         ? stack[stack.length - 1].dataset.screen
         : 'none';
+}
+
+export function depth() {
+    return stack.length;
 }
