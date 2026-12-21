@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs ON the phone: one navigation bisect test for the Brochure shell.
-# Usage: test-on-phone.sh scheme|html|data
+# Usage: test-on-phone.sh scheme|html|data|file
 D=/accounts/1000/shared/misc/bb10-wpe
 case "$1" in
 html)
@@ -16,7 +16,22 @@ scheme)
     ;;
 esac
 export BROCHURE_AUTOTEST=1
-slay -f brochure-shell 2>/dev/null
+
+# Each run leaves WebKit child processes behind when the shell is slain;
+# they add up until the phone is out of memory.  Tear everything down and
+# restart the engine for a clean run.
+cleanup() {
+    slay -f brochure-shell 2>/dev/null
+    slay -f bb10-engine 2>/dev/null
+    for p in $(pidin ar | grep -E "WPEWebProcess|WPENetworkProcess" | awk '{print $1}'); do
+        slay -f $p 2>/dev/null
+    done
+    sleep 1
+}
+cleanup
+(sh "$D/run-engine-on-phone.sh" > "$D/engine-run.log" 2>&1 &)
+sleep 2
+
 sh "$D/run-shell-on-phone.sh" > "$D/test-$1.log" 2>&1 &
 sleep 14
 slay -f brochure-shell 2>/dev/null

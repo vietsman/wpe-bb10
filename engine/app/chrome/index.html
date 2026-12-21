@@ -16,7 +16,7 @@
         </header>
 
         <main id="content" aria-label="Page content">
-            <section id="newtab" class="newtab" hidden>
+            <section id="newtab" class="newtab">
                 <div id="newtab-shortcuts" class="newtab-shortcuts"></div>
                 <h2 class="newtab-heading">Recent tabs</h2>
                 <ul id="newtab-recent" class="newtab-recent"></ul>
@@ -29,14 +29,17 @@
             </button>
             <button id="back" class="action-button" type="button" aria-label="Back" disabled>&#x276E;</button>
             <div class="url-container">
+                <span id="security" class="security-icon" hidden>&#x1F512;</span>
                 <input id="url" class="url-field" type="text" inputmode="url"
                        autocomplete="off" autocapitalize="off" spellcheck="off"
                        placeholder="Search or enter address" aria-label="Address">
                 <button id="clear" class="clear-button" type="button" aria-label="Clear" hidden>&#x2715;</button>
+                <button id="reload" class="clear-button" type="button" aria-label="Reload">&#x21BB;</button>
             </div>
             <button id="forward" class="action-button" type="button" aria-label="Forward" disabled>&#x276F;</button>
             <button id="go" class="action-button go-button" type="button" aria-label="Go">Go</button>
         </footer>
+        <div id="progress" class="progress" hidden></div>
     </div>
 
     <aside id="tabbar" class="tabbar" aria-label="Tabs">

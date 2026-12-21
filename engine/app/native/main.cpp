@@ -539,7 +539,7 @@ static gboolean auto_test(gpointer)
         "import('./js/tabs.js').then((t) => {"
         "  const list = t.all();"
         "  if (list.length > 1) { t.activate(list[0].id); t.close(list[1].id); }"
-        "});";
+        "}); 0";
     webkit_web_view_evaluate_javascript(chromeView, script, -1, nullptr, nullptr, nullptr, nullptr, nullptr);
     g_timeout_add(3000, auto_test_reply, nullptr);
     g_printerr("brochure: auto test submitted\n");
