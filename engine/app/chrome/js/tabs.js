@@ -32,13 +32,24 @@ export function activeTabId() {
 function upsert(tab) {
     if (!tab || !tab.id)
         return;
-    const index = tabs.findIndex((existing) => existing.id === tab.id);
+    const state = tab.state || {};
+    const flat = {
+        id: tab.id,
+        active: !!tab.active,
+        url: state.url || '',
+        title: state.title || '',
+        loading: !!state.loading,
+        progress: state.progress || 0,
+        canBack: !!state.canGoBack,
+        canForward: !!state.canGoForward,
+    };
+    const index = tabs.findIndex((existing) => existing.id === flat.id);
     if (index === -1)
-        tabs.push(tab);
+        tabs.push(flat);
     else
-        tabs[index] = tab;
-    if (tab.active)
-        activeId = tab.id;
+        tabs[index] = flat;
+    if (flat.active)
+        activeId = flat.id;
     notify();
 }
 
@@ -75,8 +86,6 @@ export function refresh() {
 export function init() {
     onReply('tabCreated', (tab) => {
         upsert(tab);
-        if (tab && tab.id && !tab.url)
-            activeId = tab.id;
     });
     onReply('tabList', (list) => {
         if (!Array.isArray(list))

@@ -42,6 +42,13 @@ function sync() {
     if (tab && tab.url && document.activeElement !== input)
         input.value = tab.url;
     clear.hidden = !input.value;
+    if (back)
+        back.disabled = !tab || !tab.canBack;
+    if (forward)
+        forward.disabled = !tab || !tab.canForward;
+    const title = document.getElementById('title-bar-title');
+    if (title)
+        title.textContent = tab ? (tab.title || tab.url || '') : '';
 }
 
 export function initNavigation() {

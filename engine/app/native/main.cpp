@@ -37,10 +37,11 @@ static char chromeRoot[PATH_MAX];
 static screen_context_t screenContext;
 static screen_window_t appWindow;
 /* One engine view per tab; the tab id is the engine view id. */
+/* One engine view per tab. `state` is the engine's getState JSON
+ * (url, title, loading, progress, canGoBack, canGoForward, geometry). */
 typedef struct {
     int id;
-    gchar* url;
-    gchar* title;
+    gchar* state;
 } Tab;
 
 static GHashTable* tabs;
@@ -96,8 +97,7 @@ static Tab* active_tab(void)
 
 static void tab_free(Tab* tab)
 {
-    g_free(tab->url);
-    g_free(tab->title);
+    g_free(tab->state);
     g_free(tab);
 }
 
@@ -124,6 +124,8 @@ static gchar* engine_method(const char* method, int id, const char* arg1)
 
 static void tab_activate(int id);
 static void tab_load(int id, const char* url);
+static void tab_refresh(Tab* tab);
+static void tab_refresh(Tab* tab);
 
 static int tab_create(const char* url)
 {
@@ -142,8 +144,6 @@ static int tab_create(const char* url)
     }
     Tab* tab = g_new0(Tab, 1);
     tab->id = id;
-    tab->url = g_strdup("");
-    tab->title = g_strdup("");
     g_hash_table_insert(tabs, GINT_TO_POINTER(id), tab);
     g_printerr("brochure: engine view %d\n", id);
     tab_activate(id);
@@ -160,8 +160,7 @@ static void tab_load(int id, const char* url)
     gchar* reply = engine_method("loadURL", id, url);
     g_printerr("brochure: loadURL %s -> %s\n", url, reply ? reply : "no reply");
     g_free(reply);
-    g_free(tab->url);
-    tab->url = g_strdup(url);
+    tab_refresh(tab);
 }
 
 static void tab_activate(int id)
@@ -211,20 +210,15 @@ static void engine_load_url(const char* url)
         tab_load(id, url);
 }
 
-/* Refresh url/title of a tab from the engine. */
+/* Refresh the engine state of a tab. */
 static void tab_refresh(Tab* tab)
 {
     if (!tab)
         return;
-    gchar* reply = engine_method("getUrl", tab->id, nullptr);
+    gchar* reply = engine_method("getState", tab->id, nullptr);
     if (reply) {
-        g_free(tab->url);
-        tab->url = reply;
-    }
-    reply = engine_method("getTitle", tab->id, nullptr);
-    if (reply) {
-        g_free(tab->title);
-        tab->title = reply;
+        g_free(tab->state);
+        tab->state = reply;
     }
 }
 
@@ -252,11 +246,9 @@ static void append_json_string(GString* out, const char* text)
 static gchar* tab_json(Tab* tab)
 {
     GString* out = g_string_new("{");
-    g_string_append_printf(out, "\"id\":%d,\"active\":%s,\"url\":",
+    g_string_append_printf(out, "\"id\":%d,\"active\":%s,\"state\":",
         tab->id, tab->id == activeTabId ? "true" : "false");
-    append_json_string(out, tab->url);
-    g_string_append(out, ",\"title\":");
-    append_json_string(out, tab->title);
+    g_string_append(out, tab->state ? tab->state : "null");
     g_string_append_c(out, '}');
     return g_string_free(out, FALSE);
 }
@@ -516,8 +508,7 @@ static gboolean auto_test_reply(gpointer)
     Tab* tab = active_tab();
     if (tab) {
         tab_refresh(tab);
-        g_printerr("brochure: engine tab %d url -> %s\n", tab->id, tab->url);
-        g_printerr("brochure: engine tab %d title -> %s\n", tab->id, tab->title);
+        g_printerr("brochure: engine tab %d state -> %s\n", tab->id, tab->state ? tab->state : "null");
     }
     return G_SOURCE_REMOVE;
 }

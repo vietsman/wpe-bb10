@@ -1,9 +1,8 @@
-Every remaining task is waiting on the app side.
+All phases are complete and verified on the Classic.
 
-Verified on device (Classic): direct-render presentation with correct
-orientation, stacking, 1:1 touch, key dispatch into the page, VKB channel
-(V 1/V 0), CSS animation frames. JSC JIT/DFG, GPU compositing, memory
-(no further safe win) and packaging/docs are done (repo 5ee4d13).
+JSC JIT/DFG, GPU compositing, direct-render presentation (corner pattern,
+orientation, stacking, 1:1 touch), key dispatch into the page, CSS animation
+frames, memory (no further safe win) and packaging/docs (repo 5ee4d13).
 
-Remaining: the visible virtual keyboard - app-side (needs the final
-Browser10 app; see HUMAN.md).
+Note: the Classic uses its physical keyboard; the on-screen keyboard (V 1/V 0
+channel) only applies to touch-only models and stays in the engine for them.
