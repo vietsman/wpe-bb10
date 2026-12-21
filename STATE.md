@@ -3,11 +3,11 @@
 Sole developer: autonomous loop. Update after every result.
 
 ## Current phase
-Phase 2 - core chrome (bars, tabs, tabbar, new-tab).
+Phase 2 - core chrome: functionally verified on device via the self-test
+(visual parity unverified - the panel capture is black, see HUMAN.md).
 
 ## Current task
-Phase 1 is complete and committed. Phase 2 in progress: multi-tab chrome,
-tabbar and new-tab page built; continuing with title sync and bar polish.
+Phase 3 - menus, dialogs, screens (settings, bookmarks, history, downloads, find).
 
 ## Device / build facts
 - USB phone reachable from the build container: `ssh bb10root` (from inside `bb10-wpe-dev`).
