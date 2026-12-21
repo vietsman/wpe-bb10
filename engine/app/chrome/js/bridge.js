@@ -21,3 +21,18 @@ export function post(method, ...args) {
 export function available() {
     return handler() !== null;
 }
+
+// Native -> JS replies. The shell evaluates
+//   window.brochureReply && window.brochureReply('pong', [...])
+// after handling a message.
+let replyHandler = null;
+
+export function onReply(callback) {
+    replyHandler = callback;
+}
+
+window.brochureReply = function (kind, payload) {
+    window.__reply = { kind, payload };
+    if (replyHandler)
+        replyHandler(kind, payload);
+};

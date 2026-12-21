@@ -1,9 +1,10 @@
-.DS_Store
-
-# Local WebKit source/build caches (rebuilt via engine/scripts)
+# Large build and cache trees
 engine/.cache/
 engine/build/
-engine/build-*.log
-
-# Scratch tree kept on the Mac
 work/
+
+# Has its own repository
+wpe-bb10/
+
+# macOS noise
+.DS_Store

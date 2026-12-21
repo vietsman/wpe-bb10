@@ -1,0 +1,6 @@
+-rwxr-xr-x   1 root      nto        31851856 Dec 12 04:10 /root/bb10-jsc/icudt76l.dat
+-rwxr-xr-x   1 root      nto        12547516 Dec 12 04:10 /root/bb10-jsc/jsc-ba559d01-1
+=== JIT on
+{"work_ms":15977,"fib_ms":7693,"typed_ms":1981,"checksum":64101421440,"fib":2178309,"typed":3.7961906846339986}
+=== JIT off
+{"work_ms":14732,"fib_ms":7339,"typed_ms":1900,"checksum":64101421440,"fib":2178309,"typed":3.7961906846339986}

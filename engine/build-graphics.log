@@ -1,0 +1,5 @@
+libwebp/libepoxy/libxkbcommon installed in /opt/bb10-wpe
+-rw-r--r-- 1 root root 1.4M Dec 12 10:36 /opt/bb10-wpe/lib/libepoxy.a
+-rw-r--r-- 1 root root 589K Dec 12 10:36 /opt/bb10-wpe/lib/libwebp.a
+-rw-r--r-- 1 root root  13K Dec 12 10:36 /opt/bb10-wpe/lib/libwebpdemux.a
+-rw-r--r-- 1 root root 313K Dec 12 10:37 /opt/bb10-wpe/lib/libxkbcommon.a

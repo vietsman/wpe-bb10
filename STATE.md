@@ -3,12 +3,10 @@
 Sole developer: autonomous loop. Update after every result.
 
 ## Current phase
-Phase 1 - shell, scheme, bridge, engine client.
+Phase 1 - COMPLETE (2026-12-21): shell, scheme, bridge and engine client verified on device.
 
 ## Current task
-Blocker 1 RESOLVED (2026-12-21). `brochure://` commits and the chrome modules run.
-Next: verify the URL submission opens a page in the engine view, then automate
-the bridge round trip.
+Cleanup of the temporary diagnostics, then Phase 2 (core chrome: bars, tabs, tabbar, new-tab).
 
 ## Device / build facts
 - USB phone reachable from the build container: `ssh bb10root` (from inside `bb10-wpe-dev`).
@@ -59,10 +57,15 @@ If the build machine is asleep, prefix with `engine/scripts/remote.sh` (WoL + wa
 - `brochure: load-changed 0` -> `decide-policy type=2` -> `load-changed 2` -> `load-changed 3`.
 - `brochure://chrome/js/main.js:8:16: CONSOLE LOG brochure: bridge ready`
 - eval: `{"bridge":"ready","inlineModule":"ok","classic":"yes","contentType":"text/html","href":"brochure://chrome/index.html","hasUrl":true,"readyState":"complete","webkit":true,"errors":[],"handlers":[]}`
+- Bridge round trip JS -> native -> JS: ping sent, native replied,
+  eval 2 s later: `{"reply":{"kind":"pong","payload":["roundtrip",42]}}`.
 - `brochure: loadURL https://example.com/ -> OK` (URL field drove the engine client).
+- Engine view after the load: `getUrl -> https://example.com/`,
+  `getTitle -> Example Domain` - the page opened (Phase 1 exit criterion).
 - Second bug fixed on the way: the scheme response must carry
   `Access-Control-Allow-Origin` (ES modules are CORS-mode even on the custom
-  scheme); `webkit_uri_scheme_response_set_http_headers` is `(transfer full)`.
+  scheme); `webkit_uri_scheme_response_set_http_headers` is `(transfer full)`
+  - unref'ing it after the call crashes in libsoup.
 
 ## Remaining Phase 1 work
 - Confirm the engine view actually navigates to the submitted URL (visual/log).
@@ -107,3 +110,34 @@ Working commands:
 - Phase 5 direct-render presentation and phase 4 VKB/animations both need the
   bb10webkit display awake (see HUMAN.md). Panel captures are black while a
   gray holder window is mapped, so the display is asleep, not our window.
+
+### Direct-render presentation (phase 5) - VERIFIED 2026-12-20
+- Fixed: the first frame is always presented (`m_presentedOnce`); an empty
+  initial damage set no longer suppresses the first swap
+  (shim/fix-first-frame.py, AcceleratedSurface.cpp).
+- Corner pattern loaded in a grouped view (debug app group bbdebugapp):
+  TL red, TR green, BL blue, BR yellow - page visible, orientation correct.
+  Earlier 180-degree observation no longer reproduces.
+- Stacking: page window stays visible with the app window hidden
+  (win visible 0) - it is an independent window above the app window, not
+  a child that disappears with it.
+- Touch coordinates: engine touch at (100,200) arrives in the page as
+  exactly (100,200) - 1:1 mapping, no rotation offset.
+
+### Platform integration (phase 4)
+- Touch: proven (above).
+- Key dispatch: method=key 'q' (0x71) typed into a focused input; the page
+  shows value=q. Engine log: key view=1 down/up val=0x71.
+- VKB channel: engine emits V 1 on input focus and V 0 on blur
+  (`view 1 keyboard show` / `keyboard hide` in /tmp/bb10-engine.log);
+  the app-side listener (libbb10input on 8767) is the app's part. The
+  visible keyboard needs the focused app; a shell process calling
+  virtualkeyboard_show() (tools/bb10-vkb.c) shows nothing. UDP 8767 is
+  held by the other workstream's brochure-shell on this shared phone, so
+  the visible-keyboard check belongs to the final app.
+- Animations: CSS animation box moved between captures 1 s apart
+  (x 346-465 -> 170-289) - continuous frame production and presentation.
+
+### Note
+- The engine was killed externally twice (shared phone) and the runtime lib
+  was once truncated by an interrupted deploy; redeploy fixed it.

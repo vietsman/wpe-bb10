@@ -36,56 +36,7 @@ static WebKitWebView* chromeView;
 static char chromeRoot[PATH_MAX];
 static screen_context_t screenContext;
 static screen_window_t appWindow;
-static GThread* mainThread;
-
-static gboolean diag_idle(gpointer data)
-{
-    g_printerr("brochure diag: idle prio=%d fired thread=%p main=%d\n",
-        GPOINTER_TO_INT(data), g_thread_self(), g_thread_self() == mainThread);
-    return G_SOURCE_REMOVE;
-}
-
-static void diag_read_cb(GObject* source, GAsyncResult* result, gpointer data)
-{
-    GError* error = nullptr;
-    gssize n = g_input_stream_read_finish(G_INPUT_STREAM(source), result, &error);
-    g_printerr("brochure diag: read prio=%d done n=%zd err=%s thread=%p main=%d\n",
-        GPOINTER_TO_INT(data), n, error ? error->message : "-",
-        g_thread_self(), g_thread_self() == mainThread);
-    g_clear_error(&error);
-}
-
-static gint diag_poll(GPollFD* fds, guint nfds, gint timeout)
-{
-    gint ready = g_poll(fds, nfds, timeout);
-    static int count;
-    if (count++ < 40) {
-        GString* revents = g_string_new(nullptr);
-        for (guint i = 0; i < nfds; ++i) {
-            if (fds[i].revents)
-                g_string_append_printf(revents, " fd%d=0x%x", fds[i].fd, fds[i].revents);
-        }
-        g_printerr("brochure diag: poll[%d] nfds=%u timeout=%d -> %d%s\n",
-            count, nfds, timeout, ready, revents->str);
-        g_string_free(revents, TRUE);
-    }
-    return ready;
-}
-
-/* One-shot probe: which priority levels actually dispatch in this loop? */
-static void diag_schedule(void)
-{
-    static char buffers[2][8];
-    g_printerr("brochure diag: thread=%p mainThread=%p threadDefault=%p default=%p\n",
-        g_thread_self(), mainThread, g_main_context_get_thread_default(), g_main_context_default());
-    g_idle_add_full(0, diag_idle, GINT_TO_POINTER(0), nullptr);
-    g_idle_add_full(10, diag_idle, GINT_TO_POINTER(10), nullptr);
-    for (int prio = 0; prio <= 10; prio += 10) {
-        GInputStream* stream = g_memory_input_stream_new_from_data(g_strdup("x"), 1, g_free);
-        g_input_stream_read_async(stream, buffers[prio / 10], sizeof buffers[0], prio, nullptr, diag_read_cb, GINT_TO_POINTER(prio));
-        g_object_unref(stream);
-    }
-}
+static int engineViewId;
 
 static void engine_load_url(const char* url);
 
@@ -127,7 +78,7 @@ static gchar* engine_post(const gchar* body)
 
 static void engine_load_url(const char* url)
 {
-    static int viewId = 0;
+    int& viewId = engineViewId;
     if (!viewId) {
         gchar* group = g_uri_escape_string(GROUP_NAME, nullptr, FALSE);
         gchar* body = g_strdup_printf("method=create&token=%s&group=%s&type=1",
@@ -144,6 +95,7 @@ static void engine_load_url(const char* url)
             g_printerr("brochure: could not create an engine view\n");
             return;
         }
+        g_object_set_data(G_OBJECT(chromeView), "brochure-engine-view", GINT_TO_POINTER(viewId));
     }
     gchar* escaped = g_uri_escape_string(url, nullptr, FALSE);
     gchar* body = g_strdup_printf("method=loadURL&token=%s&id=%d&arg1=%s",
@@ -153,6 +105,20 @@ static void engine_load_url(const char* url)
     g_free(reply);
     g_free(body);
     g_free(escaped);
+
+    int view = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(chromeView), "brochure-engine-view"));
+    if (view) {
+        gchar* query = g_strdup_printf("method=getUrl&token=%s&id=%d", ENGINE_TOKEN, view);
+        reply = engine_post(query);
+        g_printerr("brochure: engine url -> %s\n", reply ? reply : "no reply");
+        g_free(reply);
+        g_free(query);
+        query = g_strdup_printf("method=getTitle&token=%s&id=%d", ENGINE_TOKEN, view);
+        reply = engine_post(query);
+        g_printerr("brochure: engine title -> %s\n", reply ? reply : "no reply");
+        g_free(reply);
+        g_free(query);
+    }
 }
 
 static const char* mime_for_path(const char* path)
@@ -199,11 +165,6 @@ static void scheme_request(WebKitURISchemeRequest* request, gpointer)
     g_object_unref(stream);
     g_free(file);
 
-    static gboolean probed;
-    if (!probed) {
-        probed = TRUE;
-        diag_schedule();
-    }
 }
 
 static void script_message(WebKitUserContentManager*, JSCValue* value, gpointer)
@@ -221,6 +182,16 @@ static void script_message(WebKitUserContentManager*, JSCValue* value, gpointer)
                 engine_load_url(url);
             g_free(url);
         }
+    }
+    if (method && !g_strcmp0(method, "ping")) {
+        JSCValue* args = jsc_value_object_get_property(value, "args");
+        char* json = args ? jsc_value_to_json(args, 0) : g_strdup("[]");
+        char* script = g_strdup_printf(
+            "window.brochureReply && window.brochureReply('pong', %s);", json);
+        webkit_web_view_evaluate_javascript(chromeView, script, -1, nullptr, nullptr, nullptr, nullptr, nullptr);
+        g_printerr("brochure: ping -> %s\n", script);
+        g_free(script);
+        g_free(json);
     }
     g_free(method);
 }
@@ -287,6 +258,27 @@ static void eval_finished(GObject* source, GAsyncResult* result, gpointer)
         g_object_unref(value);
 }
 
+static gboolean auto_test_reply(gpointer)
+{
+    const char* probe = "JSON.stringify({reply: window.__reply || null})";
+    webkit_web_view_evaluate_javascript(chromeView, probe, -1, nullptr, nullptr, nullptr, eval_finished, nullptr);
+
+    // Engine client check: what does the engine view report after the load?
+    if (engineViewId) {
+        gchar* body = g_strdup_printf("method=getUrl&token=%s&id=%d", ENGINE_TOKEN, engineViewId);
+        gchar* reply = engine_post(body);
+        g_printerr("brochure: engine getUrl -> %s\n", reply ? reply : "no reply");
+        g_free(reply);
+        g_free(body);
+        body = g_strdup_printf("method=getTitle&token=%s&id=%d", ENGINE_TOKEN, engineViewId);
+        reply = engine_post(body);
+        g_printerr("brochure: engine getTitle -> %s\n", reply ? reply : "no reply");
+        g_free(reply);
+        g_free(body);
+    }
+    return G_SOURCE_REMOVE;
+}
+
 static gboolean auto_test(gpointer)
 {
     const char* probe =
@@ -306,8 +298,10 @@ static gboolean auto_test(gpointer)
     const char* script =
         "const i=document.getElementById('url');"
         "i.value='https://example.com/';"
-        "document.getElementById('go').click();";
+        "document.getElementById('go').click();"
+        "window.webkit.messageHandlers.brochure.postMessage({method:'ping', args:['roundtrip', 42]});";
     webkit_web_view_evaluate_javascript(chromeView, script, -1, nullptr, nullptr, nullptr, nullptr, nullptr);
+    g_timeout_add(3000, auto_test_reply, nullptr);
     g_printerr("brochure: auto test submitted\n");
     return G_SOURCE_REMOVE;
 }
@@ -337,7 +331,6 @@ static gboolean create_app_window(void)
 int main(int argc, char** argv)
 {
     g_set_prgname("brochure");
-    mainThread = g_thread_self();
 
     const char* root = g_getenv("BROCHURE_CHROME_ROOT");
     if (root && *root)

@@ -1,0 +1,89 @@
+already applied: 0020-glib-networking-skip-tests.patch
+DEPRECATION: "pkgconfig" entry is deprecated and should be replaced by "pkg-config"
+The Meson build system
+Version: 1.7.0
+Source dir: /cache/src/glib-networking-2.80.0
+Build dir: /cache/build/glib-networking
+Build type: cross build
+Project name: glib-networking
+Project version: 2.80.0
+C compiler for the host machine: /opt/bb10-cxx20/bin/bb10-clang (clang 19.1.7 "Debian clang version 19.1.7 (3+b1)")
+C linker for the host machine: /opt/bb10-cxx20/bin/bb10-clang ld.bfd 2.45
+C compiler for the build machine: cc (gcc 14.2.0 "cc (Debian 14.2.0-19) 14.2.0")
+C linker for the build machine: cc ld.bfd 2.44
+Build machine cpu family: aarch64
+Build machine cpu: aarch64
+Host machine cpu family: arm
+Host machine cpu: armv7
+Target machine cpu family: arm
+Target machine cpu: armv7
+Compiler for C supports arguments -Werror=declaration-after-statement: YES 
+Compiler for C supports arguments -Werror=implicit-function-declaration: YES 
+Found pkg-config: YES (/usr/bin/pkg-config) 1.8.1
+Run-time dependency glib-2.0 found: YES 2.80.5
+Run-time dependency gio-2.0 found: YES 2.80.5
+Run-time dependency gobject-2.0 found: YES 2.80.5
+Run-time dependency gmodule-2.0 found: YES 2.80.5
+Dependency libproxy-1.0 skipped: feature libproxy disabled
+Dependency gsettings-desktop-schemas skipped: feature gnome_proxy disabled
+Header "dlfcn.h" has symbol "RTLD_NOLOAD" : YES 
+Dependency gnutls skipped: feature gnutls disabled
+Run-time dependency openssl found: YES 3.5.7
+Configuring config.h using configuration
+Program msgfmt found: NO
+po/meson.build:1: WARNING: Gettext not found, all translation (po) targets will be ignored.
+Found pkg-config: YES (/usr/bin/pkg-config) 1.8.1
+Build-time dependency gio-2.0 found: YES 2.80.5
+Program /opt/bb10-wpe/bin/gio-querymodules found: YES (/opt/bb10-wpe/bin/gio-querymodules)
+Build targets in project: 2
+
+glib-networking 2.80.0
+
+    GnuTLS support           : NO
+    OpenSSL support          : YES
+    Environment proxy support: NO
+    libproxy support         : NO
+    GNOME proxy support      : NO
+
+  User defined options
+    Cross files              : /engine/docker/qnx-armv7.ini
+    buildtype                : release
+    gnome_proxy              : disabled
+    gnutls                   : disabled
+    installed_tests          : false
+    libproxy                 : disabled
+    openssl                  : enabled
+    prefix                   : /opt/bb10-wpe
+
+Found ninja-1.12.1 at /usr/bin/ninja
+ninja: Entering directory `/cache/build/glib-networking'
+[1/17] Compiling C object tls/base/libtlsbase.a.p/gtlshttp.c.o
+[2/17] Compiling C object tls/base/libtlsbase.a.p/gtlsconnection-base.c.o
+[3/17] Compiling C object tls/base/libtlsbase.a.p/gtlsinputstream.c.o
+[4/17] Compiling C object tls/base/libtlsbase.a.p/gtlslog.c.o
+[5/17] Compiling C object tls/base/libtlsbase.a.p/gtlsoutputstream.c.o
+[6/17] Compiling C object tls/base/libtlsbase.a.p/gtlssessioncache.c.o
+[7/17] Linking static target tls/base/libtlsbase.a
+[8/17] Compiling C object tls/openssl/libgioopenssl.so.p/openssl-module.c.o
+[9/17] Compiling C object tls/openssl/libgioopenssl.so.p/gtlsbackend-openssl.c.o
+[10/17] Compiling C object tls/openssl/libgioopenssl.so.p/gtlscertificate-openssl.c.o
+[11/17] Compiling C object tls/openssl/libgioopenssl.so.p/gtlsconnection-openssl.c.o
+[12/17] Compiling C object tls/openssl/libgioopenssl.so.p/gtlsserverconnection-openssl.c.o
+[13/17] Compiling C object tls/openssl/libgioopenssl.so.p/gtlsclientconnection-openssl.c.o
+[14/17] Compiling C object tls/openssl/libgioopenssl.so.p/gtlsdatabase-openssl.c.o
+[15/17] Compiling C object tls/openssl/libgioopenssl.so.p/gtlsfiledatabase-openssl.c.o
+[16/17] Compiling C object tls/openssl/libgioopenssl.so.p/gtlsbio.c.o
+[17/17] Linking target tls/openssl/libgioopenssl.so
+ninja: Entering directory `/cache/build/glib-networking'
+[0/1] Installing files
+Installing tls/openssl/libgioopenssl.so to /opt/bb10-wpe/lib/gio/modules
+Running custom install script '/opt/bb10-wpe/bin/gio-querymodules /opt/bb10-wpe/lib/gio/modules'
+--- stdout ---
+
+--- stderr ---
+qemu-arm: Could not open '/usr/lib/ldqnx.so.2': No such file or directory
+
+FAILED: install script '/opt/bb10-wpe/bin/gio-querymodules /opt/bb10-wpe/lib/gio/modules' failed with exit code 255.
+FAILED: meson-internal__install 
+/usr/bin/meson install --no-rebuild
+ninja: build stopped: subcommand failed.

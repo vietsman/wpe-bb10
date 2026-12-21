@@ -1,0 +1,1536 @@
+already applied: 0015-glib-format-security.patch
+DEPRECATION: "pkgconfig" entry is deprecated and should be replaced by "pkg-config"
+The Meson build system
+Version: 1.7.0
+Source dir: /cache/src/glib-2.80.5
+Build dir: /cache/build/glib
+Build type: cross build
+Project name: glib
+Project version: 2.80.5
+C compiler for the host machine: /opt/bb10-cxx20/bin/bb10-clang (clang 19.1.7 "Debian clang version 19.1.7 (3+b1)")
+C linker for the host machine: /opt/bb10-cxx20/bin/bb10-clang ld.bfd 2.45
+C compiler for the build machine: cc (gcc 14.2.0 "cc (Debian 14.2.0-19) 14.2.0")
+C linker for the build machine: cc ld.bfd 2.44
+Build machine cpu family: aarch64
+Build machine cpu: aarch64
+Host machine cpu family: arm
+Host machine cpu: armv7
+Target machine cpu family: arm
+Target machine cpu: armv7
+Compiler for C supports arguments -std=c90: YES 
+Compiler for C supports arguments -std=c99: YES 
+Compiler for C supports arguments -std=c11: YES 
+Compiler for C supports arguments -std=c17: YES 
+C++ compiler for the host machine: /opt/bb10-cxx20/bin/bb10-clang++ (clang 19.1.7 "Debian clang version 19.1.7 (3+b1)")
+C++ linker for the host machine: /opt/bb10-cxx20/bin/bb10-clang++ ld.bfd 2.45
+Compiler for C++ supports arguments -std=c++98: YES 
+Compiler for C++ supports arguments -std=c++03: YES 
+Compiler for C++ supports arguments -std=c++11: YES 
+Compiler for C++ supports arguments -std=c++14: YES 
+Compiler for C++ supports arguments -std=c++17: YES 
+Compiler for C++ supports arguments -std=c++20: YES 
+Compiler for C++ supports arguments -std=c++2b: YES 
+Compiler for C++ supports arguments -std=c++latest: NO 
+Program ./.gitlab-ci/thorough-test-wrapper.sh found: YES (/bin/bash /cache/src/glib-2.80.5/./.gitlab-ci/thorough-test-wrapper.sh)
+Program valgrind found: NO
+Compiler for C supports arguments -fno-strict-aliasing: YES 
+Message: Disabling cast checks
+Has header "alloca.h" : YES 
+Has header "afunix.h" : NO 
+Has header "crt_externs.h" : NO 
+Has header "dirent.h" : YES 
+Has header "float.h" : YES 
+Has header "fstab.h" : YES 
+Has header "grp.h" : YES 
+Has header "inttypes.h" : YES 
+Has header "libproc.h" : NO 
+Has header "limits.h" : YES 
+Has header "locale.h" : YES 
+Has header "mach/mach_time.h" : NO 
+Has header "memory.h" : YES 
+Has header "mntent.h" : NO 
+Has header "poll.h" : YES 
+Has header "pwd.h" : YES 
+Has header "sched.h" : YES 
+Has header "spawn.h" : YES 
+Has header "stdatomic.h" : YES 
+Has header "stdint.h" : YES 
+Has header "stdlib.h" : YES 
+Has header "string.h" : YES 
+Has header "strings.h" : YES 
+Has header "sys/auxv.h" : YES 
+Has header "sys/event.h" : NO 
+Has header "sys/filio.h" : NO 
+Has header "sys/inotify.h" : YES 
+Has header "sys/mkdev.h" : NO 
+Has header "sys/mntctl.h" : NO 
+Has header "sys/mnttab.h" : NO 
+Has header "sys/mount.h" : YES 
+Has header "sys/param.h" : YES 
+Has header "sys/prctl.h" : NO 
+Has header "sys/resource.h" : YES 
+Has header "sys/select.h" : YES 
+Has header "sys/statfs.h" : NO 
+Has header "sys/stat.h" : YES 
+Has header "sys/statvfs.h" : YES 
+Has header "sys/sysctl.h" : YES 
+Has header "sys/time.h" : YES 
+Has header "sys/times.h" : YES 
+Has header "sys/types.h" : YES 
+Has header "sys/uio.h" : YES 
+Has header "sys/vfs.h" : NO 
+Has header "sys/vfstab.h" : NO 
+Has header "sys/vmount.h" : NO 
+Has header "sys/wait.h" : YES 
+Has header "syslog.h" : NO 
+Has header "termios.h" : YES 
+Has header "unistd.h" : YES 
+Has header "values.h" : NO 
+Has header "wchar.h" : YES 
+Has header "xlocale.h" : NO 
+Check usable header "malloc.h" : YES 
+Check usable header "linux/netlink.h" : NO 
+Checking if "statx() test" compiles: NO 
+Header "locale.h" has symbol "LC_MESSAGES" : YES 
+Checking if "type "struct stat" has member "st_mtimensec"" compiles: NO 
+Checking if "type "struct stat" has member "st_mtim.tv_nsec"" compiles: NO 
+Checking if "type "struct stat" has member "st_atimensec"" compiles: NO 
+Checking if "type "struct stat" has member "st_atim.tv_nsec"" compiles: NO 
+Checking if "type "struct stat" has member "st_ctimensec"" compiles: NO 
+Checking if "type "struct stat" has member "st_ctim.tv_nsec"" compiles: NO 
+Checking if "type "struct stat" has member "st_birthtime"" compiles: NO 
+Checking if "type "struct stat" has member "st_birthtimensec"" compiles: NO 
+Checking if "type "struct stat" has member "st_birthtim"" compiles: NO 
+Checking if "type "struct stat" has member "st_birthtim.tv_nsec"" compiles: NO 
+Checking if "type "struct stat" has member "st_blksize"" compiles: YES 
+Checking if "type "struct stat" has member "st_blocks"" compiles: YES 
+Checking if "type "struct statfs" has member "f_fstypename"" compiles: NO 
+Checking if "type "struct statfs" has member "f_bavail"" compiles: NO 
+Checking if "type "struct dirent" has member "d_type"" compiles: NO 
+Checking if "type "struct statvfs" has member "f_basetype"" compiles: YES 
+Checking if "type "struct statvfs" has member "f_fstypename"" compiles: NO 
+Checking if "type "struct statvfs" has member "f_type"" compiles: NO 
+Checking if "type "struct tm" has member "tm_gmtoff"" compiles: YES 
+Checking if "type "struct tm" has member "__tm_gmtoff"" compiles: NO 
+Compiler for C supports arguments -Wduplicated-branches: NO 
+Compiler for C supports arguments -Wimplicit-fallthrough: YES 
+Compiler for C supports arguments -Wmisleading-indentation: YES 
+Compiler for C supports arguments -Wmissing-field-initializers: YES 
+Compiler for C supports arguments -Wnonnull: YES 
+Compiler for C supports arguments -Wunused: YES 
+Compiler for C supports arguments -Wno-unused-parameter: YES 
+Compiler for C supports arguments -Wno-cast-function-type: YES 
+Compiler for C supports arguments -Wno-pedantic: YES 
+Compiler for C supports arguments -Wno-format-zero-length: YES 
+Compiler for C supports arguments -Wno-variadic-macros: YES 
+Compiler for C supports arguments -Werror=format=2: YES 
+Compiler for C supports arguments -Wno-format-security: YES 
+Compiler for C supports arguments -Wno-format-nonliteral: YES 
+Compiler for C supports arguments -Werror=init-self: YES 
+Compiler for C supports arguments -Werror=missing-include-dirs: YES 
+Compiler for C supports arguments -Werror=pointer-arith: YES 
+Compiler for C supports arguments -Werror=unused-result: YES 
+Compiler for C supports arguments -Wstrict-prototypes: YES 
+Compiler for C supports arguments -Wno-bad-function-cast: YES 
+Compiler for C supports arguments -Werror=implicit-function-declaration: YES 
+Compiler for C supports arguments -Werror=missing-prototypes: YES 
+Compiler for C supports arguments -Werror=pointer-sign: YES 
+Compiler for C supports arguments -Wno-string-plus-int: YES 
+Compiler for C++ supports arguments -Wduplicated-branches: NO 
+Compiler for C++ supports arguments -Wimplicit-fallthrough: YES 
+Compiler for C++ supports arguments -Wmisleading-indentation: YES 
+Compiler for C++ supports arguments -Wmissing-field-initializers: YES 
+Compiler for C++ supports arguments -Wnonnull: YES 
+Compiler for C++ supports arguments -Wunused: YES 
+Compiler for C++ supports arguments -Wno-unused-parameter: YES 
+Compiler for C++ supports arguments -Wno-cast-function-type: YES 
+Compiler for C++ supports arguments -Wno-pedantic: YES 
+Compiler for C++ supports arguments -Wno-format-zero-length: YES 
+Compiler for C++ supports arguments -Wno-variadic-macros: YES 
+Compiler for C++ supports arguments -Werror=format=2: YES 
+Compiler for C++ supports arguments -Wno-format-security: YES 
+Compiler for C++ supports arguments -Wno-format-nonliteral: YES 
+Compiler for C++ supports arguments -Werror=init-self: YES 
+Compiler for C++ supports arguments -Werror=missing-include-dirs: YES 
+Compiler for C++ supports arguments -Werror=pointer-arith: YES 
+Compiler for C++ supports arguments -Werror=unused-result: YES 
+Compiler for C supports link arguments -Wl,-z,nodelete: YES 
+Compiler for C supports link arguments -Wl,-Bsymbolic-functions: YES 
+Checking for function "accept4" : NO 
+Checking for function "close_range" : NO 
+Checking for function "copy_file_range" : NO 
+Checking for function "endmntent" : NO 
+Checking for function "endservent" : NO 
+Checking for function "epoll_create" : NO 
+Checking for function "fallocate" : NO 
+Checking for function "fchmod" : YES 
+Checking for function "fchown" : YES 
+Checking for function "fdwalk" : NO 
+Checking for function "free_aligned_sized" : NO 
+Checking for function "free_sized" : NO 
+Checking for function "fsync" : YES 
+Checking for function "ftruncate64" : YES 
+Checking for function "getauxval" : NO 
+Checking for function "getc_unlocked" : YES 
+Checking for function "getfsstat" : NO 
+Checking for function "getgrgid_r" : YES 
+Checking for function "getmntent_r" : NO 
+Checking for function "getpwuid_r" : YES 
+Checking for function "getresuid" : NO 
+Checking for function "getvfsstat" : NO 
+Checking for function "gmtime_r" : YES 
+Checking for function "hasmntopt" : NO 
+Checking for function "inotify_init1" : NO 
+Checking for function "issetugid" : NO 
+Checking for function "kevent" : NO 
+Checking for function "kqueue" : NO 
+Checking for function "lchmod" : NO 
+Checking for function "lchown" : YES 
+Checking for function "link" : YES 
+Checking for function "localtime_r" : YES 
+Checking for function "lstat" : YES 
+Checking for function "mbrtowc" : YES 
+Checking for function "memalign" : YES 
+Checking for function "mmap" : YES 
+Checking for function "newlocale" : NO 
+Checking for function "pipe2" : YES 
+Checking for function "poll" : YES 
+Checking for function "prlimit" : NO 
+Checking for function "readlink" : YES 
+Checking for function "recvmmsg" : NO 
+Checking for function "sendmmsg" : NO 
+Checking for function "setenv" : YES 
+Checking for function "setmntent" : NO 
+Checking for function "strerror_r" : YES 
+Checking for function "strnlen" : YES 
+Checking for function "strsignal" : YES 
+Checking for function "strtod_l" : NO 
+Checking for function "strtoll_l" : NO 
+Checking for function "strtoull_l" : NO 
+Checking for function "symlink" : YES 
+Checking for function "timegm" : YES 
+Checking for function "unsetenv" : YES 
+Checking for function "uselocale" : NO 
+Checking for function "utimes" : YES 
+Checking for function "utimensat" : NO 
+Checking for function "valloc" : YES 
+Checking for function "vasprintf" : YES 
+Checking for function "vsnprintf" : YES 
+Checking for function "wcrtomb" : YES 
+Checking for function "wcslen" : YES 
+Checking for function "wcsnlen" : YES 
+Checking for function "sysctlbyname" : NO 
+Checking for function "statvfs" : YES 
+Checking for function "statfs" : NO 
+Checking for function "if_indextoname" : NO 
+Checking for function "if_nametoindex" : NO 
+Checking for function "splice" : NO 
+Checking for function "stpcpy" : NO 
+Checking for function "memalign" : YES 
+Checking if "getservbyname_r()" compiles: NO 
+Checking for function "_aligned_malloc" : NO 
+Checking for function "aligned_alloc" : YES 
+Checking for function "posix_memalign" : YES 
+Checking for function "posix_spawn" : YES 
+Checking if "strerror_r() returns char *" compiles: NO 
+Checking for function "snprintf" : YES 
+Checking for function "strcasecmp" : YES 
+Checking for function "strncasecmp" : YES 
+Header "sys/sysmacros.h" has symbol "major" : YES 
+Header "dlfcn.h" has symbol "RTLD_LAZY" : YES 
+Header "dlfcn.h" has symbol "RTLD_NOW" : YES 
+Header "dlfcn.h" has symbol "RTLD_GLOBAL" : YES 
+Header "dlfcn.h" has symbol "RTLD_NEXT" : YES 
+Checking for type "loff_t" : NO 
+Message: Checking whether to use statfs or statvfs .. statvfs
+Checking if "futex(2) system call" compiles: NO 
+Checking if "futex(2) system call" compiles: NO 
+Checking if "eventfd(2) system call" links: NO 
+Checking if "pidfd_open(2) system call" links: NO 
+Checking if "__uint128_t available" compiles: NO 
+Checking if "clock_gettime" links: YES 
+Checking if "dlopen() and dlsym() in system libraries" links: YES 
+Checking if "open() option O_DIRECTORY" compiles: NO 
+Checking if "fcntl() option F_FULLFSYNC" compiles: NO 
+Checking if "nl_langinfo and CODESET" links: NO 
+Checking if "nl_langinfo (PM_STR)" links: NO 
+Checking if "nl_langinfo (ERA)" links: NO 
+Checking if "nl_langinfo (_NL_CTYPE_OUTDIGITn_MB)" links: NO 
+Checking if "nl_langinfo (ALTMON_n)" links: NO 
+Checking if "nl_langinfo (_NL_ABALTMON_n)" links: NO 
+Checking if "nl_langinfo and _NL_TIME_CODESET" links: NO 
+Checking if "signed" compiles: YES 
+Header "stddef.h" has symbol "ptrdiff_t" : YES 
+Checking if "sig_atomic_t" links: YES 
+Checking if "long long" compiles: YES 
+Checking if "long double" compiles: YES 
+Header "stddef.h" has symbol "wchar_t" : YES 
+Header "wchar.h" has symbol "wint_t" : YES 
+Checking if "uintmax_t in inttypes.h" compiles: YES 
+Checking if "uintmax_t in stdint.h" compiles: YES 
+Checking for size of "char" : 1 
+Checking for size of "short" : 2 
+Checking for size of "int" : 4 
+Checking for size of "void*" : 4 
+Checking for size of "long" : 4 
+Checking for size of "long long" : 8 
+Checking for size of "size_t" : 4 
+Checking for size of "ssize_t" : 4 
+Checking for alignment of "char" : 1 
+Checking for alignment of "short" : 2 
+Checking for alignment of "int" : 4 
+Checking for alignment of "void*" : 4 
+Checking for alignment of "long" : 4 
+Checking for alignment of "long long" : 8 
+Checking for alignment of "size_t" : 4 
+Checking for size of "wchar_t" : 4 
+Checking if "GCC size_t typedef is int" compiles: YES 
+Checking if "GCC size_t typedef is long" compiles: NO 
+Checking if "ISO C99 varargs macros in C" compiles: YES 
+Checking if "ISO C99 varargs macros in C++" compiles: YES 
+Checking if "GNUC varargs macros" compiles: YES 
+Has header "alloca.h" : YES (cached)
+Has header "sys/poll.h" : YES 
+Has header "sys/types.h" : YES (cached)
+Has header "winsock2.h" : NO 
+Computing int of "POLLIN" : 5
+Computing int of "POLLOUT" : 2
+Computing int of "POLLPRI" : 8
+Computing int of "POLLERR" : 32
+Computing int of "POLLHUP" : 64
+Computing int of "POLLNVAL" : 4096
+Computing int of "AF_UNIX" : 1
+Computing int of "AF_INET" : 2
+Computing int of "AF_INET6" : 24
+Computing int of "MSG_OOB" : 1
+Computing int of "MSG_PEEK" : 2
+Computing int of "MSG_DONTROUTE" : 4
+Checking for type "struct in6_addr" : YES 
+Checking if "atomic ops" links: YES 
+Checking if "sync swap" links: YES 
+Run-time dependency threads found: YES
+Header "pthread.h" has symbol "pthread_attr_setstacksize" : YES 
+Header "pthread.h" has symbol "pthread_attr_setinheritsched" : YES 
+Header "pthread.h" has symbol "pthread_condattr_setclock" : YES 
+Header "pthread.h" has symbol "pthread_cond_timedwait_relative_np" : NO 
+Header "pthread.h" has symbol "pthread_getname_np" : YES 
+Header "pthread.h" has symbol "pthread_getaffinity_np" : NO 
+Checking if "pthread_setname_np(const char*)" with dependency threads links: NO 
+Checking if "pthread_setname_np(pthread_t, const char*)" with dependency threads links: YES 
+Run-time dependency iconv found: YES
+Found pkg-config: YES (/usr/bin/pkg-config) 1.8.1
+Run-time dependency libpcre2-8 found: YES 10.44
+
+Executing subproject gvdb 
+
+gvdb| Project name: gvdb
+gvdb| Project version: 0.0
+gvdb| C compiler for the host machine: /opt/bb10-cxx20/bin/bb10-clang (clang 19.1.7 "Debian clang version 19.1.7 (3+b1)")
+gvdb| C linker for the host machine: /opt/bb10-cxx20/bin/bb10-clang ld.bfd 2.45
+gvdb| C compiler for the build machine: cc (gcc 14.2.0 "cc (Debian 14.2.0-19) 14.2.0")
+gvdb| C linker for the build machine: cc ld.bfd 2.44
+gvdb| Build targets in project: 0
+gvdb| Subproject gvdb finished.
+
+Dependency gvdb found: YES 0.0 (overridden)
+Library m found: YES
+Run-time dependency libffi found: YES 3.4.6
+Found CMake: NO
+Run-time dependency zlib found: YES 1.2.8
+Run-time dependency intl found: YES
+Checking for function "ngettext" with dependency intl: NO 
+Library iconv found: YES
+Checking for function "ngettext" with dependencies intl, -liconv: YES 
+Checking for function "bind_textdomain_codeset" with dependencies intl, -liconv: YES 
+Checking for function "strlcpy" : YES 
+Program python3 (packaging) found: YES (/usr/bin/python3) modules: packaging
+Program bash found: YES (/usr/bin/bash)
+Run-time dependency bash-completion found: NO (tried pkgconfig and cmake)
+Program sh found: YES (/usr/bin/sh)
+Program pkg-config found: YES
+Program env found: YES (/usr/bin/env)
+Header "sys/ptrace.h" has symbol "PTRACE_O_EXITKILL" : NO 
+Program g-ir-scanner skipped: feature introspection disabled
+Configuring glib-gettextize using configuration
+Program gen-visibility-macros.py found: YES (/cache/src/glib-2.80.5/tools/gen-visibility-macros.py)
+Configuring glibconfig.h using configuration
+Dependency sysprof-capture-4 skipped: feature sysprof disabled
+Fetching value of define "arm" : (undefined) 
+Fetching value of define "__arm" : 1 
+Compiler for C supports arguments -Wno-format-nonliteral: YES (cached)
+Compiler for C supports arguments -Wno-duplicated-branches: NO 
+Checking if "frexpl prototype can be re-listed" compiles: YES 
+Checking if "ldexpl prototype can be re-listed" compiles: YES 
+Configuring gnulib_math.h using configuration
+Configuring gtester-report using configuration
+Configuring libglib-2.0.so.0.8000.5-gdb.py using configuration
+Configuring glib-genmarshal using configuration
+Program glib-genmarshal found: YES (/cache/build/glib/gobject/glib-genmarshal)
+Configuring glib-mkenums using configuration
+Program glib-mkenums found: YES (/cache/build/glib/gobject/glib-mkenums)
+Configuring libgobject-2.0.so.0.8000.5-gdb.py using configuration
+Message: Cross-compiling: assuming that symbols aren't prefixed with underscore
+Checking for function "dlerror" : YES 
+Configuring gmoduleconf.h using configuration
+Checking if "C_IN in public headers (no arpa/nameser_compat.h needed)" compiles: YES 
+Checking if "res_query()" links: NO 
+Checking if "res_query() in -lresolv" links: NO 
+Checking if "res_query() in -lbind" links: NO 
+Checking if "res_query() in -lsocket" links: YES 
+Library socket found: YES
+Checking if "socket()" links: NO 
+Checking if "socket() in -lsocket" links: YES 
+Library socket found: YES
+Checking if "dn_comp()" links: YES 
+Checking if "res_nclose()" links: YES 
+Checking if "res_ndestroy()" links: YES 
+Checking if "res_ninit()" links: YES 
+Checking if "res_nquery()" links: YES 
+Checking for type "struct ip_mreqn" : NO 
+Checking if "ioctl with request SIOCGIFADDR" compiles: YES 
+Configuring gnetworking.h using configuration
+Configuring gdbus-codegen using configuration
+Program gdbus-codegen found: YES (/cache/build/glib/gio/gdbus-2.0/codegen/gdbus-codegen)
+Configuring config.py using configuration
+Message: Found bash-completion but the .pc file did not set 'completionsdir', fallback to a predefined path
+Run-time dependency libelf found: NO (tried pkgconfig and cmake)
+Library elf skipped: feature libelf disabled
+Compiler for C supports arguments -Wno-implicit-fallthrough: YES 
+Compiler for C supports arguments -Wno-old-style-definition: YES 
+Compiler for C supports arguments -Wno-suggest-attribute=noreturn: NO 
+Compiler for C supports arguments -Wno-type-limits: YES 
+Compiler for C supports arguments -Wno-undef: YES 
+Compiler for C supports arguments -Wno-unused-parameter: YES (cached)
+Compiler for C supports arguments -Wno-cast-align: YES 
+Compiler for C supports arguments -Wno-unused-function: YES 
+Compiler for C supports arguments -Wno-return-type: YES 
+Compiler for C supports arguments -Wno-sometimes-uninitialized: YES 
+Compiler for C supports arguments -Wno-old-style-definition: YES (cached)
+Compiler for C supports arguments -Wno-type-limits: YES (cached)
+Compiler for C supports arguments -Wno-old-style-definition: YES (cached)
+Compiler for C supports arguments -Wno-cast-align: YES (cached)
+Compiler for C supports arguments -Wno-unused-parameter: YES (cached)
+Compiler for C supports arguments -Wno-duplicated-branches: NO (cached)
+Compiler for C supports arguments -Wno-cast-align: YES (cached)
+Compiler for C supports arguments -Wno-unused-parameter: YES (cached)
+Compiler for C supports arguments -Wno-duplicated-branches: NO (cached)
+Compiler for C supports arguments -Wno-type-limits: YES (cached)
+Compiler for C supports arguments -Wno-cast-align: YES (cached)
+Compiler for C supports arguments -Wno-missing-field-initializers: YES 
+Compiler for C supports arguments -Wno-old-style-definition: YES (cached)
+Compiler for C supports arguments -Wno-cast-align: YES (cached)
+Compiler for C supports arguments -Wno-unused-parameter: YES (cached)
+Compiler for C supports arguments -Wno-duplicated-branches: NO (cached)
+Compiler for C supports arguments -Wno-old-style-definition: YES (cached)
+Compiler for C supports arguments -Wno-cast-align: YES (cached)
+Compiler for C supports arguments -Wno-unused-parameter: YES (cached)
+Compiler for C supports arguments -Wno-duplicated-branches: NO (cached)
+Compiler for C supports arguments -Wno-old-style-definition: YES (cached)
+Compiler for C supports arguments -Wno-cast-align: YES (cached)
+Compiler for C supports arguments -Wno-unused-parameter: YES (cached)
+Compiler for C supports arguments -Wno-duplicated-branches: NO (cached)
+Compiler for C supports arguments -Werror=unused-function: YES 
+Library FuzzingEngine skipped: feature oss_fuzz disabled
+Program xgettext skipped: feature nls disabled
+Configuring config.h using configuration
+Program rst2man rst2man.py skipped: feature man-pages disabled
+Build targets in project: 71
+
+glib 2.80.5
+
+  Build environment
+    host cpu           : arm
+    host endian        : little
+    host system        : qnx
+    C Compiler         : clang
+    C++ Compiler       : clang
+    shared build       : true
+    static build       : false
+    build cpu          : aarch64
+    build endian       : little
+    build system       : linux
+
+  Directories
+    prefix             : /opt/bb10-wpe
+    bindir             : /opt/bb10-wpe/bin
+    libexecdir         : /opt/bb10-wpe/libexec
+    pkgdatadir         : /opt/bb10-wpe/share/glib-2.0
+    datadir            : /opt/bb10-wpe/share
+    includedir         : /opt/bb10-wpe/include/glib-2.0
+    giomodulesdir      : /opt/bb10-wpe/lib/gio/modules
+    localstatedir      : /opt/bb10-wpe/var
+    runstatedir        : /run
+
+  Options
+    xattr              : false
+    man-pages          : disabled
+    dtrace             : false
+    systemtap          : false
+    sysprof            : false
+    documentation      : false
+    bsymbolic_functions: true
+    force_posix_threads: false
+    tests              : false
+    installed_tests    : false
+    nls                : disabled
+    oss_fuzz           : disabled
+    glib_debug         : auto
+    glib_assert        : true
+    glib_checks        : true
+    libelf             : disabled
+    multiarch          : false
+    introspection      : false
+
+  Subprojects
+    gvdb               : YES
+
+  User defined options
+    Cross files        : /engine/docker/qnx-armv7.ini
+    buildtype          : release
+    documentation      : false
+    introspection      : disabled
+    libelf             : disabled
+    libmount           : disabled
+    man-pages          : disabled
+    nls                : disabled
+    prefix             : /opt/bb10-wpe
+    selinux            : disabled
+    tests              : false
+    xattr              : false
+
+Found ninja-1.12.1 at /usr/bin/ninja
+ninja: Entering directory `/cache/build/glib'
+[1/572] Generating glib/glib-visibility.h with a custom command
+[2/572] Generating glib/gversionmacros.h with a custom command
+[3/572] Compiling C object glib/libcharset/libcharset.a.p/localcharset.c.o
+[4/572] Generating gobject/glib_enumtypes_h with a custom command (wrapped by meson to capture output)
+[5/572] Compiling C object glib/gnulib/libgnulib.a.p/asnprintf.c.o
+[6/572] Compiling C object glib/gnulib/libgnulib.a.p/printf.c.o
+[7/572] Compiling C object glib/gnulib/libgnulib.a.p/printf-frexp.c.o
+[8/572] Compiling C object glib/gnulib/libgnulib.a.p/printf-args.c.o
+[9/572] Compiling C object glib/gnulib/libgnulib.a.p/printf-frexpl.c.o
+[10/572] Compiling C object glib/gnulib/libgnulib.a.p/printf-parse.c.o
+[11/572] Compiling C object glib/gnulib/libgnulib.a.p/isnand.c.o
+[12/572] Compiling C object glib/gnulib/libgnulib.a.p/isnanf.c.o
+[13/572] Compiling C object glib/gnulib/libgnulib.a.p/xsize.c.o
+[14/572] Linking static target glib/libcharset/libcharset.a
+[15/572] Compiling C object glib/gnulib/libgnulib.a.p/isnanl.c.o
+[16/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/deprecated_gallocator.c.o
+[17/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/deprecated_gcache.c.o
+[18/572] Compiling C object glib/gnulib/libgnulib.a.p/vasnprintf.c.o
+../../src/glib-2.80.5/glib/gnulib/vasnprintf.c:2429:21: warning: variable 'flags' set but not used [-Wunused-but-set-variable]
+ 2429 |                 int flags = dp->flags;
+      |                     ^
+../../src/glib-2.80.5/glib/gnulib/vasnprintf.c:5335:31: warning: comparison of integers of different signs: 'int' and 'size_t' (aka 'unsigned int') [-Wsign-compare]
+ 5335 |                     if (count >= tmp_length)
+      |                         ~~~~~ ^  ~~~~~~~~~~
+../../src/glib-2.80.5/glib/gnulib/vasnprintf.c:5426:31: warning: comparison of integers of different signs: 'int' and 'size_t' (aka 'unsigned int') [-Wsign-compare]
+ 5426 |                     if (count > allocated - length)
+      |                         ~~~~~ ^ ~~~~~~~~~~~~~~~~~~
+../../src/glib-2.80.5/glib/gnulib/vasnprintf.c:4853:19: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 4853 |                   case TYPE_LONGINT:
+      |                   ^
+../../src/glib-2.80.5/glib/gnulib/vasnprintf.c:4853:19: note: insert '__attribute__((fallthrough));' to silence this warning
+ 4853 |                   case TYPE_LONGINT:
+      |                   ^
+      |                   __attribute__((fallthrough)); 
+../../src/glib-2.80.5/glib/gnulib/vasnprintf.c:4853:19: note: insert 'break;' to avoid fall-through
+ 4853 |                   case TYPE_LONGINT:
+      |                   ^
+      |                   break; 
+4 warnings generated.
+[19/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/deprecated_gcompletion.c.o
+[20/572] Linking static target glib/gnulib/libgnulib.a
+[21/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/deprecated_grel.c.o
+[22/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/garcbox.c.o
+[23/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/deprecated_gthread-deprecated.c.o
+[24/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/garray.c.o
+[25/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gatomic.c.o
+[26/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gasyncqueue.c.o
+[27/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gbacktrace.c.o
+[28/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gbase64.c.o
+[29/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gbitlock.c.o
+[30/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gbytes.c.o
+[31/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gcharset.c.o
+[32/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gbookmarkfile.c.o
+[33/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gchecksum.c.o
+[34/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gconvert.c.o
+[35/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gdataset.c.o
+[36/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gdate.c.o
+[37/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gdatetime-private.c.o
+[38/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gdatetime.c.o
+[39/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gdir.c.o
+[40/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/genviron.c.o
+[41/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gerror.c.o
+[42/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gfileutils.c.o
+[43/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/ggettext.c.o
+[44/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/ghash.c.o
+[45/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/ghmac.c.o
+[46/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/ghook.c.o
+[47/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/ghostutils.c.o
+[48/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/giochannel.c.o
+[49/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/glib-init.c.o
+[50/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/glist.c.o
+[51/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/glib-private.c.o
+[52/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gkeyfile.c.o
+[53/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gmappedfile.c.o
+[54/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gmarkup.c.o
+[55/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gmain.c.o
+../../src/glib-2.80.5/glib/gmain.c:5618:27: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 5618 |       action.sa_handler = SIG_DFL;
+      |                           ^
+/opt/bb10-sdk/target/qnx6/usr/include/signal.h:81:38: note: expanded from macro 'SIG_DFL'
+   81 | #define SIG_DFL             ((void(*)(_SIG_ARGS))  0)
+      |                                      ^
+1 warning generated.
+[56/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gmem.c.o
+[57/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gnode.c.o
+[58/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gmessages.c.o
+[59/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gpathbuf.c.o
+[60/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gpattern.c.o
+[61/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/goption.c.o
+[62/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gprimes.c.o
+[63/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gpoll.c.o
+[64/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gqsort.c.o
+[65/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gqueue.c.o
+[66/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/grand.c.o
+[67/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gquark.c.o
+[68/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/grcbox.c.o
+[69/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/grefcount.c.o
+[70/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/grefstring.c.o
+[71/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gsequence.c.o
+[72/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gregex.c.o
+[73/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gscanner.c.o
+[74/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gshell.c.o
+[75/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gslist.c.o
+[76/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gslice.c.o
+[77/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gstdio.c.o
+[78/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gstring.c.o
+[79/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gstringchunk.c.o
+[80/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gstrfuncs.c.o
+[81/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gstrvbuilder.c.o
+[82/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gthread.c.o
+[83/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gthreadpool.c.o
+[84/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gtimer.c.o
+[85/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gtestutils.c.o
+[86/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gtrace.c.o
+[87/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gtimezone.c.o
+[88/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gtranslit.c.o
+[89/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gtrashstack.c.o
+[90/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gtree.c.o
+[91/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gutf8.c.o
+[92/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/guniprop.c.o
+[93/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gunibreak.c.o
+[94/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gunicollate.c.o
+[95/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gunidecomp.c.o
+[96/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/guri.c.o
+[97/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gutils.c.o
+[98/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/guuid.c.o
+[99/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gvariant-core.c.o
+[100/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gvariant-parser.c.o
+[101/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gvariant.c.o
+[102/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gvariant-serialiser.c.o
+[103/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gvarianttypeinfo.c.o
+[104/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gversion.c.o
+[105/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gvarianttype.c.o
+[106/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gwakeup.c.o
+[107/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gprintf.c.o
+[108/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/glib-unix.c.o
+[109/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gthread-posix.c.o
+[110/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/giounix.c.o
+[111/572] Generating gobject/gobject-visibility.h with a custom command
+[112/572] Generating gmodule/gmodule-visibility.h with a custom command
+[113/572] Generating gobject/glib_enumtypes_c with a custom command (wrapped by meson to capture output)
+[114/572] Compiling C object glib/libglib-2.0.so.0.8000.5.p/gspawn.c.o
+../../src/glib-2.80.5/glib/gspawn.c:2139:24: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 2139 |       signal (SIGCHLD, SIG_DFL);
+      |                        ^
+/opt/bb10-sdk/target/qnx6/usr/include/signal.h:81:38: note: expanded from macro 'SIG_DFL'
+   81 | #define SIG_DFL             ((void(*)(_SIG_ARGS))  0)
+      |                                      ^
+../../src/glib-2.80.5/glib/gspawn.c:2140:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 2140 |       signal (SIGINT, SIG_DFL);
+      |                       ^
+/opt/bb10-sdk/target/qnx6/usr/include/signal.h:81:38: note: expanded from macro 'SIG_DFL'
+   81 | #define SIG_DFL             ((void(*)(_SIG_ARGS))  0)
+      |                                      ^
+../../src/glib-2.80.5/glib/gspawn.c:2141:24: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 2141 |       signal (SIGTERM, SIG_DFL);
+      |                        ^
+/opt/bb10-sdk/target/qnx6/usr/include/signal.h:81:38: note: expanded from macro 'SIG_DFL'
+   81 | #define SIG_DFL             ((void(*)(_SIG_ARGS))  0)
+      |                                      ^
+../../src/glib-2.80.5/glib/gspawn.c:2142:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 2142 |       signal (SIGHUP, SIG_DFL);
+      |                       ^
+/opt/bb10-sdk/target/qnx6/usr/include/signal.h:81:38: note: expanded from macro 'SIG_DFL'
+   81 | #define SIG_DFL             ((void(*)(_SIG_ARGS))  0)
+      |                                      ^
+../../src/glib-2.80.5/glib/gspawn.c:2147:24: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 2147 |       signal (SIGPIPE, SIG_DFL);
+      |                        ^
+/opt/bb10-sdk/target/qnx6/usr/include/signal.h:81:38: note: expanded from macro 'SIG_DFL'
+   81 | #define SIG_DFL             ((void(*)(_SIG_ARGS))  0)
+      |                                      ^
+5 warnings generated.
+[115/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gatomicarray.c.o
+[116/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/meson-generated_.._glib-enumtypes.c.o
+[117/572] Linking target glib/libglib-2.0.so.0.8000.5
+[118/572] Generating symbol file glib/libglib-2.0.so.0.8000.5.p/libglib-2.0.so.0.8000.5.symbols
+[119/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gbinding.c.o
+[120/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gbindinggroup.c.o
+[121/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gboxed.c.o
+[122/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gclosure.c.o
+[123/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/genums.c.o
+[124/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gmarshal.c.o
+[125/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gparam.c.o
+[126/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gparamspecs.c.o
+[127/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gobject.c.o
+[128/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gsourceclosure.c.o
+[129/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gsignalgroup.c.o
+[130/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gsignal.c.o
+[131/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gtypemodule.c.o
+[132/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gtypeplugin.c.o
+[133/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gtype.c.o
+[134/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gvalue.c.o
+[135/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gvaluearray.c.o
+[136/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gvaluetransform.c.o
+[137/572] Compiling C object gobject/libgobject-2.0.so.0.8000.5.p/gvaluetypes.c.o
+[138/572] Copying file gio/gdbus-2.0/codegen/__init__.py
+[139/572] Compiling C object gmodule/libgmodule-2.0.so.0.8000.5.p/gmodule.c.o
+[140/572] Copying file gio/gdbus-2.0/codegen/codegen.py
+[141/572] Copying file gio/gdbus-2.0/codegen/codegen_main.py
+[142/572] Copying file gio/gdbus-2.0/codegen/codegen_docbook.py
+[143/572] Copying file gio/gdbus-2.0/codegen/codegen_md.py
+[144/572] Copying file gio/gdbus-2.0/codegen/codegen_rst.py
+[145/572] Compiling C object gmodule/libgmodule-2.0.so.0.8000.5.p/gmodule-deprecated.c.o
+[146/572] Copying file gio/gdbus-2.0/codegen/dbustypes.py
+[147/572] Copying file gio/gdbus-2.0/codegen/utils.py
+[148/572] Copying file gio/gdbus-2.0/codegen/parser.py
+[149/572] Linking target gmodule/libgmodule-2.0.so.0.8000.5
+[150/572] Linking target gobject/libgobject-2.0.so.0.8000.5
+[151/572] Generating gio/xdp-dbus with a custom command
+[152/572] Generating gio/gdbus-daemon-generated with a custom command
+[153/572] Compiling C object gio/xdgmime/libxdgmime.a.p/xdgmimealias.c.o
+[154/572] Compiling C object gio/xdgmime/libxdgmime.a.p/xdgmime.c.o
+[155/572] Generating gio/gioenumtypes_h with a custom command (wrapped by meson to capture output)
+[156/572] Compiling C object gio/xdgmime/libxdgmime.a.p/xdgmimeglob.c.o
+[157/572] Compiling C object gio/xdgmime/libxdgmime.a.p/xdgmimecache.c.o
+[158/572] Compiling C object gio/xdgmime/libxdgmime.a.p/xdgmimeicon.c.o
+[159/572] Compiling C object gio/xdgmime/libxdgmime.a.p/xdgmimeint.c.o
+[160/572] Generating gio/gio-visibility.h with a custom command
+[161/572] Compiling C object gio/xdgmime/libxdgmime.a.p/xdgmimemagic.c.o
+[162/572] Compiling C object gio/xdgmime/libxdgmime.a.p/xdgmimeparent.c.o
+[163/572] Generating symbol file gobject/libgobject-2.0.so.0.8000.5.p/libgobject-2.0.so.0.8000.5.symbols
+[164/572] Generating symbol file gmodule/libgmodule-2.0.so.0.8000.5.p/libgmodule-2.0.so.0.8000.5.symbols
+[165/572] Linking static target gio/xdgmime/libxdgmime.a
+[166/572] Generating gio/gioenumtypes_c with a custom command (wrapped by meson to capture output)
+[167/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/meson-generated_.._gdbus-daemon-generated.c.o
+[168/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/meson-generated_.._xdp-dbus.c.o
+[169/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/meson-generated_.._gioenumtypes.c.o
+[170/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gasyncinitable.c.o
+[171/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gappinfo.c.o
+[172/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gasynchelper.c.o
+[173/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gasyncresult.c.o
+[174/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gbufferedoutputstream.c.o
+[175/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gbufferedinputstream.c.o
+[176/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gbytesicon.c.o
+[177/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gcancellable.c.o
+[178/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gcharsetconverter.c.o
+[179/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gcontextspecificgroup.c.o
+[180/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gconverter.c.o
+[181/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gconverterinputstream.c.o
+[182/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gconverteroutputstream.c.o
+[183/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gcredentials.c.o
+../../src/glib-2.80.5/gio/gcredentials.c:104:4: warning: Please add GCredentials support for your OS [-W#warnings]
+  104 |   #warning Please add GCredentials support for your OS
+      |    ^
+1 warning generated.
+[184/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdatagrambased.c.o
+[185/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdataoutputstream.c.o
+[186/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdatainputstream.c.o
+[187/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdebugcontroller.c.o
+[188/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdrive.c.o
+[189/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdebugcontrollerdbus.c.o
+[190/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdummyfile.c.o
+[191/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdummyproxyresolver.c.o
+[192/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdummytlsbackend.c.o
+[193/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gemblem.c.o
+[194/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gemblemedicon.c.o
+[195/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfileattribute.c.o
+[196/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfileenumerator.c.o
+[197/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfileicon.c.o
+[198/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfile.c.o
+[199/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfileinputstream.c.o
+[200/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfilemonitor.c.o
+[201/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfileinfo.c.o
+[202/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfilenamecompleter.c.o
+[203/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfileoutputstream.c.o
+[204/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfileiostream.c.o
+[205/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfilterinputstream.c.o
+[206/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfilteroutputstream.c.o
+[207/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gicon.c.o
+[208/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/ginetaddress.c.o
+[209/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/ginetaddressmask.c.o
+[210/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/ginetsocketaddress.c.o
+[211/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/ginitable.c.o
+[212/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gioerror.c.o
+[213/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/ginputstream.c.o
+[214/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/giomodule-priv.c.o
+[215/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/giomodule.c.o
+[216/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gioscheduler.c.o
+[217/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/giostream.c.o
+[218/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gloadableicon.c.o
+[219/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmarshal-internal.c.o
+[220/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmount.c.o
+[221/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmemorymonitor.c.o
+[222/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmemorymonitordbus.c.o
+[223/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmountoperation.c.o
+[224/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmemoryinputstream.c.o
+[225/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmemoryoutputstream.c.o
+[226/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnativesocketaddress.c.o
+[227/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnativevolumemonitor.c.o
+[228/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnetworkaddress.c.o
+[229/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnetworking.c.o
+[230/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnetworkmonitor.c.o
+[231/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnetworkmonitorbase.c.o
+[232/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnetworkservice.c.o
+[233/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gpermission.c.o
+[234/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/goutputstream.c.o
+[235/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gpollableinputstream.c.o
+[236/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gpollableoutputstream.c.o
+[237/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gpollfilemonitor.c.o
+[238/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gpollableutils.c.o
+[239/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gpowerprofilemonitor.c.o
+[240/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gpowerprofilemonitordbus.c.o
+[241/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gproxy.c.o
+[242/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gproxyaddress.c.o
+[243/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gproxyaddressenumerator.c.o
+[244/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gproxyresolver.c.o
+[245/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gresolver.c.o
+[246/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gresource.c.o
+[247/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gresourcefile.c.o
+[248/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gseekable.c.o
+[249/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsimpleiostream.c.o
+[250/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsimpleasyncresult.c.o
+[251/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsimplepermission.c.o
+[252/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsimpleproxyresolver.c.o
+[253/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocketaddressenumerator.c.o
+[254/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocketaddress.c.o
+[255/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocket.c.o
+../../src/glib-2.80.5/gio/gsocket.c:967:20: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+  967 |   signal (SIGPIPE, SIG_IGN);
+      |                    ^
+/opt/bb10-sdk/target/qnx6/usr/include/signal.h:82:38: note: expanded from macro 'SIG_IGN'
+   82 | #define SIG_IGN             ((void(*)(_SIG_ARGS))  1)
+      |                                      ^
+1 warning generated.
+[256/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocketconnectable.c.o
+[257/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocketclient.c.o
+[258/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocketconnection.c.o
+[259/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocketcontrolmessage.c.o
+[260/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocketinputstream.c.o
+[261/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocketlistener.c.o
+[262/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsrvtarget.c.o
+[263/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocketoutputstream.c.o
+[264/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocketservice.c.o
+[265/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsubprocesslauncher.c.o
+[266/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtask.c.o
+[267/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtcpconnection.c.o
+[268/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsubprocess.c.o
+[269/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtcpwrapperconnection.c.o
+[270/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gthemedicon.c.o
+[271/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gthreadedsocketservice.c.o
+[272/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtlsbackend.c.o
+[273/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtlscertificate.c.o
+[274/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gthreadedresolver.c.o
+[275/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtlsclientconnection.c.o
+[276/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtlsconnection.c.o
+[277/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtlsfiledatabase.c.o
+[278/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtlsdatabase.c.o
+[279/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtlsinteraction.c.o
+[280/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtlspassword.c.o
+[281/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtlsserverconnection.c.o
+[282/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdtlsconnection.c.o
+[283/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdtlsclientconnection.c.o
+[284/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdtlsserverconnection.c.o
+[285/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunionvolumemonitor.c.o
+[286/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixfdlist.c.o
+[287/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixconnection.c.o
+[288/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixcredentialsmessage.c.o
+[289/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gvfs.c.o
+[290/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gvolume.c.o
+[291/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixsocketaddress.c.o
+[292/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gvolumemonitor.c.o
+[293/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gzlibcompressor.c.o
+[294/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gzlibdecompressor.c.o
+[295/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/glistmodel.c.o
+[296/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/.._glib_gtrace.c.o
+[297/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gliststore.c.o
+[298/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gcontenttype.c.o
+[299/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfiledescriptorbased.c.o
+[300/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusdaemon.c.o
+[301/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/giounix-private.c.o
+[302/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixfdmessage.c.o
+[303/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixmount.c.o
+[304/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixmounts.c.o
+../../src/glib-2.80.5/gio/gunixmounts.c:445:1: warning: unused function 'create_unix_mount_entry' [-Wunused-function]
+  445 | create_unix_mount_entry (const char *device_path,
+      | ^~~~~~~~~~~~~~~~~~~~~~~
+../../src/glib-2.80.5/gio/gunixmounts.c:472:1: warning: unused function 'create_unix_mount_point' [-Wunused-function]
+  472 | create_unix_mount_point (const char *device_path,
+      | ^~~~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+[305/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixvolume.c.o
+[306/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixvolumemonitor.c.o
+[307/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixinputstream.c.o
+[308/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gunixoutputstream.c.o
+[309/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gfdonotificationbackend.c.o
+[310/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/ggtknotificationbackend.c.o
+[311/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gapplication.c.o
+[312/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gapplicationcommandline.c.o
+[313/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdesktopappinfo.c.o
+[314/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gactiongroup.c.o
+[315/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gapplicationimpl-dbus.c.o
+[316/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gactionmap.c.o
+[317/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsimpleactiongroup.c.o
+[318/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gremoteactiongroup.c.o
+[319/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gactiongroupexporter.c.o
+[320/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusactiongroup.c.o
+[321/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gaction.c.o
+[322/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gpropertyaction.c.o
+[323/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsimpleaction.c.o
+[324/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmenumodel.c.o
+[325/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmenu.c.o
+[326/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmenuexporter.c.o
+[327/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusmenumodel.c.o
+[328/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnotification.c.o
+[329/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnotificationbackend.c.o
+[330/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdelayedsettingsbackend.c.o
+[331/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gkeyfilesettingsbackend.c.o
+[332/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmemorysettingsbackend.c.o
+[333/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnullsettingsbackend.c.o
+[334/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsettingsbackend.c.o
+[335/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsettings-mapping.c.o
+[336/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsettingsschema.c.o
+[337/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsettings.c.o
+[338/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusutils.c.o
+[339/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusaddress.c.o
+[340/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusauthobserver.c.o
+[341/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusauthmechanism.c.o
+[342/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusauthmechanismanon.c.o
+[343/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusauth.c.o
+[344/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusauthmechanismexternal.c.o
+[345/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbuserror.c.o
+[346/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusauthmechanismsha1.c.o
+[347/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusnameowning.c.o
+[348/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusnamewatching.c.o
+[349/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusmessage.c.o
+[350/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusconnection.c.o
+[351/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusproxy.c.o
+[352/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusintrospection.c.o
+[353/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusprivate.c.o
+[354/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusmethodinvocation.c.o
+[355/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusinterface.c.o
+[356/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusserver.c.o
+[357/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusinterfaceskeleton.c.o
+[358/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusobject.c.o
+[359/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusobjectskeleton.c.o
+[360/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusobjectproxy.c.o
+[361/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusobjectmanager.c.o
+[362/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusobjectmanagerclient.c.o
+[363/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdbusobjectmanagerserver.c.o
+[364/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtestdbus.c.o
+[365/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gdocumentportal.c.o
+[366/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gopenuriportal.c.o
+[367/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gmemorymonitorportal.c.o
+[368/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gnetworkmonitorportal.c.o
+[369/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gpowerprofilemonitorportal.c.o
+[370/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gproxyresolverportal.c.o
+[371/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gtrashportal.c.o
+[372/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gportalnotificationbackend.c.o
+[373/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gportalsupport.c.o
+[374/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/ghttpproxy.c.o
+[375/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsandbox.c.o
+[376/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/glocalfileenumerator.c.o
+[377/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/glocalfile.c.o
+[378/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/glocalfileinfo.c.o
+[379/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/glocalfileinputstream.c.o
+[380/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/glocalfilemonitor.c.o
+[381/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/glocalfileoutputstream.c.o
+[382/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/glocalfileiostream.c.o
+[383/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocks4proxy.c.o
+[384/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/glocalvfs.c.o
+[385/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocks4aproxy.c.o
+[386/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/gsocks5proxy.c.o
+[387/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/thumbnail-verify.c.o
+[388/572] Generating girepository/gi-visibility.h with a custom command
+[389/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/.._subprojects_gvdb_gvdb_gvdb-reader.c.o
+[390/572] Compiling C object girepository/cmph/libcmph.a.p/bdz.c.o
+[391/572] Compiling C object gio/libgio-2.0.so.0.8000.5.p/.._subprojects_gvdb_gvdb_gvdb-builder.c.o
+[392/572] Compiling C object girepository/cmph/libcmph.a.p/bdz_ph.c.o
+[393/572] Compiling C object girepository/cmph/libcmph.a.p/bmz8.c.o
+[394/572] Linking target gio/libgio-2.0.so.0.8000.5
+[395/572] Compiling C object girepository/cmph/libcmph.a.p/bmz.c.o
+[396/572] Compiling C object girepository/cmph/libcmph.a.p/brz.c.o
+[397/572] Compiling C object girepository/cmph/libcmph.a.p/buffer_entry.c.o
+[398/572] Compiling C object girepository/cmph/libcmph.a.p/buffer_manager.c.o
+[399/572] Compiling C object girepository/cmph/libcmph.a.p/chd.c.o
+[400/572] Compiling C object girepository/cmph/libcmph.a.p/chd_ph.c.o
+[401/572] Compiling C object girepository/cmph/libcmph.a.p/chm.c.o
+[402/572] Compiling C object girepository/cmph/libcmph.a.p/cmph.c.o
+[403/572] Compiling C object girepository/cmph/libcmph.a.p/cmph_structs.c.o
+[404/572] Compiling C object girepository/cmph/libcmph.a.p/compressed_rank.c.o
+[405/572] Compiling C object girepository/cmph/libcmph.a.p/compressed_seq.c.o
+[406/572] Compiling C object girepository/cmph/libcmph.a.p/fch_buckets.c.o
+[407/572] Compiling C object girepository/cmph/libcmph.a.p/fch.c.o
+[408/572] Compiling C object girepository/cmph/libcmph.a.p/graph.c.o
+[409/572] Compiling C object girepository/cmph/libcmph.a.p/hash.c.o
+[410/572] Compiling C object girepository/cmph/libcmph.a.p/jenkins_hash.c.o
+[411/572] Compiling C object girepository/cmph/libcmph.a.p/miller_rabin.c.o
+[412/572] Compiling C object girepository/cmph/libcmph.a.p/select.c.o
+[413/572] Compiling C object girepository/cmph/libcmph.a.p/vqueue.c.o
+[414/572] Compiling C object girepository/cmph/libcmph.a.p/vstack.c.o
+[415/572] Compiling C object girepository/libgirepository-gthash.a.p/gthash.c.o
+[416/572] Compiling C object girepository/libgirepository-internals.a.p/girmodule.c.o
+[417/572] Compiling C object girepository/libgirepository-internals.a.p/giroffsets.c.o
+[418/572] Compiling C object girepository/libgirepository-internals.a.p/girnode.c.o
+[419/572] Generating symbol file gio/libgio-2.0.so.0.8000.5.p/libgio-2.0.so.0.8000.5.symbols
+[420/572] Linking static target girepository/cmph/libcmph.a
+[421/572] Linking static target girepository/libgirepository-gthash.a
+[422/572] Compiling C object girepository/libgirepository-internals.a.p/girwriter.c.o
+[423/572] Compiling C object girepository/libgirepository-internals.a.p/girparser.c.o
+[424/572] Linking static target girepository/libgirepository-internals.a
+[425/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gdump.c.o
+[426/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/giarginfo.c.o
+[427/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gibaseinfo.c.o
+[428/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gicallbackinfo.c.o
+[429/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gicallableinfo.c.o
+[430/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gienuminfo.c.o
+[431/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/giconstantinfo.c.o
+[432/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gifieldinfo.c.o
+[433/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/giflagsinfo.c.o
+[434/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gifunctioninfo.c.o
+[435/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/ginvoke.c.o
+[436/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/giinterfaceinfo.c.o
+[437/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gipropertyinfo.c.o
+[438/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/giobjectinfo.c.o
+[439/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/giregisteredtypeinfo.c.o
+[440/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/girepository.c.o
+[441/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/girffi.c.o
+[442/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gisignalinfo.c.o
+[443/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gistructinfo.c.o
+[444/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gitypeinfo.c.o
+[445/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/giunresolvedinfo.c.o
+[446/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/giunioninfo.c.o
+[447/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/gitypelib.c.o
+[448/572] Generating gio/gconstructor_as_data.h with a custom command
+[449/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/givalueinfo.c.o
+[450/572] Compiling C object girepository/libgirepository-2.0.so.0.8000.5.p/givfuncinfo.c.o
+[451/572] Compiling C object glib/gtester.p/gtester.c.o
+[452/572] Linking target girepository/libgirepository-2.0.so.0.8000.5
+[453/572] Compiling C object gobject/gobject-query.p/gobject-query.c.o
+[454/572] Compiling C object gio/gio-launch-desktop.p/gio-launch-desktop.c.o
+[455/572] Compiling C object gthread/libgthread-2.0.so.0.8000.5.p/gthread-impl.c.o
+[456/572] Compiling C object gio/gio.p/gio-tool-cat.c.o
+[457/572] Compiling C object gio/gio.p/gio-tool-copy.c.o
+[458/572] Compiling C object gio/gio.p/gio-tool.c.o
+[459/572] Compiling C object gio/gio.p/gio-tool-launch.c.o
+[460/572] Compiling C object gio/gio.p/gio-tool-list.c.o
+[461/572] Compiling C object gio/gio.p/gio-tool-info.c.o
+[462/572] Compiling C object gio/gio.p/gio-tool-mime.c.o
+[463/572] Compiling C object gio/gio.p/gio-tool-mkdir.c.o
+[464/572] Compiling C object gio/gio.p/gio-tool-monitor.c.o
+[465/572] Compiling C object gio/gio.p/gio-tool-move.c.o
+[466/572] Compiling C object gio/gio.p/gio-tool-open.c.o
+[467/572] Compiling C object gio/gio.p/gio-tool-mount.c.o
+[468/572] Compiling C object gio/gio.p/gio-tool-rename.c.o
+[469/572] Compiling C object gio/gio.p/gio-tool-remove.c.o
+[470/572] Compiling C object gio/gio.p/gio-tool-save.c.o
+[471/572] Compiling C object gio/gio.p/gio-tool-set.c.o
+[472/572] Compiling C object gio/gio.p/gio-tool-tree.c.o
+[473/572] Compiling C object gio/gio.p/gio-tool-trash.c.o
+[474/572] Compiling C object gio/gio-querymodules.p/giomodule-priv.c.o
+[475/572] Compiling C object gio/gresource.p/gresource-tool.c.o
+[476/572] Compiling C object gio/gio-querymodules.p/gio-querymodules.c.o
+[477/572] Compiling C object gio/glib-compile-schemas.p/.._subprojects_gvdb_gvdb_gvdb-reader.c.o
+[478/572] Compiling C object gio/glib-compile-schemas.p/.._subprojects_gvdb_gvdb_gvdb-builder.c.o
+[479/572] Compiling C object gio/glib-compile-schemas.p/glib-compile-schemas.c.o
+[480/572] Compiling C object gio/glib-compile-resources.p/glib-compile-resources.c.o
+[481/572] Compiling C object gio/glib-compile-resources.p/.._subprojects_gvdb_gvdb_gvdb-reader.c.o
+[482/572] Compiling C object gio/glib-compile-resources.p/.._subprojects_gvdb_gvdb_gvdb-builder.c.o
+[483/572] Compiling C object gio/gsettings.p/gsettings-tool.c.o
+[484/572] Generating symbol file girepository/libgirepository-2.0.so.0.8000.5.p/libgirepository-2.0.so.0.8000.5.symbols
+[485/572] Compiling C object gio/gapplication.p/gapplication-tool.c.o
+[486/572] Compiling C object gio/gdbus.p/gdbus-tool.c.o
+[487/572] Compiling C object girepository/gi-dump-types.p/gi-dump-types.c.o
+[488/572] Compiling C object girepository/compiler/gi-compile-repository.p/compiler.c.o
+[489/572] Compiling C object girepository/decompiler/gi-decompile-typelib.p/decompiler.c.o
+[490/572] Compiling C object girepository/inspector/gi-inspect-typelib.p/inspector.c.o
+[491/572] Compiling C object fuzzing/fuzz_bookmark.p/driver.c.o
+[492/572] Compiling C object fuzzing/fuzz_canonicalize_filename.p/driver.c.o
+[493/572] Compiling C object fuzzing/fuzz_date_parse.p/driver.c.o
+[494/572] Compiling C object fuzzing/fuzz_bookmark.p/fuzz_bookmark.c.o
+[495/572] Compiling C object fuzzing/fuzz_date_time_new_from_iso8601.p/driver.c.o
+[496/572] Compiling C object fuzzing/fuzz_canonicalize_filename.p/fuzz_canonicalize_filename.c.o
+[497/572] Compiling C object fuzzing/fuzz_date_parse.p/fuzz_date_parse.c.o
+[498/572] Compiling C object fuzzing/fuzz_dbus_message.p/driver.c.o
+[499/572] Compiling C object fuzzing/fuzz_inet_address_mask_new_from_string.p/driver.c.o
+[500/572] Compiling C object fuzzing/fuzz_date_time_new_from_iso8601.p/fuzz_date_time_new_from_iso8601.c.o
+[501/572] Compiling C object fuzzing/fuzz_inet_address_new_from_string.p/driver.c.o
+[502/572] Compiling C object fuzzing/fuzz_dbus_message.p/fuzz_dbus_message.c.o
+[503/572] Compiling C object fuzzing/fuzz_inet_address_mask_new_from_string.p/fuzz_inet_address_mask_new_from_string.c.o
+[504/572] Compiling C object fuzzing/fuzz_inet_socket_address_new_from_string.p/driver.c.o
+[505/572] Compiling C object fuzzing/fuzz_key.p/driver.c.o
+[506/572] Compiling C object fuzzing/fuzz_inet_address_new_from_string.p/fuzz_inet_address_new_from_string.c.o
+[507/572] Compiling C object fuzzing/fuzz_network_address_parse.p/driver.c.o
+[508/572] Compiling C object fuzzing/fuzz_inet_socket_address_new_from_string.p/fuzz_inet_socket_address_new_from_string.c.o
+[509/572] Compiling C object fuzzing/fuzz_key.p/fuzz_key.c.o
+[510/572] Compiling C object fuzzing/fuzz_network_address_parse_uri.p/driver.c.o
+[511/572] Compiling C object fuzzing/fuzz_paths.p/driver.c.o
+[512/572] Compiling C object fuzzing/fuzz_network_address_parse.p/fuzz_network_address_parse.c.o
+[513/572] Compiling C object fuzzing/fuzz_resolver.p/driver.c.o
+[514/572] Compiling C object fuzzing/fuzz_network_address_parse_uri.p/fuzz_network_address_parse_uri.c.o
+[515/572] Compiling C object fuzzing/fuzz_uri_escape.p/driver.c.o
+[516/572] Compiling C object fuzzing/fuzz_paths.p/fuzz_paths.c.o
+[517/572] Compiling C object fuzzing/fuzz_uri_parse.p/driver.c.o
+[518/572] Compiling C object fuzzing/fuzz_resolver.p/fuzz_resolver.c.o
+[519/572] Compiling C object fuzzing/fuzz_uri_parse_params.p/driver.c.o
+[520/572] Compiling C object fuzzing/fuzz_uri_escape.p/fuzz_uri_escape.c.o
+[521/572] Compiling C object fuzzing/fuzz_utf8_normalize.p/driver.c.o
+[522/572] Compiling C object fuzzing/fuzz_uri_parse.p/fuzz_uri_parse.c.o
+[523/572] Compiling C object fuzzing/fuzz_uri_parse_params.p/fuzz_uri_parse_params.c.o
+[524/572] Compiling C object fuzzing/fuzz_utf8_validate.p/driver.c.o
+[525/572] Compiling C object fuzzing/fuzz_uuid_string_is_valid.p/driver.c.o
+[526/572] Compiling C object fuzzing/fuzz_utf8_normalize.p/fuzz_utf8_normalize.c.o
+[527/572] Compiling C object fuzzing/fuzz_variant_binary.p/driver.c.o
+[528/572] Compiling C object fuzzing/fuzz_utf8_validate.p/fuzz_utf8_validate.c.o
+[529/572] Compiling C object fuzzing/fuzz_variant_binary_byteswap.p/driver.c.o
+[530/572] Compiling C object fuzzing/fuzz_uuid_string_is_valid.p/fuzz_uuid_string_is_valid.c.o
+[531/572] Compiling C object fuzzing/fuzz_variant_text.p/driver.c.o
+[532/572] Compiling C object fuzzing/fuzz_variant_binary.p/fuzz_variant_binary.c.o
+[533/572] Linking target glib/gtester
+[534/572] Linking target gobject/gobject-query
+[535/572] Linking target gthread/libgthread-2.0.so.0.8000.5
+[536/572] Compiling C object fuzzing/fuzz_variant_binary_byteswap.p/fuzz_variant_binary_byteswap.c.o
+[537/572] Linking target gio/gio-launch-desktop
+[538/572] Linking target gio/gresource
+[539/572] Compiling C object fuzzing/fuzz_variant_text.p/fuzz_variant_text.c.o
+[540/572] Linking target gio/gio
+[541/572] Linking target gio/gio-querymodules
+[542/572] Linking target gio/glib-compile-schemas
+[543/572] Linking target gio/glib-compile-resources
+[544/572] Linking target gio/gapplication
+[545/572] Linking target gio/gsettings
+[546/572] Linking target gio/gdbus
+[547/572] Linking target girepository/gi-dump-types
+[548/572] Linking target girepository/decompiler/gi-decompile-typelib
+[549/572] Linking target girepository/compiler/gi-compile-repository
+[550/572] Linking target girepository/inspector/gi-inspect-typelib
+[551/572] Linking target fuzzing/fuzz_bookmark
+[552/572] Linking target fuzzing/fuzz_canonicalize_filename
+[553/572] Linking target fuzzing/fuzz_date_parse
+[554/572] Linking target fuzzing/fuzz_date_time_new_from_iso8601
+[555/572] Linking target fuzzing/fuzz_dbus_message
+[556/572] Linking target fuzzing/fuzz_inet_address_mask_new_from_string
+[557/572] Linking target fuzzing/fuzz_inet_address_new_from_string
+[558/572] Linking target fuzzing/fuzz_inet_socket_address_new_from_string
+[559/572] Linking target fuzzing/fuzz_key
+[560/572] Linking target fuzzing/fuzz_network_address_parse
+[561/572] Linking target fuzzing/fuzz_network_address_parse_uri
+[562/572] Linking target fuzzing/fuzz_paths
+[563/572] Linking target fuzzing/fuzz_resolver
+[564/572] Linking target fuzzing/fuzz_uri_escape
+[565/572] Linking target fuzzing/fuzz_uri_parse
+[566/572] Linking target fuzzing/fuzz_uri_parse_params
+[567/572] Linking target fuzzing/fuzz_utf8_normalize
+[568/572] Linking target fuzzing/fuzz_utf8_validate
+[569/572] Linking target fuzzing/fuzz_uuid_string_is_valid
+[570/572] Linking target fuzzing/fuzz_variant_binary
+[571/572] Linking target fuzzing/fuzz_variant_binary_byteswap
+[572/572] Linking target fuzzing/fuzz_variant_text
+ninja: Entering directory `/cache/build/glib'
+[0/1] Installing files
+Installing glib/gversionmacros.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing glib/glib-visibility.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing glib/libglib-2.0.so.0.8000.5 to /opt/bb10-wpe/lib
+Installing glib/gtester to /opt/bb10-wpe/bin
+Installing gobject/gobject-visibility.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing gobject/glib-enumtypes.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing gobject/libgobject-2.0.so.0.8000.5 to /opt/bb10-wpe/lib
+Installing gobject/gobject-query to /opt/bb10-wpe/bin
+Installing gthread/libgthread-2.0.so.0.8000.5 to /opt/bb10-wpe/lib
+Installing gmodule/gmodule-visibility.h to /opt/bb10-wpe/include/glib-2.0/gmodule
+Installing gmodule/libgmodule-2.0.so.0.8000.5 to /opt/bb10-wpe/lib
+Installing gio/gdbus-2.0/codegen/__init__.py to /opt/bb10-wpe/share/glib-2.0/codegen
+Installing gio/gdbus-2.0/codegen/codegen.py to /opt/bb10-wpe/share/glib-2.0/codegen
+Installing gio/gdbus-2.0/codegen/codegen_main.py to /opt/bb10-wpe/share/glib-2.0/codegen
+Installing gio/gdbus-2.0/codegen/codegen_docbook.py to /opt/bb10-wpe/share/glib-2.0/codegen
+Installing gio/gdbus-2.0/codegen/codegen_md.py to /opt/bb10-wpe/share/glib-2.0/codegen
+Installing gio/gdbus-2.0/codegen/codegen_rst.py to /opt/bb10-wpe/share/glib-2.0/codegen
+Installing gio/gdbus-2.0/codegen/dbustypes.py to /opt/bb10-wpe/share/glib-2.0/codegen
+Installing gio/gdbus-2.0/codegen/parser.py to /opt/bb10-wpe/share/glib-2.0/codegen
+Installing gio/gdbus-2.0/codegen/utils.py to /opt/bb10-wpe/share/glib-2.0/codegen
+Installing gio/gio-launch-desktop to /opt/bb10-wpe/libexec
+Installing gio/gio-visibility.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing gio/gioenumtypes.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing gio/libgio-2.0.so.0.8000.5 to /opt/bb10-wpe/lib
+Installing gio/gio to /opt/bb10-wpe/bin
+Installing gio/gresource to /opt/bb10-wpe/bin
+Installing gio/gio-querymodules to /opt/bb10-wpe/bin
+Installing gio/glib-compile-schemas to /opt/bb10-wpe/bin
+Installing gio/glib-compile-resources to /opt/bb10-wpe/bin
+Installing gio/gsettings to /opt/bb10-wpe/bin
+Installing gio/gdbus to /opt/bb10-wpe/bin
+Installing gio/gapplication to /opt/bb10-wpe/bin
+Installing girepository/gi-visibility.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing girepository/libgirepository-2.0.so.0.8000.5 to /opt/bb10-wpe/lib
+Installing girepository/compiler/gi-compile-repository to /opt/bb10-wpe/bin
+Installing girepository/decompiler/gi-decompile-typelib to /opt/bb10-wpe/bin
+Installing girepository/inspector/gi-inspect-typelib to /opt/bb10-wpe/bin
+Installing /cache/src/glib-2.80.5/glib/glib.h to /opt/bb10-wpe/include/glib-2.0
+Installing /cache/src/glib-2.80.5/glib/glib-object.h to /opt/bb10-wpe/include/glib-2.0
+Installing /cache/src/glib-2.80.5/glib/glib-unix.h to /opt/bb10-wpe/include/glib-2.0
+Installing /cache/src/glib-2.80.5/glib/deprecated/gallocator.h to /opt/bb10-wpe/include/glib-2.0/glib/deprecated
+Installing /cache/src/glib-2.80.5/glib/deprecated/gcache.h to /opt/bb10-wpe/include/glib-2.0/glib/deprecated
+Installing /cache/src/glib-2.80.5/glib/deprecated/gcompletion.h to /opt/bb10-wpe/include/glib-2.0/glib/deprecated
+Installing /cache/src/glib-2.80.5/glib/deprecated/gmain.h to /opt/bb10-wpe/include/glib-2.0/glib/deprecated
+Installing /cache/src/glib-2.80.5/glib/deprecated/grel.h to /opt/bb10-wpe/include/glib-2.0/glib/deprecated
+Installing /cache/src/glib-2.80.5/glib/deprecated/gthread.h to /opt/bb10-wpe/include/glib-2.0/glib/deprecated
+Installing /cache/src/glib-2.80.5/glib/glib-autocleanups.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/glib-typeof.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/galloca.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/garray.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gasyncqueue.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gatomic.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gbacktrace.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gbase64.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gbitlock.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gbookmarkfile.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gbytes.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gcharset.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gchecksum.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gconvert.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gdataset.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gdate.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gdatetime.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gdir.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/genviron.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gerror.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gfileutils.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/ggettext.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/ghash.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/ghmac.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/ghook.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/ghostutils.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gi18n.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gi18n-lib.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/giochannel.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gkeyfile.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/glist.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gmacros.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gmain.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gmappedfile.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gmarkup.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gmem.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gmessages.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gnode.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/goption.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gpathbuf.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gpattern.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gpoll.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gprimes.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gqsort.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gquark.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gqueue.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/grand.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/grcbox.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/grefcount.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/grefstring.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gregex.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gscanner.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gsequence.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gshell.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gslice.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gslist.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gspawn.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gstdio.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gstrfuncs.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gstrvbuilder.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gtestutils.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gstring.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gstringchunk.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gthread.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gthreadpool.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gtimer.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gtimezone.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gtrashstack.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gtree.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gtypes.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/guuid.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gunicode.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/guri.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gutils.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gvarianttype.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gvariant.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gversion.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/glib/gprintf.h to /opt/bb10-wpe/include/glib-2.0/glib
+Installing /cache/src/glib-2.80.5/gobject/gobject-autocleanups.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/glib-types.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gbinding.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gbindinggroup.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gboxed.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gclosure.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/genums.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gmarshal.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gobject.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gparam.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gparamspecs.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gsignal.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gsignalgroup.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gsourceclosure.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gtype.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gtypemodule.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gtypeplugin.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gvalue.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gvaluearray.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gvaluecollector.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gvaluetypes.h to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gobject/gobjectnotifyqueue.c to /opt/bb10-wpe/include/glib-2.0/gobject
+Installing /cache/src/glib-2.80.5/gmodule/gmodule.h to /opt/bb10-wpe/include/glib-2.0
+Installing /cache/src/glib-2.80.5/gio/gfiledescriptorbased.h to /opt/bb10-wpe/include/gio-unix-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gunixmounts.h to /opt/bb10-wpe/include/gio-unix-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gunixfdmessage.h to /opt/bb10-wpe/include/gio-unix-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gunixinputstream.h to /opt/bb10-wpe/include/gio-unix-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gunixoutputstream.h to /opt/bb10-wpe/include/gio-unix-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdesktopappinfo.h to /opt/bb10-wpe/include/gio-unix-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gappinfo.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gasyncinitable.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gasyncresult.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gbufferedinputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gbufferedoutputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gbytesicon.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gcancellable.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gcontenttype.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gcharsetconverter.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gconverter.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gconverterinputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gconverteroutputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdatagrambased.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdatainputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdataoutputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdebugcontroller.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdebugcontrollerdbus.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdrive.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gemblem.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gemblemedicon.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfile.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfileattribute.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfileenumerator.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfileicon.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfileinfo.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfileinputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfilemonitor.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfilenamecompleter.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfileoutputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfileiostream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfilterinputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gfilteroutputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gicon.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/ginetaddress.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/ginetaddressmask.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/ginetsocketaddress.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/ginitable.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/ginputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gio.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gio-autocleanups.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gioenums.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gioerror.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/giomodule.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gioscheduler.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/giostream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/giotypes.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gloadableicon.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gmount.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gmemoryinputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gmemorymonitor.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gmemoryoutputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gmountoperation.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gnativesocketaddress.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gnativevolumemonitor.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gnetworkaddress.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gnetworkmonitor.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gnetworkservice.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/goutputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gpermission.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gpollableinputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gpollableoutputstream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gpollableutils.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gpowerprofilemonitor.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gproxy.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gproxyaddress.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gproxyaddressenumerator.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gproxyresolver.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gresolver.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gresource.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gseekable.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsimpleasyncresult.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsimpleiostream.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsimplepermission.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsimpleproxyresolver.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsocket.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsocketaddress.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsocketaddressenumerator.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsocketclient.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsocketconnectable.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsocketconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsocketcontrolmessage.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsocketlistener.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsocketservice.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsrvtarget.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsubprocess.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsubprocesslauncher.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtask.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtcpconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtcpwrapperconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gthemedicon.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gthreadedsocketservice.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtlsbackend.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtlscertificate.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtlsclientconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtlsconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtlsdatabase.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtlsfiledatabase.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtlsinteraction.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtlspassword.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtlsserverconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdtlsconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdtlsclientconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdtlsserverconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gunixconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gunixcredentialsmessage.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gunixfdlist.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gunixsocketaddress.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gvfs.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gvolume.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gvolumemonitor.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gzlibcompressor.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gzlibdecompressor.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/glistmodel.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gliststore.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gapplication.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gapplicationcommandline.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gactiongroup.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gactionmap.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsimpleactiongroup.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gremoteactiongroup.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gactiongroupexporter.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusactiongroup.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gaction.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gpropertyaction.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsimpleaction.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gmenumodel.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gmenu.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gmenuexporter.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusmenumodel.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gnotification.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsettingsbackend.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsettingsschema.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gsettings.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusauthobserver.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gcredentials.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusutils.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbuserror.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusaddress.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusconnection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusmessage.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusnameowning.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusnamewatching.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusproxy.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusintrospection.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusmethodinvocation.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusserver.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusinterface.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusinterfaceskeleton.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusobject.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusobjectskeleton.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusobjectproxy.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusobjectmanager.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusobjectmanagerclient.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gdbusobjectmanagerserver.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/gio/gtestdbus.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/src/glib-2.80.5/girepository/giarginfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gibaseinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gicallableinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gicallbackinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/giconstantinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gienuminfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gifieldinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/giflagsinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gifunctioninfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/giinterfaceinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/giobjectinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gipropertyinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/giregisteredtypeinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/girepository.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/girepository-autocleanups.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gisignalinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gistructinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gitypeinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gitypelib.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/gitypes.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/giunioninfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/giunresolvedinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/givalueinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/givfuncinfo.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing /cache/src/glib-2.80.5/girepository/girffi.h to /opt/bb10-wpe/include/glib-2.0/girepository
+Installing new directory /opt/bb10-wpe/lib/gio/modules
+Installing /cache/build/glib/tools/glib-gettextize to /opt/bb10-wpe/bin
+Installing /cache/src/glib-2.80.5/tools/glib.supp to /opt/bb10-wpe/share/glib-2.0/valgrind
+Installing /cache/build/glib/glib/glibconfig.h to /opt/bb10-wpe/lib/glib-2.0/include
+Installing /cache/build/glib/meson-private/glib-2.0.pc to /opt/bb10-wpe/lib/pkgconfig
+Installing /cache/build/glib/glib/gtester-report to /opt/bb10-wpe/bin
+Installing /cache/src/glib-2.80.5/glib/glib_gdb.py to /opt/bb10-wpe/share/glib-2.0/gdb
+Installing /cache/build/glib/glib/libglib-2.0.so.0.8000.5-gdb.py to /opt/bb10-wpe/share/gdb/auto-load/.//opt/bb10-wpe/lib
+Installing /cache/build/glib/gobject/glib-genmarshal to /opt/bb10-wpe/bin
+Installing /cache/build/glib/gobject/glib-mkenums to /opt/bb10-wpe/bin
+Installing /cache/build/glib/meson-private/gobject-2.0.pc to /opt/bb10-wpe/lib/pkgconfig
+Installing /cache/src/glib-2.80.5/gobject/gobject_gdb.py to /opt/bb10-wpe/share/glib-2.0/gdb
+Installing /cache/build/glib/gobject/libgobject-2.0.so.0.8000.5-gdb.py to /opt/bb10-wpe/share/gdb/auto-load/.//opt/bb10-wpe/lib
+Installing /cache/build/glib/meson-private/gthread-2.0.pc to /opt/bb10-wpe/lib/pkgconfig
+Installing /cache/build/glib/meson-private/gmodule-no-export-2.0.pc to /opt/bb10-wpe/lib/pkgconfig
+Installing /cache/build/glib/meson-private/gmodule-export-2.0.pc to /opt/bb10-wpe/lib/pkgconfig
+Installing /cache/build/glib/meson-private/gmodule-2.0.pc to /opt/bb10-wpe/lib/pkgconfig
+Installing /cache/build/glib/gio/gnetworking.h to /opt/bb10-wpe/include/glib-2.0/gio
+Installing /cache/build/glib/gio/gdbus-2.0/codegen/gdbus-codegen to /opt/bb10-wpe/bin
+Installing /cache/build/glib/gio/gdbus-2.0/codegen/config.py to /opt/bb10-wpe/share/glib-2.0/codegen
+Installing /cache/src/glib-2.80.5/gio/completion/gapplication to /opt/bb10-wpe/share/bash-completion/completions
+Installing /cache/src/glib-2.80.5/gio/completion/gdbus to /opt/bb10-wpe/share/bash-completion/completions
+Installing /cache/src/glib-2.80.5/gio/completion/gio to /opt/bb10-wpe/share/bash-completion/completions
+Installing /cache/src/glib-2.80.5/gio/completion/gsettings to /opt/bb10-wpe/share/bash-completion/completions
+Installing /cache/src/glib-2.80.5/gio/completion/gresource to /opt/bb10-wpe/share/bash-completion/completions
+Installing /cache/build/glib/meson-private/gio-2.0.pc to /opt/bb10-wpe/lib/pkgconfig
+Installing /cache/build/glib/meson-private/gio-unix-2.0.pc to /opt/bb10-wpe/lib/pkgconfig
+Installing /cache/src/glib-2.80.5/gio/gresource.dtd to /opt/bb10-wpe/share/glib-2.0/dtds
+Installing /cache/src/glib-2.80.5/gio/gschema.dtd to /opt/bb10-wpe/share/glib-2.0/schemas
+Installing /cache/src/glib-2.80.5/gio/gschema.loc to /opt/bb10-wpe/share/gettext/its
+Installing /cache/src/glib-2.80.5/gio/gschema.its to /opt/bb10-wpe/share/gettext/its
+Installing /cache/build/glib/meson-private/girepository-2.0.pc to /opt/bb10-wpe/lib/pkgconfig
+Installing /cache/src/glib-2.80.5/m4macros/glib-2.0.m4 to /opt/bb10-wpe/share/aclocal
+Installing /cache/src/glib-2.80.5/m4macros/glib-gettext.m4 to /opt/bb10-wpe/share/aclocal
+Installing /cache/src/glib-2.80.5/m4macros/gsettings.m4 to /opt/bb10-wpe/share/aclocal
+Installing symlink pointing to libglib-2.0.so.0.8000.5 to /opt/bb10-wpe/lib/libglib-2.0.so.0
+Installing symlink pointing to libglib-2.0.so.0 to /opt/bb10-wpe/lib/libglib-2.0.so
+Installing symlink pointing to libgobject-2.0.so.0.8000.5 to /opt/bb10-wpe/lib/libgobject-2.0.so.0
+Installing symlink pointing to libgobject-2.0.so.0 to /opt/bb10-wpe/lib/libgobject-2.0.so
+Installing symlink pointing to libgthread-2.0.so.0.8000.5 to /opt/bb10-wpe/lib/libgthread-2.0.so.0
+Installing symlink pointing to libgthread-2.0.so.0 to /opt/bb10-wpe/lib/libgthread-2.0.so
+Installing symlink pointing to libgmodule-2.0.so.0.8000.5 to /opt/bb10-wpe/lib/libgmodule-2.0.so.0
+Installing symlink pointing to libgmodule-2.0.so.0 to /opt/bb10-wpe/lib/libgmodule-2.0.so
+Installing symlink pointing to libgio-2.0.so.0.8000.5 to /opt/bb10-wpe/lib/libgio-2.0.so.0
+Installing symlink pointing to libgio-2.0.so.0 to /opt/bb10-wpe/lib/libgio-2.0.so
+Installing symlink pointing to libgirepository-2.0.so.0.8000.5 to /opt/bb10-wpe/lib/libgirepository-2.0.so.0
+Installing symlink pointing to libgirepository-2.0.so.0 to /opt/bb10-wpe/lib/libgirepository-2.0.so
+libffi/pcre2/GLib installed in /opt/bb10-wpe
+-rw-r--r-- 1 root root  24K Dec 12 10:18 /opt/bb10-wpe/lib/libffi.a
+-rw-r--r-- 1 root root 407K Dec 12 10:18 /opt/bb10-wpe/lib/libpcre2-8.a

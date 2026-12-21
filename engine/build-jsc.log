@@ -1,0 +1,59 @@
+/cache/src/wpewebkit-2.54.4.tar.xz: OK
+already applied: /engine/patches/0001-qnx-arm-jit-defaults.patch
+already applied: /engine/patches/0002-qnx-arm-cacheflush.patch
+already applied: /engine/patches/0003-qnx-thread-fpscr.patch
+already applied: /engine/patches/0004-qnx-no-capstone.patch
+already applied: /engine/patches/0005-qnx-stackbounds.patch
+already applied: /engine/patches/0006-qnx-memoryfootprint.patch
+already applied: /engine/patches/0007-qnx-globaladdr.patch
+already applied: /engine/patches/0008-qnx-arm-machinecontext.patch
+already applied: /engine/patches/0009-qnx-memorypressure-holdoff.patch
+already applied: /engine/patches/0010-qnx-icu-link-order.patch
+already applied: /engine/patches/0011-qnx-arm-jit-defaults-final.patch
+already applied: /engine/patches/0012-qnx-jit-headers.patch
+already applied: /engine/patches/0013-qnx-32bit-bigint-helper.patch
+already applied: /engine/patches/0014-qnx-scriptexecutable-include.patch
+already applied: /engine/patches/0016-qnx-32bit-arraylength.patch
+already applied: /engine/patches/0018-qnx-skip-dfg-sources.patch
+already applied: /engine/patches/0019-qnx-jumptable-include.patch
+already applied: /engine/patches/0021-qnx-jit-dfg-inlinecache-include.patch
+already applied: /engine/patches/0022-qnx-32bit-megamorphic-stubs.patch
+already applied: /engine/patches/0023-qnx-32bit-disable-typedarray-ic.patch
+already applied: /engine/patches/0024-qnx-32bit-disable-typedarray-codegen.patch
+already applied: /engine/patches/0025-qnx-32bit-skip-putbyval-functions.patch
+-- The CMake build type is: Release
+-- Ruby interpreter executable
+-- Ruby interpreter executable - /usr/bin/ruby (version: 3.3.14)
+-- Enabling ccache: Couldn't find ccache program. Not enabling it.
+-- Linker variant in use: BFD 
+--   Linker supports thin archives - TRUE
+--   Linker supports split debug info - TRUE
+--   Linker supports --gdb-index - FALSE
+--   Linker supports --disable-new-dtags - TRUE
+--   Linker supports --gc-sections - TRUE
+-- Archiver variant in use: BFD
+--   Archiver supports thin archives - TRUE
+-- C++ standard library in use: LIBCPP 19+
+--   Assertions enabled, _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/bmalloc/PlatformJSCOnly.cmake
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/WTF/wtf/PlatformJSCOnly.cmake
+-- Copying generate-unified-source-bundles.py to: /cache/build/jsc-2.54.4/WTF/Scripts
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/JavaScriptCore/PlatformJSCOnly.cmake
+-- Using source list file: Sources.txt
+-- Platform-specific CMakeLists not found: /cache/src/wpewebkit-2.54.4/Source/JavaScriptCore/shell/PlatformJSCOnly.cmake
+-- Platform-specific CMakeLists not found: /cache/src/wpewebkit-2.54.4/Source/ThirdParty/gtest/PlatformJSCOnly.cmake
+-- Platform-specific CMakeLists not found: /cache/src/wpewebkit-2.54.4/Source/PlatformJSCOnly.cmake
+-- Platform-specific CMakeLists not found: /cache/src/wpewebkit-2.54.4/Tools/PlatformJSCOnly.cmake
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Tools/TestWebKitAPI/PlatformJSCOnly.cmake
+-- Enabled features:
+--  ENABLE_FUZZILLI ........................................ OFF
+--  ENABLE_JSC_GLIB_API                                      OFF
+--  ENABLE_STATIC_JSC ...................................... ON
+--  USE_LIBBACKTRACE                                         OFF
+-- Configuring done (0.6s)
+-- Generating done (0.2s)
+-- Build files have been written to: /cache/build/jsc-2.54.4
+[1/2] Building CXX object Source/JavaScriptCore/CMakeFiles/JavaScriptCoreJIT.dir/__/__/JavaScriptCore/DerivedSources/unified-sources/UnifiedSource-jit-3.cpp.o
+[2/2] Linking CXX executable bin/jsc
+jsc: /cache/build/jsc-2.54.4/bin/jsc -> /engine/build/jsc
+-rwxr-xr-x 1 root root 14M Dec 12 11:17 /engine/build/jsc

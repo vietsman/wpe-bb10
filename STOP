@@ -1,9 +1,9 @@
-Every remaining task is waiting on the human.
+Every remaining task is waiting on the app side.
 
-Phases 1, 2, 3, 6 complete. Phase 7: no further safe memory win found.
-Phase 8: repo synced and pushed (d7d70d9).
+Verified on device (Classic): direct-render presentation with correct
+orientation, stacking, 1:1 touch, key dispatch into the page, VKB channel
+(V 1/V 0), CSS animation frames. JSC JIT/DFG, GPU compositing, memory
+(no further safe win) and packaging/docs are done (repo 5ee4d13).
 
-Phase 5 (direct-render presentation) and phase 4 (VKB/animations) need the
-bb10webkit display awake: press the power button or touch the screen, then
-remove the HUMAN.md item. The panel capture is black even while an opaque gray
-holder window is mapped, so the display is asleep, not our window.
+Remaining: the visible virtual keyboard - app-side (needs the final
+Browser10 app; see HUMAN.md).

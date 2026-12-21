@@ -1,0 +1,132 @@
+already applied: /engine/patches/0001-qnx-arm-jit-defaults.patch
+already applied: /engine/patches/0002-qnx-arm-cacheflush.patch
+already applied: /engine/patches/0003-qnx-thread-fpscr.patch
+already applied: /engine/patches/0004-qnx-no-capstone.patch
+already applied: /engine/patches/0005-qnx-stackbounds.patch
+already applied: /engine/patches/0006-qnx-memoryfootprint.patch
+already applied: /engine/patches/0007-qnx-globaladdr.patch
+already applied: /engine/patches/0008-qnx-arm-machinecontext.patch
+already applied: /engine/patches/0009-qnx-memorypressure-holdoff.patch
+already applied: /engine/patches/0010-qnx-icu-link-order.patch
+already applied: /engine/patches/0011-qnx-arm-jit-defaults-final.patch
+already applied: /engine/patches/0012-qnx-jit-headers.patch
+already applied: /engine/patches/0013-qnx-32bit-bigint-helper.patch
+already applied: /engine/patches/0014-qnx-scriptexecutable-include.patch
+already applied: /engine/patches/0016-qnx-32bit-arraylength.patch
+already applied: /engine/patches/0018-qnx-skip-dfg-sources.patch
+already applied: /engine/patches/0019-qnx-jumptable-include.patch
+already applied: /engine/patches/0021-qnx-jit-dfg-inlinecache-include.patch
+already applied: /engine/patches/0022-qnx-32bit-megamorphic-stubs.patch
+already applied: /engine/patches/0023-qnx-32bit-disable-typedarray-ic.patch
+already applied: /engine/patches/0024-qnx-32bit-disable-typedarray-codegen.patch
+already applied: /engine/patches/0025-qnx-32bit-skip-putbyval-functions.patch
+already applied: /engine/patches/0026-qnx-wtf-wpe-platform.patch
+already applied: /engine/patches/0027-qnx-wpe-headless-egl-native-display.patch
+already applied: /engine/patches/0028-qnx-egl-surfaceless-cast.patch
+already applied: /engine/patches/0029-qnx-libintl-printf-macros.patch
+already applied: /engine/patches/0031-qnx-webkit-exec-path.patch
+already applied: /engine/patches/0032-qnx-no-libdrm-fourcc.patch
+already applied: /engine/patches/0033-qnx-extra-link-libraries.patch
+already applied: /engine/patches/0034-qnx-socketpair-dgram.patch
+-- The CMake build type is: Release
+-- Ruby interpreter executable
+-- Ruby interpreter executable - /usr/bin/ruby (version: 3.3.14)
+-- Enabling ccache: Couldn't find ccache program. Not enabling it.
+-- Linker variant in use: BFD 
+--   Linker supports thin archives - TRUE
+--   Linker supports split debug info - TRUE
+--   Linker supports --gdb-index - FALSE
+--   Linker supports --disable-new-dtags - TRUE
+--   Linker supports --gc-sections - TRUE
+-- Archiver variant in use: BFD
+--   Archiver supports thin archives - TRUE
+-- C++ standard library in use: LIBCPP 19+
+--   Assertions enabled, _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE
+-- Found hb-features.h
+-- Found the following HarfBuzz libraries:
+--  HarfBuzz (required): /opt/bb10-wpe/lib/libharfbuzz.a
+--  ICU (required): /opt/bb10-wpe/lib/libharfbuzz-icu.a
+-- Found the following WebP libraries:
+--  WebP (required): /opt/bb10-wpe/lib/libwebp.a
+--  demux (required): /opt/bb10-wpe/lib/libwebpdemux.a
+-- Found glib-compile-resources (required): /usr/bin/glib-compile-resources (2.84.4)
+-- Found the following WOFF2 libraries:
+--  WOFF2 (required): /opt/bb10-wpe/lib/libwoff2common.a
+--  dec (required): /opt/bb10-wpe/lib/libwoff2dec.a
+-- Platform-specific CMakeLists not found: /cache/src/wpewebkit-2.54.4/Source/bmalloc/PlatformWPE.cmake
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/WTF/wtf/PlatformWPE.cmake
+-- Copying generate-unified-source-bundles.py to: /cache/build/wpe-2.54.4/WTF/Scripts
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/JavaScriptCore/PlatformWPE.cmake
+-- Using source list file: Sources.txt
+-- Using source list file: inspector/remote/SourcesGLib.txt
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/JavaScriptCore/shell/PlatformWPE.cmake
+-- Found the following WebP libraries:
+--  WebP (required): /opt/bb10-wpe/lib/libwebp.a
+--  mux (required): /opt/bb10-wpe/lib/libwebpmux.a
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/WebInspectorUI/PlatformWPE.cmake
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/WebCore/PAL/pal/PlatformWPE.cmake
+-- Using source list file: Sources.txt
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/WebCore/PlatformWPE.cmake
+-- Using source list file: Sources.txt
+-- Using source list file: platform/SourcesAdwaita.txt
+-- Using source list file: platform/SourcesGCrypt.txt
+-- Using source list file: platform/SourcesSkia.txt
+-- Using source list file: platform/SourcesSoup.txt
+-- Using source list file: SourcesWPE.txt
+-- Using source list file: platform/SourcesGLib.txt
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/WebKit/PlatformWPE.cmake
+-- Using source list file: Sources.txt
+-- Using source list file: Platform/Sources.txt
+-- Using source list file: SourcesWPE.txt
+-- Using source list file: SourcesMessageReceivers.txt
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Source/PlatformWPE.cmake
+-- Using platform-specific CMakeLists: /cache/src/wpewebkit-2.54.4/Tools/PlatformWPE.cmake
+-- Enabled features:
+--  ENABLE_BUBBLEWRAP_SANDBOX .............................. OFF
+--  ENABLE_DOCUMENTATION                                     OFF
+--  ENABLE_ENCRYPTED_MEDIA ................................. OFF
+--  ENABLE_INTROSPECTION                                     OFF
+--  ENABLE_JOURNALD_LOG .................................... OFF
+--  ENABLE_PDFJS                                             OFF
+--  ENABLE_SPEECH_SYNTHESIS ................................ OFF
+--  ENABLE_SPELLCHECK                                        OFF
+--  ENABLE_VIDEO ........................................... OFF
+--  ENABLE_WEBDRIVER                                         OFF
+--  ENABLE_WEB_AUDIO ....................................... OFF
+--  ENABLE_WPE_1_1_API                                       OFF
+--  ENABLE_WPE_LEGACY_API .................................. OFF
+--  ENABLE_WPE_PLATFORM                                      ON
+--  ENABLE_WPE_PLATFORM_DRM ................................ OFF
+--  ENABLE_WPE_PLATFORM_HEADLESS                             ON
+--  ENABLE_WPE_PLATFORM_WAYLAND ............................ OFF
+--  ENABLE_WPE_QT_API                                        OFF
+--  ENABLE_XSLT ............................................ OFF
+--  USE_ATK                                                  OFF
+--  USE_AVIF ............................................... OFF
+--  USE_FLITE                                                OFF
+--  USE_GBM ................................................ OFF
+--  USE_GSTREAMER                                            OFF
+--  USE_GSTREAMER_WEBRTC ................................... OFF
+--  USE_JPEGXL                                               OFF
+--  USE_LCMS ............................................... OFF
+--  USE_LIBBACKTRACE                                         OFF
+--  USE_LIBDRM ............................................. OFF
+--  USE_LIBHYPHEN                                            OFF
+--  USE_SKIA_OPENTYPE_SVG .................................. ON
+--  USE_VULKAN                                               OFF
+--  USE_WOFF2 .............................................. ON
+-- Configuring done (3.7s)
+-- Generating done (1.3s)
+-- Build files have been written to: /cache/build/wpe-2.54.4
+[1/7] cd /cache/build/wpe-2.54.4/Source/WebKit && /usr/bin/perl /cache/src/wpewebkit-2.54.4/Source/WebKit/Scripts/generate-forwarding-headers.pl --include-path /cache/src/wpewebkit-2.54.4/Source/WebKit --output /cache/build/wpe-2.54.4/DerivedSources/ForwardingHeaders --platform wpe --platform soup
+[2/7] Generating ../../DerivedSources/WebKit/WebKitResourcesGResourceBundle.c, ../../DerivedSources/WebKit/WebKitResourcesGResourceBundle.c.deps
+[3/7] Building C object Source/WebKit/CMakeFiles/WebKit.dir/__/__/DerivedSources/WebKit/WebKitResourcesGResourceBundle.c.o
+[4/7] Linking CXX shared library lib/libWPEWebKit-2.0.so.1.11.7
+[5/7] Creating library symlink lib/libWPEWebKit-2.0.so.1 lib/libWPEWebKit-2.0.so
+[6/7] Linking CXX executable bin/WPEWebProcess
+[7/7] Linking CXX executable bin/WPENetworkProcess
+WPE WebKit built in /cache/build/wpe-2.54.4
+-rwxr-xr-x 1 root root 11K Dec 12 13:31 /cache/build/wpe-2.54.4/lib/libWPEInjectedBundle.so
+lrwxr-xr-x 1 root root  21 Dec 12 13:51 /cache/build/wpe-2.54.4/lib/libWPEWebKit-2.0.so -> libWPEWebKit-2.0.so.1
+lrwxr-xr-x 1 root root  26 Dec 12 13:51 /cache/build/wpe-2.54.4/lib/libWPEWebKit-2.0.so.1 -> libWPEWebKit-2.0.so.1.11.7
+-rwxr-xr-x 1 root root 96M Dec 12 13:51 /cache/build/wpe-2.54.4/lib/libWPEWebKit-2.0.so.1.11.7

@@ -1,0 +1,582 @@
+configure: GNU Libtasn1 4.19.0 libtasn1 4.19.0 0x041300 12:3:6 
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether build environment is sane... yes
+checking for arm-unknown-nto-qnx6.5.0eabi-strip... /opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-strip
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking for gawk... no
+checking for mawk... mawk
+checking whether make sets $(MAKE)... yes
+checking whether make supports nested variables... yes
+checking whether make supports nested variables... (cached) yes
+checking for arm-unknown-nto-qnx6.5.0eabi-gcc... /opt/bb10-cxx20/bin/bb10-clang
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... yes
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether /opt/bb10-cxx20/bin/bb10-clang accepts -g... yes
+checking for /opt/bb10-cxx20/bin/bb10-clang option to enable C11 features... none needed
+checking whether /opt/bb10-cxx20/bin/bb10-clang understands -c and -o together... yes
+checking whether the compiler is clang... yes
+checking for compiler option needed when checking for declarations... -Werror=implicit-function-declaration
+checking whether make supports the include directive... yes (GNU style)
+checking dependency style of /opt/bb10-cxx20/bin/bb10-clang... gcc3
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for wchar.h... yes
+checking for minix/config.h... no
+checking for limits.h... yes
+checking for sys/socket.h... yes
+checking for getopt.h... yes
+checking for sys/cdefs.h... yes
+checking for sys/time.h... yes
+checking for sys/param.h... yes
+checking for stdckdint.h... yes
+checking for features.h... no
+checking for crtdefs.h... no
+checking whether it is safe to define __EXTENSIONS__... yes
+checking whether _XOPEN_SOURCE should be defined... no
+checking build system type... aarch64-unknown-linux-gnu
+checking host system type... arm-unknown-nto-qnx
+checking how to run the C preprocessor... /opt/bb10-cxx20/bin/bb10-clang -E
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for Minix Amsterdam compiler... no
+checking for arm-unknown-nto-qnx6.5.0eabi-ar... /opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ar
+checking for _LARGEFILE_SOURCE value needed for large files... no
+checking for special C compiler options needed for large files... no
+checking for _FILE_OFFSET_BITS value needed for large files... 64
+checking for time_t past the year 2038... yes
+checking for bison... bison -y
+checking for clock_gettime... yes
+checking for fmemopen... no
+checking how to print strings... printf
+checking for a sed that does not truncate output... /usr/bin/sed
+checking for fgrep... /usr/bin/grep -F
+checking for ld used by /opt/bb10-cxx20/bin/bb10-clang... /usr/bin/ld
+checking if the linker (/usr/bin/ld) is GNU ld... yes
+checking for BSD- or MS-compatible name lister (nm)... /opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-nm -B
+checking the name lister (/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-nm -B) interface... BSD nm
+checking whether ln -s works... yes
+checking the maximum length of command line arguments... 1572864
+checking how to convert aarch64-unknown-linux-gnu file names to arm-unknown-nto-qnx format... func_convert_file_noop
+checking how to convert aarch64-unknown-linux-gnu file names to toolchain format... func_convert_file_noop
+checking for /usr/bin/ld option to reload object files... -r
+checking for arm-unknown-nto-qnx6.5.0eabi-objdump... arm-unknown-nto-qnx6.5.0eabi-objdump
+checking how to recognize dependent libraries... pass_all
+checking for arm-unknown-nto-qnx6.5.0eabi-dlltool... no
+checking for dlltool... no
+checking how to associate runtime and link libraries... printf %s\n
+checking for arm-unknown-nto-qnx6.5.0eabi-ar... (cached) /opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ar
+checking for archiver @FILE support... @
+checking for arm-unknown-nto-qnx6.5.0eabi-strip... (cached) /opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-strip
+checking for arm-unknown-nto-qnx6.5.0eabi-ranlib... /opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ranlib
+checking command to parse /opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-nm -B output from /opt/bb10-cxx20/bin/bb10-clang object... ok
+checking for sysroot... no
+checking for a working dd... /usr/bin/dd
+checking how to truncate binary pipes... /usr/bin/dd bs=4096 count=1
+checking for arm-unknown-nto-qnx6.5.0eabi-mt... no
+checking for mt... no
+checking if : is a manifest tool... no
+checking for dlfcn.h... yes
+checking for objdir... .libs
+checking if /opt/bb10-cxx20/bin/bb10-clang supports -fno-rtti -fno-exceptions... yes
+checking for /opt/bb10-cxx20/bin/bb10-clang option to produce PIC... -fPIC -shared -DPIC
+checking if /opt/bb10-cxx20/bin/bb10-clang PIC flag -fPIC -shared -DPIC works... yes
+checking if /opt/bb10-cxx20/bin/bb10-clang static flag -static works... yes
+checking if /opt/bb10-cxx20/bin/bb10-clang supports -c -o file.o... yes
+checking if /opt/bb10-cxx20/bin/bb10-clang supports -c -o file.o... (cached) yes
+checking whether the /opt/bb10-cxx20/bin/bb10-clang linker (/usr/bin/ld) supports shared libraries... yes
+checking dynamic linker characteristics... ldqnx.so
+checking how to hardcode library paths into programs... immediate
+checking whether stripping libraries is possible... yes
+checking if libtool supports shared libraries... yes
+checking whether to build shared libraries... no
+checking whether to build static libraries... yes
+checking for arm-unknown-nto-qnx6.5.0eabi-pkg-config... no
+checking for pkg-config... /usr/bin/pkg-config
+configure: WARNING: using cross tools not prefixed with host triplet
+checking pkg-config is at least version 0.9.0... yes
+checking for gtk-doc... no
+configure: WARNING:
+  You will not be able to create source packages with 'make dist'
+  because gtk-doc >= 1.2 is not found.
+checking for gtkdoc-check... no
+checking for gtkdoc-check... no
+checking for gtkdoc-rebase... no
+checking for gtkdoc-mkpdf... no
+checking whether to build gtk-doc documentation... no
+checking for GTKDOC_DEPS... yes
+checking size of unsigned long int... 4
+checking size of unsigned int... 4
+checking whether ctype.h defines __header_inline... no
+checking whether the preprocessor supports include_next... yes
+checking whether source code line length is unlimited... yes
+checking whether limits.h has WORD_BIT, BOOL_WIDTH etc.... no
+checking whether <limits.h> defines MIN and MAX... no
+checking whether <sys/param.h> defines MIN and MAX... no
+checking whether the compiler produces multi-arch binaries... no
+checking for _Bool... yes
+checking for stdbool.h that conforms to C99 or later... no
+checking for wchar_t... yes
+checking for good max_align_t... yes
+checking whether NULL can be used in arbitrary expressions... yes
+checking for wint_t... yes
+checking whether wint_t is large enough... yes
+checking whether stdint.h conforms to C99... guessing yes
+checking whether stdint.h works without ISO C predefines... yes
+checking whether stdint.h has UINTMAX_WIDTH etc.... no
+checking for C/C++ restrict keyword... __restrict__
+checking for /opt/bb10-cxx20/bin/bb10-clang options needed to detect all undeclared functions... none needed
+checking whether ecvt is declared... no
+checking whether fcvt is declared... no
+checking whether gcvt is declared... no
+checking for pid_t... yes
+checking for mode_t... yes
+checking whether execvpe is declared... yes
+checking for C compiler option to allow warnings... -Wno-error
+checking for C++ compiler option to allow warnings... -Wno-error
+checking if gcc/ld supports -Wl,--output-def... not needed, shared libraries are disabled
+checking if LD -Wl,--version-script works... yes
+checking whether the -Werror option is usable... yes
+checking for simple visibility declarations... yes
+checking whether the compiler supports the __inline keyword... yes
+checking for ssize_t... yes
+checking for strverscmp... no
+checking for size_t... yes
+checking for working alloca.h... no
+checking for alloca... yes
+checking for _set_invalid_parameter_handler... no
+checking for explicit_bzero... no
+checking for memset_s... yes
+checking for fcntl... yes
+checking for symlink... yes
+checking for getdtablesize... yes
+checking for timespec_get... no
+checking for gettimeofday... yes
+checking for lstat... yes
+checking for complete errno.h... no
+checking for EMULTIHOP value... yes
+checking for ENOLINK value... yes
+checking for EOVERFLOW value... yes
+checking for working fcntl.h... cross-compiling
+checking whether stat file-mode macros are broken... no
+checking for nlink_t... yes
+checking whether stdin defaults to large file offsets... yes
+checking whether ftello is declared... yes
+checking whether ungetc works on arbitrary bytes... guessing no
+checking for ftello... yes
+checking whether ftello works... guessing yes
+checking whether getdtablesize is declared... yes
+checking for getopt.h... (cached) yes
+checking for getopt_long_only... yes
+checking whether getopt is POSIX compatible... guessing yes
+checking for working GNU getopt function... guessing no
+checking for struct timeval... yes
+checking for wide-enough struct timeval.tv_sec member... yes
+checking whether malloc is ptrdiff_t safe... no
+checking whether malloc, realloc, calloc set errno on failure... yes
+checking whether malloc (0) returns nonnull... guessing no
+checking for O_CLOEXEC... yes
+checking for promoted mode_t type... mode_t
+checking whether fcloseall is declared... yes
+checking which flavor of printf attribute matches inttypes macros... system
+checking for struct timespec in <time.h>... yes
+checking for TIME_UTC in <time.h>... no
+checking whether <wchar.h> uses 'inline' correctly... yes
+checking whether wcsdup is declared... no
+checking for library containing clock_gettime... none required
+checking for clock_getres... yes
+checking for clock_gettime... (cached) yes
+checking for clock_settime... yes
+checking whether dup2 works... guessing yes
+checking for explicit_memset... no
+checking whether fcntl handles F_DUPFD correctly... guessing yes
+checking whether fcntl understands F_DUPFD_CLOEXEC... guessing no
+checking whether fopen recognizes a trailing slash... guessing yes
+checking whether fopen supports the mode character 'x'... guessing no
+checking whether fopen supports the mode character 'e'... guessing no
+checking whether free is known to preserve errno... no
+checking for ftello... (cached) yes
+checking whether ftello works... (cached) guessing yes
+checking whether getdtablesize works... guessing yes
+checking for gettimeofday with POSIX signature... yes
+checking whether lseek detects pipes... yes
+checking whether open recognizes a trailing slash... guessing yes
+checking whether program_invocation_name is declared... no
+checking whether program_invocation_short_name is declared... no
+checking for ssize_t... (cached) yes
+checking whether stat handles trailing slashes on files... guessing no
+checking for struct stat.st_atim.tv_nsec... no
+checking for struct stat.st_atimespec.tv_nsec... no
+checking for struct stat.st_atimensec... no
+checking for struct stat.st_atim.st__tim.tv_nsec... no
+checking for struct stat.st_birthtimespec.tv_nsec... no
+checking for struct stat.st_birthtimensec... no
+checking for struct stat.st_birthtim.tv_nsec... no
+checking for va_copy... yes
+checking for variable-length arrays... yes
+checking whether to build with code coverage support... no
+checking whether -Wno-missing-field-initializers is supported... yes
+checking whether -Wno-missing-field-initializers is needed... no
+checking whether -Wuninitialized is supported... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... yes
+checking whether C compiler handles -fanalyzer... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -fno-common... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wall... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Warith-conversion... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wbad-function-cast... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wcast-align=strict... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wdate-time... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wdisabled-optimization... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wdouble-promotion... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wduplicated-branches... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wduplicated-cond... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wextra... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wformat-signedness... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Winit-self... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Winline... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Winvalid-pch... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wlogical-op... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wmissing-declarations... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wmissing-include-dirs... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wmissing-prototypes... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wnested-externs... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wnull-dereference... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wold-style-definition... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wopenmp-simd... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wpacked... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wpointer-arith... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wshadow... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wstack-protector... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wstrict-overflow... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wstrict-prototypes... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wsuggest-attribute=cold... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wsuggest-attribute=const... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wsuggest-attribute=format... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wsuggest-attribute=malloc... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wsuggest-attribute=noreturn... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wsuggest-final-methods... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wsuggest-final-types... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wsync-nand... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wtrampolines... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wuninitialized... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wunknown-pragmas... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wunsafe-loop-optimizations... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wvariadic-macros... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wvector-operation-performance... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wvla... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wwrite-strings... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Warray-bounds=2... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wattribute-alias=2... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wbidi-chars=any,ucn... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wformat-overflow=2... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wformat=2... yes
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wformat-truncation=2... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wimplicit-fallthrough=5... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wshift-overflow=2... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wuse-after-free=3... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wunused-const-variable=2... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wvla-larger-than=4031... no
+checking whether C compiler handles -Werror -Wunknown-warning-option... (cached) yes
+checking whether C compiler handles -Wno-analyzer-malloc-leak... no
+checking whether C compiler handles -Wno-type-limits... yes
+checking whether C compiler handles -Wformat-truncation=1... no
+checking whether C compiler handles -Wimplicit-fallthrough=2... no
+checking whether C compiler handles -Wno-unused-parameter... yes
+checking whether C compiler handles -fdiagnostics-show-option... yes
+checking whether C compiler handles -fdiagnostics-color=always... yes
+checking for library containing dlsym... none required
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating Makefile
+config.status: creating doc/Makefile
+config.status: creating doc/reference/Makefile
+config.status: creating examples/Makefile
+config.status: creating fuzz/Makefile
+config.status: creating lib/Makefile
+config.status: creating lib/gl/Makefile
+config.status: creating lib/includes/libtasn1.h
+config.status: creating lib/libtasn1.pc
+config.status: creating src/Makefile
+config.status: creating src/gl/Makefile
+config.status: creating tests/Makefile
+config.status: creating config.h
+config.status: executing depfiles commands
+config.status: executing libtool commands
+configure: Summary of build options:
+
+  Version:           4.19.0
+  Libtool version    12:3:6
+  DLL version:       
+  Header version:    major 4 minor 19 patch 0 number 0x041300
+  Build/host system: aarch64-unknown-linux-gnu / arm-unknown-nto-qnx
+  Install prefix:    /opt/bb10-wpe
+  Compiler:          /opt/bb10-cxx20/bin/bb10-clang
+  Warning flags:      -fno-common -Wall -Wbad-function-cast -Wdate-time -Wdisabled-optimization -Wdouble-promotion -Wextra -Wformat-signedness -Winit-self -Winline -Winvalid-pch -Wmissing-declarations -Wmissing-include-dirs -Wmissing-prototypes -Wnested-externs -Wnull-dereference -Wold-style-definition -Wpacked -Wpointer-arith -Wshadow -Wstack-protector -Wstrict-overflow -Wstrict-prototypes -Wuninitialized -Wunknown-pragmas -Wvariadic-macros -Wvla -Wwrite-strings -Wformat=2 -Wno-type-limits -Wno-unused-parameter -fdiagnostics-show-option -fdiagnostics-color=always
+  CFLAGS:            -O2 -fPIC 
+  LDFlags:           
+  Documentation:     no
+  Library types:     Shared=no, Static=yes
+  Valgrind:           
+  Version script:    yes
+  Fuzzing build:     no 
+
+make  all-recursive
+make[1]: Entering directory '/cache/src/libtasn1-4.19.0'
+Making all in lib
+make[2]: Entering directory '/cache/src/libtasn1-4.19.0/lib'
+Making all in gl
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/lib/gl'
+  GEN      limits.h
+  GEN      stdbool.h
+  GEN      stdint.h
+  GEN      stdlib.h
+  GEN      string.h
+  GEN      sys/types.h
+  GEN      unistd.h
+make  all-recursive
+make[4]: Entering directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[5]: Entering directory '/cache/src/libtasn1-4.19.0/lib/gl'
+  CC       libgnu_la-c-ctype.lo
+  CC       libgnu_la-strverscmp.lo
+  CC       libgnu_la-unistd.lo
+  CCLD     libgnu.la
+make[5]: Leaving directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[4]: Leaving directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/lib'
+  CC       ASN1.lo
+  CC       coding.lo
+  CC       decoding.lo
+  CC       element.lo
+  CC       errors.lo
+  CC       gstr.lo
+  CC       parser_aux.lo
+  CC       structure.lo
+  CC       version.lo
+  CCLD     libtasn1.la
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/lib'
+make[2]: Leaving directory '/cache/src/libtasn1-4.19.0/lib'
+Making all in src
+make[2]: Entering directory '/cache/src/libtasn1-4.19.0/src'
+Making all in gl
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/src/gl'
+  GEN      alloca.h
+  GEN      errno.h
+  GEN      fcntl.h
+  GEN      getopt.h
+  GEN      getopt-cdefs.h
+  GEN      inttypes.h
+  GEN      limits.h
+  GEN      stdbool.h
+  GEN      stdint.h
+  GEN      stdio.h
+  GEN      stdlib.h
+  GEN      string.h
+  GEN      sys/stat.h
+  GEN      sys/time.h
+  GEN      sys/types.h
+  GEN      time.h
+  GEN      unistd.h
+  GEN      wchar.h
+make  all-recursive
+make[4]: Entering directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[5]: Entering directory '/cache/src/libtasn1-4.19.0/src/gl'
+  CC       libsgl_la-cloexec.lo
+  CC       libsgl_la-explicit_bzero.lo
+  CC       libsgl_la-fcntl.lo
+  CC       libsgl_la-fd-hook.lo
+  CC       libsgl_la-free.lo
+  CC       libsgl_la-getopt.lo
+  CC       libsgl_la-getopt1.lo
+  CC       libsgl_la-gettime.lo
+  CC       libsgl_la-malloca.lo
+  CC       libsgl_la-progname.lo
+  CC       libsgl_la-read-file.lo
+  CC       libsgl_la-stat.lo
+  CC       libsgl_la-stat-time.lo
+  CC       libsgl_la-timespec.lo
+  CC       libsgl_la-unistd.lo
+  CC       libsgl_la-version-etc.lo
+  CC       libsgl_la-version-etc-fsf.lo
+  CC       fopen.lo
+  CC       malloc.lo
+  CC       realloc.lo
+  CCLD     libsgl.la
+make[5]: Leaving directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[4]: Leaving directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/src'
+  CC       asn1Parser.o
+  CC       asn1Coding.o
+  CC       asn1Decoding.o
+  CC       benchmark.o
+  CCLD     asn1Parser
+  CCLD     asn1Coding
+  CCLD     asn1Decoding
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/src'
+make[2]: Leaving directory '/cache/src/libtasn1-4.19.0/src'
+Making all in fuzz
+make[2]: Entering directory '/cache/src/libtasn1-4.19.0/fuzz'
+  CC       corpus2array.o
+  CCLD     corpus2array
+make[2]: Leaving directory '/cache/src/libtasn1-4.19.0/fuzz'
+Making all in tests
+make[2]: Entering directory '/cache/src/libtasn1-4.19.0/tests'
+make  all-am
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/tests'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/tests'
+make[2]: Leaving directory '/cache/src/libtasn1-4.19.0/tests'
+make[2]: Entering directory '/cache/src/libtasn1-4.19.0'
+make[2]: Leaving directory '/cache/src/libtasn1-4.19.0'
+make[1]: Leaving directory '/cache/src/libtasn1-4.19.0'
+make  install-recursive
+make[1]: Entering directory '/cache/src/libtasn1-4.19.0'
+Making install in lib
+make[2]: Entering directory '/cache/src/libtasn1-4.19.0/lib'
+Making install in gl
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make  install-recursive
+make[4]: Entering directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[5]: Entering directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[6]: Entering directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[6]: Nothing to be done for 'install-exec-am'.
+make[6]: Nothing to be done for 'install-data-am'.
+make[6]: Leaving directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[5]: Leaving directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[4]: Leaving directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/lib/gl'
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/lib'
+make[4]: Entering directory '/cache/src/libtasn1-4.19.0/lib'
+ /usr/bin/mkdir -p '/opt/bb10-wpe/lib'
+ /bin/bash ../libtool   --mode=install /usr/bin/install -c   libtasn1.la '/opt/bb10-wpe/lib'
+libtool: install: /usr/bin/install -c .libs/libtasn1.lai /opt/bb10-wpe/lib/libtasn1.la
+libtool: install: /usr/bin/install -c .libs/libtasn1.a /opt/bb10-wpe/lib/libtasn1.a
+libtool: install: chmod 644 /opt/bb10-wpe/lib/libtasn1.a
+libtool: install: /opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ranlib /opt/bb10-wpe/lib/libtasn1.a
+ /usr/bin/mkdir -p '/opt/bb10-wpe/include'
+ /usr/bin/install -c -m 644 includes/libtasn1.h '/opt/bb10-wpe/include'
+ /usr/bin/mkdir -p '/opt/bb10-wpe/lib/pkgconfig'
+ /usr/bin/install -c -m 644 libtasn1.pc '/opt/bb10-wpe/lib/pkgconfig'
+make[4]: Leaving directory '/cache/src/libtasn1-4.19.0/lib'
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/lib'
+make[2]: Leaving directory '/cache/src/libtasn1-4.19.0/lib'
+Making install in src
+make[2]: Entering directory '/cache/src/libtasn1-4.19.0/src'
+Making install in gl
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/src/gl'
+make  install-recursive
+make[4]: Entering directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[5]: Entering directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[6]: Entering directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[6]: Nothing to be done for 'install-exec-am'.
+make[6]: Nothing to be done for 'install-data-am'.
+make[6]: Leaving directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[5]: Leaving directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[4]: Leaving directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/src/gl'
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/src'
+make[4]: Entering directory '/cache/src/libtasn1-4.19.0/src'
+ /usr/bin/mkdir -p '/opt/bb10-wpe/bin'
+  /bin/bash ../libtool   --mode=install /usr/bin/install -c asn1Parser asn1Coding asn1Decoding '/opt/bb10-wpe/bin'
+libtool: install: /usr/bin/install -c asn1Parser /opt/bb10-wpe/bin/asn1Parser
+libtool: install: /usr/bin/install -c asn1Coding /opt/bb10-wpe/bin/asn1Coding
+libtool: install: /usr/bin/install -c asn1Decoding /opt/bb10-wpe/bin/asn1Decoding
+make[4]: Nothing to be done for 'install-data-am'.
+make[4]: Leaving directory '/cache/src/libtasn1-4.19.0/src'
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/src'
+make[2]: Leaving directory '/cache/src/libtasn1-4.19.0/src'
+Making install in fuzz
+make[2]: Entering directory '/cache/src/libtasn1-4.19.0/fuzz'
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/fuzz'
+make[3]: Nothing to be done for 'install-exec-am'.
+make[3]: Nothing to be done for 'install-data-am'.
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/fuzz'
+make[2]: Leaving directory '/cache/src/libtasn1-4.19.0/fuzz'
+Making install in tests
+make[2]: Entering directory '/cache/src/libtasn1-4.19.0/tests'
+make  install-am
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0/tests'
+make[4]: Entering directory '/cache/src/libtasn1-4.19.0/tests'
+make[4]: Nothing to be done for 'install-exec-am'.
+make[4]: Nothing to be done for 'install-data-am'.
+make[4]: Leaving directory '/cache/src/libtasn1-4.19.0/tests'
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0/tests'
+make[2]: Leaving directory '/cache/src/libtasn1-4.19.0/tests'
+make[2]: Entering directory '/cache/src/libtasn1-4.19.0'
+make[3]: Entering directory '/cache/src/libtasn1-4.19.0'
+make[3]: Nothing to be done for 'install-exec-am'.
+make[3]: Nothing to be done for 'install-data-am'.
+make[3]: Leaving directory '/cache/src/libtasn1-4.19.0'
+make[2]: Leaving directory '/cache/src/libtasn1-4.19.0'
+make[1]: Leaving directory '/cache/src/libtasn1-4.19.0'
+libgpg-error/libgcrypt/libtasn1 installed in /opt/bb10-wpe
+-rw-r--r-- 1 root root 1.6M Dec 12 11:03 /opt/bb10-wpe/lib/libgcrypt.a
+-rw-r--r-- 1 root root 188K Dec 12 10:50 /opt/bb10-wpe/lib/libgpg-error.a
+-rw-r--r-- 1 root root  94K Dec 12 11:09 /opt/bb10-wpe/lib/libtasn1.a

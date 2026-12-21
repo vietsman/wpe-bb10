@@ -1,0 +1,179 @@
+-- The C compiler identification is Clang 19.1.7
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /opt/bb10-cxx20/bin/bb10-clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Build type is 'Release'
+-- Performing Test BROTLI_EMSCRIPTEN
+-- Performing Test BROTLI_EMSCRIPTEN - Failed
+-- Compiler is not EMSCRIPTEN
+-- Looking for log2
+-- Looking for log2 - found
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /cache/build/brotli
+[1/36] Building C object CMakeFiles/brotlicommon.dir/c/common/context.c.o
+[2/36] Building C object CMakeFiles/brotlicommon.dir/c/common/constants.c.o
+[3/36] Building C object CMakeFiles/brotlicommon.dir/c/common/platform.c.o
+[4/36] Building C object CMakeFiles/brotlicommon.dir/c/common/shared_dictionary.c.o
+[5/36] Building C object CMakeFiles/brotlidec.dir/c/dec/bit_reader.c.o
+[6/36] Building C object CMakeFiles/brotlicommon.dir/c/common/transform.c.o
+[7/36] Building C object CMakeFiles/brotlicommon.dir/c/common/dictionary.c.o
+[8/36] Linking C static library libbrotlicommon.a
+[9/36] Building C object CMakeFiles/brotlidec.dir/c/dec/state.c.o
+[10/36] Building C object CMakeFiles/brotlidec.dir/c/dec/huffman.c.o
+[11/36] Building C object CMakeFiles/brotlienc.dir/c/enc/bit_cost.c.o
+[12/36] Building C object CMakeFiles/brotlidec.dir/c/dec/decode.c.o
+[13/36] Building C object CMakeFiles/brotlienc.dir/c/enc/backward_references_hq.c.o
+[14/36] Building C object CMakeFiles/brotlienc.dir/c/enc/cluster.c.o
+[15/36] Building C object CMakeFiles/brotlienc.dir/c/enc/brotli_bit_stream.c.o
+[16/36] Building C object CMakeFiles/brotlienc.dir/c/enc/block_splitter.c.o
+[17/36] Building C object CMakeFiles/brotlienc.dir/c/enc/command.c.o
+[18/36] Building C object CMakeFiles/brotlienc.dir/c/enc/compound_dictionary.c.o
+[19/36] Building C object CMakeFiles/brotlienc.dir/c/enc/dictionary_hash.c.o
+[20/36] Building C object CMakeFiles/brotlienc.dir/c/enc/encode.c.o
+[21/36] Building C object CMakeFiles/brotlienc.dir/c/enc/compress_fragment.c.o
+[22/36] Building C object CMakeFiles/brotlienc.dir/c/enc/compress_fragment_two_pass.c.o
+[23/36] Building C object CMakeFiles/brotlienc.dir/c/enc/entropy_encode.c.o
+[24/36] Building C object CMakeFiles/brotlienc.dir/c/enc/fast_log.c.o
+[25/36] Building C object CMakeFiles/brotlienc.dir/c/enc/encoder_dict.c.o
+[26/36] Building C object CMakeFiles/brotlienc.dir/c/enc/literal_cost.c.o
+[27/36] Building C object CMakeFiles/brotlienc.dir/c/enc/memory.c.o
+[28/36] Building C object CMakeFiles/brotlienc.dir/c/enc/histogram.c.o
+[29/36] Building C object CMakeFiles/brotlienc.dir/c/enc/utf8_util.c.o
+[30/36] Linking C static library libbrotlidec.a
+[31/36] Building C object CMakeFiles/brotlienc.dir/c/enc/static_dict.c.o
+[32/36] Building C object CMakeFiles/brotlienc.dir/c/enc/metablock.c.o
+[33/36] Building C object CMakeFiles/brotli.dir/c/tools/brotli.c.o
+[34/36] Building C object CMakeFiles/brotlienc.dir/c/enc/backward_references.c.o
+[35/36] Linking C static library libbrotlienc.a
+[36/36] Linking C executable brotli
+-- Install configuration: "Release"
+-- Installing: /opt/bb10-wpe/bin/brotli
+-- Installing: /opt/bb10-wpe/lib/libbrotlienc.a
+-- Installing: /opt/bb10-wpe/lib/libbrotlidec.a
+-- Installing: /opt/bb10-wpe/lib/libbrotlicommon.a
+-- Installing: /opt/bb10-wpe/include/brotli
+-- Installing: /opt/bb10-wpe/include/brotli/shared_dictionary.h
+-- Installing: /opt/bb10-wpe/include/brotli/port.h
+-- Installing: /opt/bb10-wpe/include/brotli/types.h
+-- Installing: /opt/bb10-wpe/include/brotli/encode.h
+-- Installing: /opt/bb10-wpe/include/brotli/decode.h
+-- Installing: /opt/bb10-wpe/lib/pkgconfig/libbrotlicommon.pc
+-- Installing: /opt/bb10-wpe/lib/pkgconfig/libbrotlidec.pc
+-- Installing: /opt/bb10-wpe/lib/pkgconfig/libbrotlienc.pc
+CMake Deprecation Warning at CMakeLists.txt:10 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- The C compiler identification is Clang 19.1.7
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /opt/bb10-cxx20/bin/bb10-clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/bb10-cxx20/bin/bb10-clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'libbrotlidec'
+--   Package 'libbrotlidec', required by 'virtual:world', not found
+-- Found BrotliDec: /opt/bb10-wpe/include (found version "")
+-- Checking for module 'libbrotlienc'
+--   Package 'libbrotlienc', required by 'virtual:world', not found
+-- Found BrotliEnc: /opt/bb10-wpe/include (found version "")
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /cache/build/woff2
+[1/23] Building CXX object CMakeFiles/woff2common.dir/src/table_tags.cc.o
+[2/23] Building CXX object CMakeFiles/woff2common.dir/src/woff2_common.cc.o
+[3/23] Building CXX object CMakeFiles/woff2dec.dir/src/woff2_out.cc.o
+[4/23] Building CXX object CMakeFiles/woff2common.dir/src/variable_length.cc.o
+[5/23] Linking CXX static library libwoff2common.a
+[6/23] Building CXX object CMakeFiles/woff2enc.dir/src/glyph.cc.o
+[7/23] Building CXX object CMakeFiles/woff2enc.dir/src/normalize.cc.o
+[8/23] Building CXX object CMakeFiles/woff2enc.dir/src/font.cc.o
+[9/23] Building CXX object CMakeFiles/woff2dec.dir/src/woff2_dec.cc.o
+/cache/src/woff2-1.0.2/src/woff2_dec.cc:1184:19: warning: format specifies type 'unsigned long' but the argument has type 'size_t' (aka 'unsigned int') [-Wformat]
+ 1182 |     fprintf(stderr, "offset fail; src_offset %" PRIu64 " length %lu "
+      |                                                                 ~~~
+      |                                                                 %zu
+ 1183 |       "dst_offset %" PRIu64 "\n",
+ 1184 |       src_offset, length, dst_offset);
+      |                   ^~~~~~
+1 warning generated.
+[10/23] Linking CXX static library libwoff2dec.a
+[11/23] Building CXX object CMakeFiles/woff2_decompress.dir/src/woff2_decompress.cc.o
+[12/23] Building CXX object CMakeFiles/woff2enc.dir/src/transform.cc.o
+[13/23] Building CXX object CMakeFiles/woff2enc.dir/src/woff2_enc.cc.o
+[14/23] Linking CXX static library libwoff2enc.a
+[15/23] Building CXX object CMakeFiles/woff2_compress.dir/src/woff2_compress.cc.o
+[16/23] Building CXX object CMakeFiles/convert_woff2ttf_fuzzer.dir/src/convert_woff2ttf_fuzzer.cc.o
+[17/23] Linking CXX executable woff2_decompress
+FAILED: woff2_decompress 
+: && /opt/bb10-cxx20/bin/bb10-clang++ -O3 -DNDEBUG  CMakeFiles/woff2_decompress.dir/src/woff2_decompress.cc.o -o woff2_decompress  -Wl,-rpath,:::  libwoff2dec.a  libwoff2common.a  /opt/bb10-wpe/lib/libbrotlidec.a && :
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(decode.c.o): in function `BrotliDecoderAttachDictionary':
+decode.c:(.text+0x190): undefined reference to `BrotliSharedDictionaryAttach'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(decode.c.o): in function `BrotliDecoderDecompressStream':
+decode.c:(.text+0x19c8): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: decode.c:(.text+0x19cc): undefined reference to `_kBrotliContextLookupTable'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(decode.c.o): in function `ProcessCommands':
+decode.c:(.text+0x42e0): undefined reference to `BrotliTransformDictionaryWord'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(decode.c.o): in function `SafeProcessCommands':
+decode.c:(.text+0x51e8): undefined reference to `BrotliTransformDictionaryWord'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(decode.c.o): in function `SafeDecodeCommandBlockSwitch':
+decode.c:(.text+0x5a10): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(decode.c.o): in function `DecodeCommandBlockSwitch':
+decode.c:(.text+0x5c78): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(decode.c.o): in function `SafeDecodeDistanceBlockSwitch':
+decode.c:(.text+0x5fe8): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(decode.c.o): in function `DecodeDistanceBlockSwitch':
+decode.c:(.text+0x625c): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(decode.c.o): in function `SafeDecodeLiteralBlockSwitch':
+decode.c:(.text+0x6618): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: decode.c:(.text+0x661c): undefined reference to `_kBrotliContextLookupTable'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(decode.c.o): in function `DecodeLiteralBlockSwitch':
+decode.c:(.text+0x68c8): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: decode.c:(.text+0x68cc): undefined reference to `_kBrotliContextLookupTable'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(state.c.o): in function `BrotliDecoderStateInit':
+state.c:(.text+0x100): undefined reference to `BrotliSharedDictionaryCreateInstance'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: state.c:(.text+0x140): undefined reference to `BrotliDefaultFreeFunc'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: state.c:(.text+0x144): undefined reference to `BrotliDefaultAllocFunc'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlidec.a(state.c.o): in function `BrotliDecoderStateCleanup':
+state.c:(.text+0x2f4): undefined reference to `BrotliSharedDictionaryDestroyInstance'
+[18/23] Building CXX object CMakeFiles/convert_woff2ttf_fuzzer_new_entry.dir/src/convert_woff2ttf_fuzzer_new_entry.cc.o
+[19/23] Linking CXX executable woff2_compress
+FAILED: woff2_compress 
+: && /opt/bb10-cxx20/bin/bb10-clang++ -O3 -DNDEBUG  CMakeFiles/woff2_compress.dir/src/woff2_compress.cc.o -o woff2_compress  -Wl,-rpath,:::  libwoff2enc.a  libwoff2common.a  /opt/bb10-wpe/lib/libbrotlienc.a && :
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlienc.a(encode.c.o): in function `EncodeData':
+encode.c:(.text+0x4a1c): undefined reference to `_kBrotliContextLookupTable'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlienc.a(encode.c.o): in function `DecideOverLiteralContextModeling':
+encode.c:(.text+0x7168): undefined reference to `_kBrotliContextLookupTable'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlienc.a(encoder_dict.c.o): in function `BrotliInitSharedEncoderDictionary':
+encoder_dict.c:(.text+0x44): undefined reference to `BrotliGetDictionary'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: encoder_dict.c:(.text+0x4c): undefined reference to `BrotliGetTransforms'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlienc.a(memory.c.o): in function `BrotliInitMemoryManager':
+memory.c:(.text+0x30): undefined reference to `BrotliDefaultFreeFunc'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: memory.c:(.text+0x34): undefined reference to `BrotliDefaultAllocFunc'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlienc.a(brotli_bit_stream.c.o): in function `BrotliStoreMetaBlock':
+brotli_bit_stream.c:(.text+0x26e0): undefined reference to `_kBrotliContextLookupTable'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: brotli_bit_stream.c:(.text+0x26f4): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: brotli_bit_stream.c:(.text+0x26f8): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: brotli_bit_stream.c:(.text+0x26fc): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlienc.a(brotli_bit_stream.c.o): in function `BuildAndStoreBlockSwitchEntropyCodes':
+brotli_bit_stream.c:(.text+0x2d98): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: brotli_bit_stream.c:(.text+0x2d9c): undefined reference to `_kBrotliPrefixCodeRanges'
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlienc.a(brotli_bit_stream.c.o):brotli_bit_stream.c:(.text+0x3d64): more undefined references to `_kBrotliPrefixCodeRanges' follow
+/opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-ld: /opt/bb10-wpe/lib/libbrotlienc.a(histogram.c.o): in function `BrotliBuildHistogramsWithContext':
+histogram.c:(.text+0x378): undefined reference to `_kBrotliContextLookupTable'
+[20/23] Building CXX object CMakeFiles/woff2_info.dir/src/woff2_info.cc.o
+ninja: build stopped: subcommand failed.
