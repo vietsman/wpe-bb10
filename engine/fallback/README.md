@@ -22,6 +22,7 @@ newer change does not present on screen.
 | `start-engine.sh` | full engine environment and startup (the exact fallback env) |
 | `app-script.txt` | the debug test app script that reproduces the render |
 | `AcceleratedSurface.h/.cpp` | the WebProcess sources of this configuration |
+| `WPEDisplayBB10.cpp` | declares the preferred SHM buffer formats (ARGB8888/XRGB8888) - without it the WebProcess bitmap stays white |
 
 ## Reproduce
 

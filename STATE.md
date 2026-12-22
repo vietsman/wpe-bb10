@@ -348,3 +348,29 @@ FBO but the window presentation is still wrong (white/black).
   win color, view create, sleep, view load, sleep.
 - Lesson: injected taps must be aimed at the app grid (swipe up then left),
   not at the active-frames cards.
+
+### Direct-render bisect (2026-12-22)
+- New direct target (pbuffer + own FBO + RGBA readback + Screen post):
+  pbuffer/fbo/post all succeed (post rc=0) but only ONE frame is ever
+  produced; the compositor stops after the first sendFrame.
+- Bisect: with sendFrame reduced to a bare eglSwapBuffers (+frame counter)
+  still only one frame - the stall is not caused by the readback code.
+- CSS animations and JS intervals do not produce further frames in direct
+  mode (they do in the SHM path).
+- Build-config delta found: current build has ENABLE_GPU_PROCESS=OFF while
+  scripts/build-wpe-dfg.sh specifies ON. A reconfigured rebuild is the next
+  experiment (long native build).
+- Working fallback unchanged and verified: SHM path + sendFrame readback
+  (engine/fallback/, capture in docs/evidence/).
+
+### Root cause found: preferred buffer formats (2026-12-22)
+- The remote build tree (still on the old build host) was compared with the
+  local tree: 9 files differ. CMake caches are identical (GPU_PROCESS=OFF in
+  both) - the configuration was never the difference.
+- Bisect: restoring WPEDisplayBB10.cpp (get_preferred_buffer_formats:
+  ARGB8888/XRGB8888) makes the WebProcess bitmap contain the page
+  (center 0,170,0 green instead of white). The local tree had removed it.
+- The SHM presentation path then works: the engine produces correct frames.
+- Direct rendering still posts black (its readback to the Screen buffer);
+  it is opt-in and the SHM path is the verified default.
+- Saved in engine/fallback with WPEDisplayBB10.cpp included.
