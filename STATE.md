@@ -483,3 +483,37 @@ restored to the verified fallback configuration.
   roles sharing one process.
 - Next steps: identify the blocking sync message pair, or move the UI's
   message handling off the deadlocked thread.
+
+### In-process prototype: same abort (2026-12-22)
+- Launcher args fixed (program name as argv[0], argc=3): the in-process
+  WebProcess now completes initialization.
+- A second in-process WebProcess is launched for the page (two instances in
+  one process - process-wide state conflict remains).
+- At page load the whole process aborts: SIGABRT signal 6 at ip ...668 -
+  the same aborting function as the standalone WebProcess crash. Core:
+  /var/log/bb10-engine.core.
+- Conclusion: the intermittent abort is the single blocker for both the
+  multi-process and in-process designs; in-process additionally needs the
+  duplicate-instance conflict resolved.
+
+### Abort stack decoded (2026-12-22)
+- Added a fatal-signal handler (SA_SIGINFO, ARM_GET_REGIP/REGSP) that prints
+  the pc and raw stack words; deployed and reproduced in-process.
+- Crash: pc=0x171a668 sp=0x7ffd1cac. Stack code words: a JIT-generated code
+  return address (0x7eea0bf, Thumb) and 0x25109d1 (Thumb), which resolves
+  into JSC's JIT compiler (JIT::emit_op_switch_imm or
+  JIT::compileSetupFrame - adjacent functions, base matching ambiguous
+  between two 64KB candidates). Two further words resolve in the library.
+- First hard evidence tying the intermittent abort to JSC/JIT.
+- Next: dump more stack words to fix the base uniquely, and run repeated
+  JIT-disabled trials to confirm.
+
+### reddit.com homepage RENDERED by WPE (2026-12-22)
+- Capture: engine/docs/evidence/reddit-home-rendered.png - the reddit
+  homepage (logo, search, Sign Up/Log In, Popular Communities) drawn by the
+  engine on bb10wireless through the shared-memory path.
+- Configuration: plain engine (start-engine-wireless env), debug test app in
+  the foreground, script: win color, view create, sleep, view load reddit.
+- Direct (zero-copy) rendering remains opt-in and does not present; the
+  in-process prototype initializes and runs but its WebProcess run loop
+  exits and finalizes shared platform state.
