@@ -416,3 +416,60 @@ one working direct-era build; its direct target code matches the current one.
   (BB10_SHM_READBACK=1, shared-memory path, direct rendering opt-in),
   WPEWebProcess alive.
 - Phones deployed: bb10old, bb10webkit, bb10wireless.
+
+### Research: stock BB10 WebKit presentation (2026-12-22)
+- work/WebKit-BB10 (stock port): accelerated presentation is plain
+  eglSwapBuffers (Source/WebCore/platform/graphics/surfaces/egl/EGLSurface.cpp
+  line 99); no screen_post_window, no frame-display handshake.
+- Why the stock approach does not transfer: the stock browser is
+  WebKit1-style - rendering happens in the app process, so the EGL window
+  surface belongs to the app's own Screen window. Our WebKit2 split has the
+  WebProcess create its own child window in the app's group, and on this
+  driver that window never receives a painted frame (one empty frame only,
+  in every presentation mode).
+- No frame_displayed / buffer-release handshake exists in the BB10 platform
+  files; the direct stall is still unexplained.
+
+### Direct rendering: root cause of the stall (2026-12-22)
+- Rewrote the direct target to never touch EGL/context state (render into
+  our own FBO on the compositor's context, like the working SHM target).
+  Result unchanged: exactly one (unpainted, white) frame.
+- Code trace: after rendering, the WebProcess compositor waits for the
+  buffer release that the UI process sends back after displaying the frame
+  (wpe_view_buffer_released -> next frame). The SHM path has that round
+  trip; the direct path bypasses the UI process, so no release ever comes
+  and the compositor parks after frame 1.
+- Conclusion: direct rendering (WebProcess owns the window) cannot work in
+  this WebKit2 architecture without the UI-process round trip. The SHM path
+  is the correct design here; it visibly renders pages (reddit capture).
+
+### Direct rendering: final design conclusion (2026-12-22)
+Three independent platform limits make zero-copy direct rendering impossible
+on BB10:
+1. A Screen window is a process-local handle - the app and the WebProcess
+   cannot share one window.
+2. Cross-process GPU buffer sharing is unavailable (eglShareImageQNX handles
+   do not cross processes; no DMA-BUF).
+3. The Adreno driver does not present a WebProcess-owned Screen window via
+   eglSwapBuffers/eglPostSubBufferNV, and posting the EGL buffer from the
+   WebProcess corrupts the driver heap.
+Therefore pixels must cross a process boundary (a copy), and the
+shared-memory design (WebProcess renders FBO -> readback -> UI process copies
+into the Screen window and posts) is the optimal BB10 design. A hybrid
+(keep the SHM flow, also post from a WebProcess window) was built but rejected
+as counterproductive - it keeps the copy and adds complexity. The tree is
+restored to the verified fallback configuration.
+
+### Single-process merge: feasibility analysis (2026-12-22)
+- WebKit 2.54 has no in-process WebProcess mode (only shared/multiple
+  WebProcess process models). WebProcessMain -> AuxiliaryProcessMain calls
+  setAuxiliaryProcessType(), InitializeWebKit2(), then RunLoop::run().
+- Blockers for merging into the UI process: process-wide role flags
+  (isInWebProcess() checks drive UI-process code paths), a shared RunLoop
+  singleton, double InitializeWebKit2(), signal handlers and JSC VM setup.
+  The build also keeps WebProcess as a separate executable target that would
+  need to be linked into the UI library.
+- This is a fork-level project, not a config change. Direction accepted by
+  the user; prototype would start by linking the WebProcess objects into
+  libWPEWebKit and running AuxiliaryProcessMain on a thread behind an env
+  flag (BB10_INPROCESS_WEB), then resolving role-flag conflicts.
