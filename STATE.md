@@ -517,3 +517,43 @@ restored to the verified fallback configuration.
 - Direct (zero-copy) rendering remains opt-in and does not present; the
   in-process prototype initializes and runs but its WebProcess run loop
   exits and finalizes shared platform state.
+
+### 3-in-1 in-process attempt (2026-12-22)
+- Launcher generalized: Web and Network auxiliary processes both run
+  in-process (entries WebProcessMain / NetworkProcessMain, exported from
+  libWPEWebKit).
+- Fixed a real bug: forcing the child socket to fd 3 clobbered an existing
+  IPC fd of the host process (killed it mid-write). The actual fd is now
+  passed in argv.
+- Result: both processes launch in-process (network thread enters, web
+  initializes) but the process aborts (SIGABRT) right after the web
+  process's initializeAuxiliaryProcess - the shared process-wide state
+  conflict between two auxiliary processes in one process.
+- Standalone single-process (web only) remains stable; the app context
+  aborts earlier. Zero-copy direct rendering is still not achieved.
+
+### In-process redesign: assertions resolved, IPC not yet integrated (2026-12-22)
+- Assert-enabled build named the aborts: "!isInAuxiliaryProcess()" (only one
+  auxiliary process per process) and "isUIThread()" (WebProcess init must run
+  on the main thread).
+- Redesign: launch synchronously on the main thread; deliver the UI socket
+  first; let the WebProcess run its RunLoop NESTED inside the host's GLib main
+  loop (GLib supports recursive main loops). The UI watchdog that crashes
+  when the in-process WebProcess cannot exit is guarded.
+- Result: engine and WebProcess coexist, main loop nests, engine stays
+  responsive - but page loads do not reach the WebProcess (progress 0.0,
+  zero frames). IPC dispatch between the roles is the remaining gap.
+- Network process stays separate (one auxiliary process per process).
+
+### In-process integration status (2026-12-22, latest)
+- Assertion `m_processes.containsIf(...)` resolved: launch handoff deferred to a
+  main-loop idle after the pool registers the proxy.
+- `AuxiliaryProcessProxy::didFinishLaunching` asserts now pass
+  (hasConnection=0, mainRunLoop=1).
+- The WebProcess RunLoop runs nested inside the engine's GLib main loop; the
+  engine stays responsive during it.
+- Remaining: page loads still produce no frames in-process (IPC between the
+  two roles is initialized but the page never renders); view gets created and
+  loadURL accepted.
+- Prototype sources kept in engine/inprocess/ (launcher, AuxiliaryProcessMain,
+  AuxiliaryProcessProxy).

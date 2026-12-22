@@ -64,6 +64,7 @@
 
 namespace WebKit {
 int WebProcessMain(int, char**);
+int NetworkProcessMain(int, char**);
 
 
 #if OS(LINUX)
@@ -181,25 +182,81 @@ void ProcessLauncher::launchProcess()
     }
 #endif
 #if OS(QNX)
-    if (getenv("BB10_INPROCESS_WEB") && m_launchOptions.processType == ProcessLauncher::ProcessType::Web) {
-        // Prototype: run the WebProcess inside the UI process on a thread.
-        // The WebProcess entry is part of libWPEWebKit (WebProcessMain) and
-        // parses the socket fd from argv; on QNX the child fd is 3.
-        static char identifierBuffer[32] = { 0 };
-        static char socketBuffer[8] = { 0 };
-        snprintf(identifierBuffer, sizeof identifierBuffer, "%s", processIdentifier.get());
-        snprintf(socketBuffer, sizeof socketBuffer, "%d", qnxSocketFD);
-        dup2(webkitSocketPair.client.value(), qnxSocketFD);
-        static char* inProcessArgv[3] = { identifierBuffer, socketBuffer, nullptr };
-        g_thread_unref(g_thread_new("inprocess-web", [](gpointer) -> gpointer {
-            WebKit::WebProcessMain(2, inProcessArgv);
-            return nullptr;
-        }, nullptr));
-        m_processID = getpid();
-        RunLoop::mainSingleton().dispatch([protectedThis = protect(*this), this, serverSocket = WTF::move(webkitSocketPair.server)] mutable {
-            didFinishLaunchingProcess(m_processID, IPC::Connection::Identifier { WTF::move(serverSocket) });
-        });
-        return;
+    if (getenv("BB10_INPROCESS_WEB")) {
+        // Prototype: run the auxiliary processes inside the UI process on
+        // threads (Web and Network), so the whole engine is one process.
+        // The entries are part of libWPEWebKit and parse the socket fd from
+        // argv; on QNX the child fd is 3.
+        int (*entry)(int, char**) = nullptr;
+        const char* label = nullptr;
+        switch (m_launchOptions.processType) {
+        case ProcessLauncher::ProcessType::Web:
+            entry = WebKit::WebProcessMain;
+            label = "web";
+            break;
+        case ProcessLauncher::ProcessType::Network:
+            // Only one auxiliary process can live in a host process
+            // (isInAuxiliaryProcess assertion), so Network is opt-in too.
+            if (getenv("BB10_INPROCESS_NET")) {
+                entry = WebKit::NetworkProcessMain;
+                label = "network";
+            }
+            break;
+        default:
+            break;
+        }
+        if (entry) {
+            struct InProcessLaunch {
+                int (*entry)(int, char**);
+                int slot;
+            };
+            static char programBuffer[2][20] = { "WPEWebProcess", "WPENetworkProcess" };
+            static char identifierBuffer[32] = { 0 };
+            static char socketBuffer[8] = { 0 };
+            static char* inProcessArgv[2][4] = {
+                { programBuffer[0], identifierBuffer, socketBuffer, nullptr },
+                { programBuffer[1], identifierBuffer, socketBuffer, nullptr },
+            };
+            static InProcessLaunch launches[2];
+            int launchSlot = !strcmp(label, "network") ? 1 : 0;
+            launches[launchSlot].entry = entry;
+            launches[launchSlot].slot = launchSlot;
+            snprintf(identifierBuffer, sizeof identifierBuffer, "%s", processIdentifier.get());
+            // In-process the child fd cannot be remapped to 3: fd 3 may be
+            // in use by an existing IPC connection of this process.
+            snprintf(socketBuffer, sizeof socketBuffer, "%d", webkitSocketPair.client.value());
+            fprintf(stderr, "inprocess-%s: launch request id=%s\n", label, identifierBuffer);
+            // Runs on the caller's thread (the main thread): WebKit asserts
+            // the WebProcess initializes on the UI thread. The UI gets the
+            // socket first; the WebProcess then nests its run loop inside the
+            // host's main loop.
+            // The pool registers the proxy after launchProcess returns, so
+            // both the launch handoff and the WebProcess entry are deferred to
+            // the main loop; the entry's run loop then nests inside it on the
+            // main thread (WebKit asserts the auxiliary process initializes
+            // on the UI thread).
+            struct InProcessStart {
+                int (*entry)(int, char**);
+                int slot;
+                pid_t processID;
+                IPC::Connection::Identifier serverSocket;
+                ProcessLauncher* launcher;
+            };
+            m_processID = getpid();
+            auto* start = new InProcessStart { entry, launchSlot, m_processID,
+                IPC::Connection::Identifier { WTF::move(webkitSocketPair.server) }, this };
+            g_idle_add_full(G_PRIORITY_DEFAULT, [](gpointer data) -> gboolean {
+                auto* start = static_cast<InProcessStart*>(data);
+                start->launcher->didFinishLaunchingProcess(start->processID, WTF::move(start->serverSocket));
+                int rc = start->entry(3, inProcessArgv[start->slot]);
+                fprintf(stderr, "inprocess: idle entry returned rc=%d\n", rc);
+                delete start;
+                return G_SOURCE_REMOVE;
+            }, start, nullptr);
+            return;
+            m_processID = getpid();
+            return;
+        }
     }
 #endif
 #if USE(LIBWPE) && !ENABLE(BUBBLEWRAP_SANDBOX)

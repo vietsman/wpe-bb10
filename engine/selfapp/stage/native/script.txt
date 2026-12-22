@@ -1,0 +1,5 @@
+sleep 3000
+view create
+sleep 500
+view load https://www.reddit.com/
+sleep 2500

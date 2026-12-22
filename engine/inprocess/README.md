@@ -19,3 +19,12 @@ deadlocks: the main thread sits in REPLY to io-pkt while another thread
 waits on a condvar; the engine HTTP server stops responding. This matches
 the predicted conflicts (process-wide role flags, shared run loop, double
 InitializeWebKit2). Next steps would be to resolve those one by one.
+
+## Update (2026-12-22, later)
+- The launcher now covers Web AND Network processes (3-in-1), passes the
+  real socket fd (forcing fd 3 clobbered the host's own IPC connection),
+  skips the WebProcess prewarm and guards platformFinalize in-process.
+- State: both auxiliary processes launch in-process, but the combined
+  process aborts (SIGABRT) right after the web process's
+  initializeAuxiliaryProcess. An assert-enabled Debug build is being
+  produced to capture the exact assertion message.
