@@ -557,3 +557,16 @@ restored to the verified fallback configuration.
   loadURL accepted.
 - Prototype sources kept in engine/inprocess/ (launcher, AuxiliaryProcessMain,
   AuxiliaryProcessProxy).
+
+### In-process: sync-IPC same-thread deadlock (2026-12-22)
+- After fixing the fd lifetime (dup the socket for the embedded process) the
+  embedded WebProcess receives InitializeWebProcess.
+- Next: it sends a SYNCHRONOUS IPC request WebProcessProxy_GetNetworkProcessConnection
+  to the UI process. In-process both roles share the main thread, so the
+  thread waits for a reply it is itself supposed to produce. The first
+  request got a reply (the wait loop dispatched it), the second does not.
+- Two ways past it:
+  1. Mark the UI-served sync messages as dispatchable while waiting for a
+     sync reply (IPC generator attribute), or
+  2. Register the UI-side handler on the IPC receive WorkQueue so another
+     thread can produce the reply.
