@@ -473,3 +473,13 @@ restored to the verified fallback configuration.
   the user; prototype would start by linking the WebProcess objects into
   libWPEWebKit and running AuxiliaryProcessMain on a thread behind an env
   flag (BB10_INPROCESS_WEB), then resolving role-flag conflicts.
+
+### In-process prototype progress (2026-12-22)
+- WebProcessMain runs in-process and completes every init stage
+  (platformInitialize, parseCommandLine, InitializeWebKit2,
+  initializeAuxiliaryProcess) and enters RunLoop::run.
+- The UI process stays responsive until the first page load, then the main
+  thread deadlocks (REPLY wait) - a synchronous IPC cycle between the two
+  roles sharing one process.
+- Next steps: identify the blocking sync message pair, or move the UI's
+  message handling off the deadlocked thread.
