@@ -374,3 +374,45 @@ FBO but the window presentation is still wrong (white/black).
 - Direct rendering still posts black (its readback to the Screen buffer);
   it is opt-in and the SHM path is the verified default.
 - Saved in engine/fallback with WPEDisplayBB10.cpp included.
+
+### Direct rendering - investigation conclusion (2026-12-22)
+Exhausted the reasonable causes for "only one (empty) frame in direct mode":
+- not the presentation code (bare eglSwapBuffers stalls the same way)
+- not the EGL surface type (window surface vs pbuffer)
+- not WPEViewBB10's buffer-release rework (remote/old version behaves the same)
+- not page visibility (document.visibilityState = visible)
+- not damage suppression (removed, no change)
+- not the build configuration (remote and local CMake caches identical)
+The direct target posts to the Screen window successfully (rc=0) but the
+compositor never produces a second frame, so nothing can be presented.
+Status: direct rendering stays opt-in (BB10_DIRECT=1) and does not present;
+the shared-memory path is the verified working configuration and is what the
+phones run. The remote build tree (old build host) is the reference for the
+one working direct-era build; its direct target code matches the current one.
+
+### Self-contained test app (2026-12-22)
+- New package io.github.browser10.selfapp ("Browser10 Self"), one .bar (133 MB)
+  with the engine library, WPEWebProcess/WPENetworkProcess, injected bundle,
+  ICU, fonts and certificates inside the app package.
+- Architecture: app (Screen/BPS, browser.c) on the main thread; the engine
+  service (engine-service.cpp built as libbb10engine.so with
+  -Dmain=engine_main, extern "C") loaded in-process on a worker thread.
+- Self-location uses QNX _cmdname() (no /apps scanning); the EGL .so.2 names
+  are provided from $HOME/.bb10lib at runtime; HOME/TMPDIR derive from the
+  package path under /accounts/1000/appdata.
+- Verified on bb10wireless: app launches, spawns its own bundled
+  WPENetworkProcess, engine listens, script creates a view and loads
+  whatismybrowser.com. Remaining failure: the intermittent WPEWebProcess
+  abort (same open bug as the shell deployment).
+- Build: engine/selfapp/build.sh (native compile in bb10-wpe-build, package
+  with blackberry-nativepackager in bb10-wpe-dev).
+
+### reddit.com VISIBLY RENDERED (2026-12-22)
+- Capture: engine/docs/evidence/reddit-rendered.png (bb10wireless, the
+  debug test app in the foreground, shared-memory presentation path).
+- The page shows the reddit header (logo, Search Reddit, Log In, menu),
+  a r/CATHELP post and an ad - real content, not a placeholder.
+- Configuration: master debug build (live knobs), default modes
+  (BB10_SHM_READBACK=1, shared-memory path, direct rendering opt-in),
+  WPEWebProcess alive.
+- Phones deployed: bb10old, bb10webkit, bb10wireless.
