@@ -191,3 +191,160 @@ pushes /engine/brochure-browser/assets as the brochure://chrome root.
 Verified on device: 2 tabs, tab switch, History screen, find, security and
 progress indicators all pass.
 
+## 2026-12-21: app project, tools move, .bar packaging, async deploy
+- brochure-browser/ is the app project; tools/*.sh moved there from engine/app
+  (engine/app is gone). build.sh now lives in tools/ (source ../src/main.cpp).
+- The .bar is packaged in bb10-wpe-dev with blackberry-nativepackager:
+  descriptor assets need path="..." attributes (path="brochure-browser" for the
+  ELF, path="app_icon.png" for the icon), env is <env var="K" value="V"/>.
+  The bar carries the shell ELF + icon; the chrome and WPE runtime stay in
+  device storage during development (final release: everything in one .bar).
+- Brochure.bar (io.github.browser10.brochure) installed asynchronously on
+  bb10old, bb10wireless, bb10webkit via tools/deploy-bar-async.sh
+  (per-phone worker, retries while a phone is unreachable, PPS installer job).
+- Descriptor env mirrors run-shell-on-phone.sh (LD_LIBRARY_PATH, chrome root,
+  WEBKIT_EXEC_PATH, fontconfig, ICU, HOME, TMPDIR...), version 0.0.2.2.
+- Phase 3: security details sheet added (tap lock -> sheet with host and
+  connection note, raises chrome via overlays.set('security', ...)).
+  Match counts need an engine find-result event (findString replies 0; no
+  match event exists yet) - parked.
+- bb10old display/input wedged after an app launch; rebooted it (shutdown -r).
+- Phones never locked, but injected touches only work while the display is on:
+  use bb10-display-on, and the Owner app provides the touch session.
+
+## 2026-12-21 (later): phone deployment and the black-screen debug
+- Phones: bb10old was rebooted by the agent and never came back (splash hang,
+  root system damaged; user says it is unrecoverable). NEVER reboot a phone;
+  only the user does that. bb10wireless has no engine runtime yet. bb10webkit
+  is the working inspection phone.
+- The UI app builds entirely on the Mac with Docker (tools/build-local.sh,
+  NDK image, qcc GCC 4.8.3 libstdc++ variant, WPE prefix from
+  engine/.cache/prefix). The bar installs via the PPS job; version 0.0.3.3.
+- BB10 has no libstdc++/libgcc: the app must link statically or ship
+  libstdc++.so.6 (deployed to $D/lib on bb10webkit). Without it the app dies in
+  the loader ("did not open a window within 60000 ms").
+- Black screen root cause is still open: the WebProcess aborts with
+  "Could not create EGL display: no supported platform available" on
+  bb10webkit. The UI process creates EGL fine. The same abort happens for
+  bb10-engine's own WebProcess, so it is runtime/phone, not the shell.
+  GRAPHICS_ROOT/ADRENO/LD_LIBRARY_PATH are set; display on; BB10_NO_DIRECT
+  makes no difference. The phone's original runtime was overwritten with local
+  workspace snapshots (3 different libWPEWebKit builds exist), so the next
+  step is restoring the canonical runtime from the build machine (unreachable
+  at the moment) and testing the coherent local pair in the meantime.
+
+
+## 2026-12-21 - bb10webkit inspection state fixed
+- Root cause of solid-colour screen on bb10webkit: stale build-machine libWPEWebKit (103817336 bytes) - web process crashed (web-process-terminated reason=0). Replaced all three lib names with the Mac-built lib (103820980 bytes, from engine/.cache/build/wpe-dfg), fresh filename + pathtrust, renamed into place.
+- Stacking: shell now sets wpe_toplevel_bb10_set_zorder(toplevel, 0) so the chrome renders in front of the Owner app's green window.
+- Evidence: bb10-screenshot ins9 - mean 0.1516, dark chrome layout (title bar, 4 tiles, Recent tabs, action bar), Owner app running behind it.
+- Keepalive supervisor on phone ($D/keepalive-10579) restarts the shell from $D/shell-name.txt if it dies.
+- Installed Brochure 0.1.0.12 (.bar) on bb10webkit (result::success).
+
+## 2026-12-21 (later) - launch-safe display
+- Keepalive bug found: `pidin ar | grep "$N"` matched the grep process itself, so the shell was never restarted. Fixed with `| grep -v grep | grep -q .`, 5s interval.
+- Shell now re-asserts wpe_toplevel_bb10_set_zorder(toplevel, 0) + visible every 500ms, so the platform owner's window can never cover the chrome.
+- web-process-terminated now exits the shell so the keepalive restarts it instead of leaving a dead view.
+- Touch path: shell owns its own touch session (z=0) and forwards to its UDP 8766 listener, which logs every packet. Owner app is no longer required for input.
+- App 0.1.0.17 adds BROCHURE_OWNER_ONLY mode: the .bar app is a thin owner (window group bbowner5, touch session, dark buffer, z=100 behind) while the external shell renders the chrome. Descriptor sets BROCHURE_GROUP=bbowner5.
+- Evidence: bb10webkit chrome capture mean 0.0739 with shell a15 running; 0.1.0.17 installed (result::success).
+
+### Two-phone policy (2026-12-21)
+- Every deploy goes to BOTH phones: bb10webkit (automation) and
+  bb10wireless (manual testing by the user).
+- Reusable: engine/scripts/deploy-phone.sh <host> [demo] - runtime + test app
+  install + engine restart; `demo` pre-writes the test app script
+  (win color, view create, view load http://whatismybrowser.com/).
+- Test app now executes the whole script file at startup (manual testing:
+  tapping the icon runs a prepared script).
+- bb10wireless: deployed, engine restarted, demo script ready.
+- bb10webkit: runtime deployed; the navigator service is dead
+  (installer: "navigator service failed", screen black) - needs a manual
+  reboot by the user before the app install and automation can continue.
+- Local build containers: bb10-wpe-dev (NDK, x86) and bb10-wpe-build
+  (cxx20, arm64 native - fast builds on this Mac).
+
+### Presentation debugging (2026-12-21 late)
+Findings with the on-device corner/color pages:
+- WebKit DOES draw the page: a glReadPixels probe of the render FBO returns the
+  page color (green 0,170,0). The Skia GPU surface readPixels returns black,
+  so the SHM handoff loses the frame (RenderTargetSHMImage::didRenderFrame).
+- Fixed didRenderFrame to use glReadPixels(GL_BGRA) when the surface uses GL.
+- eglSwapBuffers/eglPostSubBufferNV do not present the direct Screen window;
+  readback + screen_post_window presents but corrupts the heap
+  (SIGABRT "free malloc object that is not allocated"), so the WebProcess
+  must not post the Screen buffer itself. The UI process posting path
+  (WPEToplevelBB10) is the safe one.
+- bb10webkit: WPEWebProcess SIGABRT (signal 6, core in /var/log) on page load;
+  one run survived with JSC_useJIT=0, later runs crashed again - not proven
+  JIT-only, still under investigation.
+- bb10wireless: works for manual testing (test app + demo script deployed).
+- To reboot bb10webkit after a navigator/UI hang: only the user may.
+
+Blocker 1 (panel black) is NOT closed: the page content reaches the WebProcess
+FBO but the window presentation is still wrong (white/black).
+
+### 2026-12-21 - CPU path test and current state
+- Reverted the direct-path readback; direct presentation remains broken
+  (eglSwapBuffers/postSubBuffer do not present; posting from the WebProcess
+  corrupts its heap). Direct rendering is OFF for these tests.
+- SHM/CPU path (BB10_NO_DIRECT=1 WEBKIT_DISABLE_COMPOSITING_MODE=1): the UI
+  process posts frames ("WPEToplevelBB10: post 720x720 rc=0"), but the panel
+  shows the page window as black and a 310x310 gray square (the test app's
+  0x404040 window) in the top-left - so windows display but the page buffer
+  content is wrong.
+- Fixed the readback order bug: didRenderFrame must key on m_fbo (GPU target
+  exists), not usesGL(), or it overwrites the CPU-painted bitmap with black.
+- bb10webkit: WPEWebProcess SIGABRTs (signal 6) on page load even with the
+  direct target disabled; the engine binary/process also disappears on both
+  phones between steps (shared phones).
+- Both phones run the same lib (103820980); the previously verified build
+  (103550324) no longer exists anywhere (bb10webkit runtime was wiped).
+
+### Page on the panel - CONFIRMED (2026-12-22)
+- The user saw the page (whatismybrowser.com) on bb10wireless with the
+  sendFrame readback build: WebProcess renders the frame, reads it back with
+  glReadPixels (RGBA - the Adreno driver does not support BGRA readback),
+  swizzles into the BGRA bitmap; the UI process copies it into the Screen
+  window and posts.
+- Direct rendering cannot present on this driver (eglSwapBuffers and
+  eglPostSubBufferNV are no-ops; posting the EGL buffer from the WebProcess
+  corrupts its heap). Evidence: direct path never showed a frame, SHM path
+  did. Decision: SHM path becomes the default; direct stays opt-in
+  (BB10_DIRECT=1) for future driver work.
+- bb10webkit: WPEWebProcess still SIGABRTs on page load (same aborting
+  function as occasional bb10wireless cores - every ip ends 668).
+
+### Repo restructure note (2026-12-22)
+- The workspace root is now a git repo and wpe-bb10 is recorded as a gitlink
+  (commit 5e177ca); wpe-bb10/.git no longer exists locally, so the nested repo
+  cannot be committed/pushed from here.
+- Latest engine work is preserved on disk: wpe-bb10/src-overrides (the
+  AcceleratedSurface sources), docs/ENGINE-REQUIREMENTS.md, tools and
+  scripts. Needs the wpe-bb10 origin URL to push, or a decision that the
+  outer repo owns these files now.
+- Working configuration: bb10wireless presents pages (user-confirmed);
+  bb10webkit still aborts the WPEWebProcess on page load - retest after a
+  reboot to rule out the Adreno driver state.
+
+### Direct-render rework + phone state (2026-12-22)
+- Implemented the safe direct target: EGL pbuffer (never the Screen window),
+  own FBO, readback RGBA -> swizzle -> Screen buffer -> screen_post_window
+  from the WebProcess (AcceleratedSurface.cpp). Built and deployed.
+- bb10webkit: WPEWebProcess still aborts (SIGABRT via __assert; intermittent;
+  once survived with JSC_useJIT=0 and reached didRenderFrame). Not
+  reproduced on bb10wireless.
+- bb10wireless: ping works, SSH refused (sshd down after its reboot) -
+  needs a phone reboot before further deploys/tests.
+- /accounts exec EPERM after reboot on bb10wireless: tools must run from
+  /tmp (copy + pathtrust).
+
+### whatismybrowser.com RENDERED on the panel (2026-12-22)
+- Capture engine/docs/evidence/whatismybrowser-rendered.png: the debug app on
+  bb10wireless shows the full whatismybrowser.com page (headline, unique URL,
+  settings rows) through the SHM path with the sendFrame readback.
+- Working configuration: engine started with start-engine-wireless.sh (SHM
+  default), app foreground (its script must NOT hide its own window), script:
+  win color, view create, sleep, view load, sleep.
+- Lesson: injected taps must be aimed at the app grid (swipe up then left),
+  not at the active-frames cards.

@@ -1,8 +1,0 @@
-All phases are complete and verified on the Classic.
-
-JSC JIT/DFG, GPU compositing, direct-render presentation (corner pattern,
-orientation, stacking, 1:1 touch), key dispatch into the page, CSS animation
-frames, memory (no further safe win) and packaging/docs (repo 5ee4d13).
-
-Note: the Classic uses its physical keyboard; the on-screen keyboard (V 1/V 0
-channel) only applies to touch-only models and stays in the engine for them.

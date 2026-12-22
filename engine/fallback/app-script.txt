@@ -1,0 +1,5 @@
+win color 404040
+view create
+sleep 500
+view load http://whatismybrowser.com/
+sleep 2500
