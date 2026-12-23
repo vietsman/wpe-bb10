@@ -620,3 +620,11 @@ restored to the verified fallback configuration.
 - The nested RunLoop runs the default GMainContext on the main thread; the
   IPC main-thread dispatch is not being serviced inside it. Next: log WTF
   RunLoop::dispatch targets (context pointers) on both threads to confirm.
+
+### In-process: messages never reach the receiver map (2026-12-22)
+- Instrumented AuxiliaryProcess::dispatchMessage: no "aux-dispatch" line is
+  ever printed, although the same messages are received at the IPC layer
+  (ipc-rx). The dispatch from Connection to the WebProcess message receiver
+  map does not happen in-process.
+- Next: instrument Connection::dispatchMessageReceiverMessage to see where
+  the received message is routed (receiver lookup / work queue / drop).
