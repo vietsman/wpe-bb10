@@ -612,3 +612,11 @@ restored to the verified fallback configuration.
 - Two in-process WebProcess launches still occur at startup (two nested
   RunLoops in one process) - the duplicate-process problem is back despite
   the prewarm skip; the second launch's requester must be identified.
+
+### In-process: messages received but not dispatched (2026-12-22)
+- With one launch (no duplicate in this run), IPC messages arrive on the
+  receive WorkQueue (ipc-rx logged) but the WebProcess message handlers do
+  not run (no createWebPage log), so the WebPage/compositor never start.
+- The nested RunLoop runs the default GMainContext on the main thread; the
+  IPC main-thread dispatch is not being serviced inside it. Next: log WTF
+  RunLoop::dispatch targets (context pointers) on both threads to confirm.
