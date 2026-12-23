@@ -640,3 +640,13 @@ restored to the verified fallback configuration.
 - The wait-queue dispatch (flag=1 messages) works; the normal async dispatch does not
   happen in process. Next: make the sync wait loop drain the normal incoming queue of
   all connections (or dispatch async work from the receive thread) for the in-process case.
+
+### In-process pump attempt (2026-12-22, latest)
+- Added Connection::dispatchAllPendingMessages() (public in Connection) and a
+  10 ms GLib timeout in the in-process launcher to pump all connections while
+  the nested loop runs.
+- Result: engine hangs again inside the nested run loop; no compositor and no
+  frames. Normal (shared-memory) mode still loads pages afterwards (reddit
+  progress + title verified), so the fallback is intact.
+- Next: identify where the main thread waits after the pump starts (pidin
+  thread states + last IPC log line).
