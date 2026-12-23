@@ -584,3 +584,11 @@ restored to the verified fallback configuration.
 - Remaining options: make the wait loop dispatch messages from all
   connections of the process (SyncMessageState is already per-dispatcher),
   or serve the reply from the IPC receive WorkQueue.
+
+### Cross-connection dispatch attempt (2026-12-22)
+- Relaxed SyncMessageState::dispatchMessagesAndResetDidScheduleDispatchMessagesForConnection
+  to dispatch every queued dispatchable message, not only the waiting
+  connection's.
+- Result: the second WebProcessProxy_GetNetworkProcessConnection still never
+  gets its reply; the deadlock persists. Needs step-level tracing of the IPC
+  receive/dispatch queues (debugger-grade), not more blind rebuilds.
