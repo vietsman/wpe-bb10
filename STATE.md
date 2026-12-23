@@ -570,3 +570,17 @@ restored to the verified fallback configuration.
      sync reply (IPC generator attribute), or
   2. Register the UI-side handler on the IPC receive WorkQueue so another
      thread can produce the reply.
+
+### In-process sync-IPC deadlock: traced (2026-12-22)
+- The embedded WebProcess's GetNetworkProcessMessage arrives on the UI-side
+  connection; the main thread waits on the WebProcess-side connection.
+- Every sync message is sent with DispatchMessageEvenWhenWaitingForSyncReply
+  (Connection::sendSyncMessage), and the receiver queues it via
+  SyncMessageState::processIncomingMessage - but the waiting thread's
+  dispatch loop only runs messages for the connection it is waiting on
+  (dispatchMessagesUntil), so the request from the other end never runs.
+- The message was also marked AllowedWhenWaitingForSyncReply in
+  WebProcessProxy.messages.in (kept: correct and needed).
+- Remaining options: make the wait loop dispatch messages from all
+  connections of the process (SyncMessageState is already per-dispatcher),
+  or serve the reply from the IPC receive WorkQueue.
