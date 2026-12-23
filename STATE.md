@@ -650,3 +650,13 @@ restored to the verified fallback configuration.
   progress + title verified), so the fallback is intact.
 - Next: identify where the main thread waits after the pump starts (pidin
   thread states + last IPC log line).
+
+### In-process: short wait iteration tried (2026-12-22)
+- Root-cause theory for the recurring park: the sync wait used
+  Timeout::infinity(), so the wait loop never iterated again and could not
+  drain a request that arrived later. Changed the in-process wait to 50 ms
+  per iteration while keeping the real deadline.
+- Result: still no frame; the process aborted after 3 sync waits (fatal
+  signal with a 256-word stack dump). The in-process port needs more than
+  targeted fixes at this point.
+- Normal (shared-memory) mode remains the working configuration.
