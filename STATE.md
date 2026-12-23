@@ -628,3 +628,15 @@ restored to the verified fallback configuration.
   map does not happen in-process.
 - Next: instrument Connection::dispatchMessageReceiverMessage to see where
   the received message is routed (receiver lookup / work queue / drop).
+
+### In-process: async messages on the WebProcess connection never dispatched (2026-12-22)
+- Tracing (ipc-rx / ipc-queue flag / ipc-dispatch): WebProcess_InitializeWebProcess is
+  dispatched, but WebProcess_CreateWebPage and WebPage_LoadRequest are received and
+  never dispatched. They are plain async messages (flag=0) and rely on the normal
+  main-run-loop dispatch, which is not serviced while the main thread is inside the
+  nested WebProcess run loop / waiting on sync replies.
+- Also seen: an async reply (NetworkProcess_CreateNetworkConnectionToWebProcessReply)
+  queued with flag=0 while the main thread waits - same class of stall.
+- The wait-queue dispatch (flag=1 messages) works; the normal async dispatch does not
+  happen in process. Next: make the sync wait loop drain the normal incoming queue of
+  all connections (or dispatch async work from the receive thread) for the in-process case.
