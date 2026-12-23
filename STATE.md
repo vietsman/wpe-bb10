@@ -592,3 +592,13 @@ restored to the verified fallback configuration.
 - Result: the second WebProcessProxy_GetNetworkProcessConnection still never
   gets its reply; the deadlock persists. Needs step-level tracing of the IPC
   receive/dispatch queues (debugger-grade), not more blind rebuilds.
+
+### IPC trace results (2026-12-22)
+- Added BB10_DEBUG_IPC tracing (message name at receive, queue flag,
+  dispatch count).
+- The first WebProcessProxy_GetNetworkProcessConnection now completes:
+  received, queued with flag=1, dispatched, replied (the cross-connection
+  dispatch change works for it).
+- Still blocked afterwards: the UI never sends CreateWebPage, no frames are
+  produced, and the engine stops responding. Next: trace the UI's page
+  creation path (WebPageProxy) with the same logging.
