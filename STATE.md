@@ -602,3 +602,13 @@ restored to the verified fallback configuration.
 - Still blocked afterwards: the UI never sends CreateWebPage, no frames are
   produced, and the engine stops responding. Next: trace the UI's page
   creation path (WebPageProxy) with the same logging.
+
+### In-process: page messages delivered, compositor never starts (2026-12-22)
+- IPC flow verified end to end: WebProcess_InitializeWebProcess,
+  CreateWebPage, WebPage_LoadRequest, SetActivityState are all received by
+  the embedded process and the initialize reply is sent.
+- The WebPage's drawing area / LayerTreeHost / ThreadedCompositor never
+  initialize (no compositor or GL lines), so no frames are produced.
+- Two in-process WebProcess launches still occur at startup (two nested
+  RunLoops in one process) - the duplicate-process problem is back despite
+  the prewarm skip; the second launch's requester must be identified.
