@@ -74,6 +74,7 @@ sleep 500
 view html /apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/round.html
 sleep 600000
 SCRIPT
+(cd "$N" && find lib libexec share/icu etc/ssl -type f | LC_ALL=C sort | xargs cat | md5 -q) > "$N/STAGE_ID"
 
 echo "== packaging"
 docker exec "$CONTAINER_NDK" bash -lc "source /root/bbndk/bbndk-env_10_3_1_995.sh >/dev/null 2>&1; cd /engine/selfapp/stage/native && blackberry-nativepackager -package /engine/selfapp/Browser10Self.bar -devMode bar-descriptor.xml 2>&1 | tail -1"

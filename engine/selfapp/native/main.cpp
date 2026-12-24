@@ -7,6 +7,7 @@
  * runtime separately.
  */
 #include <dlfcn.h>
+#include <errno.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,11 +56,163 @@ static void setEnv(const char* name, const char* format, const char* dir)
     setenv(name, value, 1);
 }
 
+/* ---- RAM runtime staging (/dev/shmem/var) --------------------------------
+ *
+ * Stage the runtime/network libraries, WPE child processes, injected bundle,
+ * ICU data, CA bundle, engine library and GIO TLS module as flat files in the
+ * RAM-backed /dev/shmem/var tree (and /dev/shmem/var/tmp for the GIO module).
+ * QNX /dev/shmem cannot create directories from an app, so all files live
+ * directly in those two existing directories.
+ */
+static int copyFileContents(const char* src, const char* dst, mode_t mode)
+{
+    /* Staged shmem files can be read-only after the first copy; restore
+     * owner write before truncating. */
+    chmod(dst, 0755);
+    FILE* in = fopen(src, "rb");
+    if (!in)
+        return -1;
+    FILE* out = fopen(dst, "wb");
+    if (!out) {
+        fclose(in);
+        return -1;
+    }
+    char buffer[65536];
+    int ok = 0;
+    size_t n;
+    while ((n = fread(buffer, 1, sizeof buffer, in)) > 0) {
+        if (fwrite(buffer, 1, n, out) != n) {
+            ok = -1;
+            break;
+        }
+    }
+    if (ferror(in))
+        ok = -1;
+    if (fclose(out) != 0)
+        ok = -1;
+    fclose(in);
+    if (ok == 0)
+        chmod(dst, (mode & 0777) | 0200);
+    else
+        unlink(dst);
+    return ok;
+}
+
+static int readTrimmedFile(const char* path, char* out, size_t outSize)
+{
+    FILE* file = fopen(path, "r");
+    if (!file)
+        return -1;
+    size_t count = fread(out, 1, outSize - 1, file);
+    fclose(file);
+    out[count] = 0;
+    while (count > 0 && (out[count - 1] == '\n' || out[count - 1] == '\r'
+            || out[count - 1] == ' ' || out[count - 1] == '\t'))
+        out[--count] = 0;
+    return (int)count;
+}
+
+struct StageFile {
+    const char* relativePath;
+    const char* flatName;
+    mode_t mode;
+};
+
+static const StageFile stageFiles[] = {
+    { "lib/libWPEWebKit-2.0.so.1", "libWPEWebKit-2.0.so.1", 0755 },
+    { "libexec/wpe-webkit-2.0/WPEWebProcess", "WPEWebProcess", 0755 },
+    { "libexec/wpe-webkit-2.0/WPENetworkProcess", "WPENetworkProcess", 0755 },
+    { "lib/wpe-webkit-2.0/injected-bundle/libWPEInjectedBundle.so", "libWPEInjectedBundle.so", 0755 },
+    { "share/icu/icudt76l.dat", "icudt76l.dat", 0644 },
+    { "etc/ssl/certs/ca-certificates.crt", "ca-certificates.crt", 0644 },
+    { "lib/libbb10engine.so", "libbb10engine.so", 0755 },
+    { "lib/libglib-2.0.so.0", "libglib-2.0.so.0", 0755 },
+    { "lib/libgobject-2.0.so.0", "libgobject-2.0.so.0", 0755 },
+    { "lib/libgio-2.0.so.0", "libgio-2.0.so.0", 0755 },
+    { "lib/libgmodule-2.0.so.0", "libgmodule-2.0.so.0", 0755 },
+    { "lib/libgthread-2.0.so.0", "libgthread-2.0.so.0", 0755 },
+    { "lib/libgirepository-2.0.so.0", "libgirepository-2.0.so.0", 0755 },
+    { "lib/libsoup-3.0.so.0", "libsoup-3.0.so.0", 0755 },
+    { "lib/libnghttp2.so.42", "libnghttp2.so.42", 0755 },
+    { "lib/libpsl.so.8", "libpsl.so.8", 0755 },
+    { "lib/gio/modules/libgioopenssl.so", "tmp/libgioopenssl.so", 0755 },
+};
+
+static int stageRuntime(const char* dir)
+{
+    const char* runtimeRoot = "/dev/shmem/var";
+    char srcIdPath[600], srcId[128] = "", dstId[128] = "";
+    char marker[600];
+    snprintf(srcIdPath, sizeof srcIdPath, "%s/STAGE_ID", dir);
+    if (readTrimmedFile(srcIdPath, srcId, sizeof srcId) <= 0)
+        snprintf(srcId, sizeof srcId, "unversioned");
+    snprintf(marker, sizeof marker, "%s/selfapp-stage.id", runtimeRoot);
+    readTrimmedFile(marker, dstId, sizeof dstId);
+
+    int candidate = strcmp(srcId, dstId) == 0;
+    if (candidate) {
+        /* Reuse only if every staged file exists and has the packaged size;
+         * the shared /dev/shmem/var filenames can be overwritten by another
+         * app staging a different build. */
+        for (const StageFile& staged : stageFiles) {
+            char src[1024], dst[1024];
+            snprintf(src, sizeof src, "%s/%s", dir, staged.relativePath);
+            snprintf(dst, sizeof dst, "%s/%s", runtimeRoot, staged.flatName);
+            struct stat sourceStat, stagedStat;
+            if (stat(src, &sourceStat) != 0 || stat(dst, &stagedStat) != 0
+                || !S_ISREG(stagedStat.st_mode)
+                || sourceStat.st_size != stagedStat.st_size) {
+                candidate = 0;
+                break;
+            }
+        }
+    }
+
+    if (!candidate) {
+        fprintf(stderr, "selfapp: staging RAM runtime in %s (id=%s)\n", runtimeRoot, srcId);
+        mkdir(runtimeRoot, 0755);
+        mkdir("/dev/shmem/var/tmp", 0755);
+        int ok = 1;
+        for (const StageFile& staged : stageFiles) {
+            char src[1024], dst[1024];
+            snprintf(src, sizeof src, "%s/%s", dir, staged.relativePath);
+            snprintf(dst, sizeof dst, "%s/%s", runtimeRoot, staged.flatName);
+            if (copyFileContents(src, dst, staged.mode) != 0) {
+                fprintf(stderr, "selfapp: stage failed %s -> %s: %s\n",
+                    src, dst, strerror(errno));
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) {
+            FILE* file = fopen(marker, "w");
+            if (file) {
+                fprintf(file, "%s\n", srcId);
+                fclose(file);
+            } else {
+                fprintf(stderr, "selfapp: stage marker write failed: %s\n", strerror(errno));
+                ok = 0;
+            }
+        }
+        if (!ok) {
+            fprintf(stderr, "selfapp: RAM staging failed; using package runtime\n");
+            return 0;
+        }
+        fprintf(stderr, "selfapp: RAM stage complete (%d files)\n",
+            (int)(sizeof stageFiles / sizeof stageFiles[0]));
+    } else
+        fprintf(stderr, "selfapp: RAM stage reused (id=%s)\n", srcId);
+    return 1;
+}
+
 
 int main(int argc, char** argv)
 {
     char dir[512];
     findSelfDir(argc > 0 ? argv[0] : nullptr, dir, sizeof dir);
+
+    int stageReady = stageRuntime(dir);
+    const char* runtimeDir = stageReady ? "/dev/shmem/var" : nullptr;
 
     // The engine library needs libEGL.so.2/libGLESv2.so.2, but the device
     // ships .so.1. Point the .so.2 names at the real libraries from a
@@ -77,21 +230,40 @@ int main(int argc, char** argv)
     snprintf(linkPath, sizeof linkPath, "%s/libGLESv2.so.2", eglDir);
     unlink(linkPath);
     symlink("/base/usr/lib/libGLESv2.so.1", linkPath);
-    setEnv("LD_LIBRARY_PATH", "%s/lib", dir);
     {
+        char libDir[1024];
+        if (runtimeDir)
+            snprintf(libDir, sizeof libDir, "%s", runtimeDir);
+        else
+            snprintf(libDir, sizeof libDir, "%s/lib", dir);
         char combined[1024];
-        snprintf(combined, sizeof combined, "%s:%s:/base/usr/lib:/lib", eglDir, getenv("LD_LIBRARY_PATH"));
+        snprintf(combined, sizeof combined, "%s:%s:/base/usr/lib:/lib", eglDir, libDir);
         setenv("LD_LIBRARY_PATH", combined, 1);
     }
-    setEnv("GIO_EXTRA_MODULES", "%s/lib/gio/modules", dir);
-    setEnv("SSL_CERT_FILE", "%s/etc/ssl/certs/ca-certificates.crt", dir);
-    setEnv("WEBKIT_EXEC_PATH", "%s/libexec/wpe-webkit-2.0", dir);
-    setEnv("WEBKIT_INJECTED_BUNDLE_PATH", "%s/lib/wpe-webkit-2.0/injected-bundle", dir);
-    setEnv("ICU_DATA", "%s/share/icu", dir);
+    if (runtimeDir) {
+        setEnv("GIO_EXTRA_MODULES", "%s/tmp", runtimeDir);
+        setEnv("SSL_CERT_FILE", "%s/ca-certificates.crt", runtimeDir);
+        setEnv("WEBKIT_EXEC_PATH", "%s", runtimeDir);
+        setEnv("WEBKIT_INJECTED_BUNDLE_PATH", "%s", runtimeDir);
+        setEnv("ICU_DATA", "%s", runtimeDir);
+    } else {
+        setEnv("GIO_EXTRA_MODULES", "%s/lib/gio/modules", dir);
+        setEnv("SSL_CERT_FILE", "%s/etc/ssl/certs/ca-certificates.crt", dir);
+        setEnv("WEBKIT_EXEC_PATH", "%s/libexec/wpe-webkit-2.0", dir);
+        setEnv("WEBKIT_INJECTED_BUNDLE_PATH", "%s/lib/wpe-webkit-2.0/injected-bundle", dir);
+        setEnv("ICU_DATA", "%s/share/icu", dir);
+    }
     /* Match the stock Browser/system fontconfig: read the BB10 system config
      * with /base fonts and /var/fontconfig prebuilt caches. */
     setenv("FONTCONFIG_FILE", "/base/etc/fontconfig/fonts.conf", 1);
     setenv("FONTCONFIG_PATH", "/base/etc/fontconfig", 1);
+    /* Keep WPE persistent state/cache directories off eMMC.  WebKit appends
+     * its own subdirectory (wpe/...) under these bases; QNX /dev/shmem cannot
+     * create directories, so the stores fail closed instead of writing
+     * SQLite/cache pages on the qnx6 filesystem during HTTP loads. */
+    setenv("XDG_CACHE_HOME", "/dev/shmem/var", 1);
+    setenv("XDG_DATA_HOME", "/dev/shmem/var", 1);
+    setenv("XDG_CONFIG_HOME", "/dev/shmem/var", 1);
     // The app's writable data dir mirrors the package name under /apps.
     char dataDir[512];
     const char* apps = strstr(dir, "/apps/");
@@ -149,7 +321,10 @@ int main(int argc, char** argv)
         getenv("BB10_TEST_SCRIPT") ? getenv("BB10_TEST_SCRIPT") : "",
         getenv("BB10_TEST_LOG") ? getenv("BB10_TEST_LOG") : "");
     char path[1024];
-    snprintf(path, sizeof path, "%s/lib/libbb10engine.so", dir);
+    if (runtimeDir)
+        snprintf(path, sizeof path, "%s/libbb10engine.so", runtimeDir);
+    else
+        snprintf(path, sizeof path, "%s/lib/libbb10engine.so", dir);
     void* engine = dlopen(path, RTLD_NOW | RTLD_GLOBAL);
     if (!engine) {
         fprintf(stderr, "selfapp: cannot load %s: %s\n", path, dlerror());

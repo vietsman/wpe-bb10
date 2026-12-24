@@ -565,3 +565,33 @@ animation and periodic corner tap/display-on to keep panel awake:
   vm_pageio@301, active aspace devb-sdmmc, faulting/other thread
   WPEWebProcess pid 14536848; app log normal; telemetry last 08:29:55.
   Loopback standalone HTML without subresources triggered it.
+
+## Step 1 static verification + Step 2 RAM runtime staging (2026-12-24)
+- Step 1 confirmed: loadHtml uses WebPageProxy::loadData directly; HTTP uses
+  WebPageProxy::loadRequest -> WebResourceLoader/NetworkResourceLoader ->
+  WPENetworkProcess (libsoup3/GLib/GIO; no libcurl backend in WPE 2.54 tree).
+  QNX shared-memory/IPC path is RAM-backed shm_open; stable loadHtml uses same
+  IPC, so it is not the distinguishing trigger. Stock maps libcurl/libssl/
+  libcares from /base; WPE maps runtime/network libs from /apps qnx6.
+- Implemented flat RAM staging in selfapp main.cpp: 17 runtime/network files
+  (libWPEWebKit, WPEWebProcess, WPENetworkProcess, injected bundle, ICU,
+  CA bundle, libbb10engine, glib/gobject/gio/gmodule/gthread/girepository,
+  libsoup3/nghttp2/psl, GIO TLS module in /dev/shmem/var/tmp), with
+  STAGE_ID-based reuse and package fallback. Added STAGE_ID asset; build.sh
+  hashes runtime libs/executables for STAGE_ID.
+- Deployed candidate 1 bar md5 faee0f399d2b97e43b02fc1b03d45863 (installed
+  main cksum 4006861953 54800; libWPEWebKit cksum 3233939323 103813964;
+  libbb10engine cksum 2019802261 679432).
+- Verified on device: stage complete (17 files), /dev/shmem/var held all
+  files; mappings for app/NetworkProcess/WebProcess moved to /dev/shmem/var
+  (only /apps/.../native/main remains in UI process; no /apps mappings in
+  Network/Web processes). Proof archived baseline/ramstage1-verification.txt.
+- Controlled loopback standalone HTML load at 09:53:56 GMT returned OK; phone
+  unreachable by 09:54:04; telemetry last sample 09:53:55 showed rising page
+  faults in all three WPE processes. So RAM-staged runtime alone still resets.
+  Reset 8 system/kring logs pending phone recovery.
+- Next candidate (built, not yet tested): redirect WPE
+  XDG_CACHE_HOME/XDG_DATA_HOME/XDG_CONFIG_HOME to /dev/shmem/var (non-creatable
+  wpe subdirs) so WebKit HSTS/cache/cookie stores fail closed off eMMC (H1a/
+  H1c survived with XDG on shmem). Bar md5 f16e620de1da3ab38ad252dd9e1e2d1f,
+  main md5 2a3a43f42fe3da9bcc8635e5ffe32792 cksum 3011807461 54896.

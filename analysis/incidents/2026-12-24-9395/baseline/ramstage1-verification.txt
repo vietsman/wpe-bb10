@@ -1,0 +1,67 @@
+RAM-staged runtime candidate 1 (2026-12-24, blackberry-9395)
+
+Change: selfapp stages WPE runtime/network libraries, child executables,
+injected bundle, ICU data, CA bundle, engine library and GIO TLS module as
+flat files in /dev/shmem/var (+ /dev/shmem/var/tmp), sets LD_LIBRARY_PATH,
+WEBKIT_EXEC_PATH, WEBKIT_INJECTED_BUNDLE_PATH, ICU_DATA, GIO_EXTRA_MODULES,
+SSL_CERT_FILE to the RAM stage, and dlopens /dev/shmem/var/libbb10engine.so.
+STAGE_ID is a hash of runtime libs/executables; relaunches reuse the stage.
+
+Build / installed binaries:
+- Browser10Self.bar (deployed candidate 1) md5 faee0f399d2b97e43b02fc1b03d45863
+- stage/native/main md5 c910b6f620ff245a2908a0c84adfe2c3,
+  cksum 4006861953 54800 (installed phone cksum matches)
+- libWPEWebKit-2.0.so.1.11.7 md5 495b7096db5e6b8d7caed563c5241ed2,
+  cksum 3233939323 103813964 (installed phone cksum matches)
+- libbb10engine.so md5 6550502b9737ce55598ed1675a6bc7b8,
+  cksum 2019802261 679432 (installed phone cksum matches)
+- STAGE_ID at deploy: 1798105404
+
+Device observation after launch (background first, then foreground):
+- App log: `selfapp: RAM stage complete (17 files)` (later launch:
+  `selfapp: RAM stage reuse (id=1798105404)`), then normal engine startup,
+  `BB10 quad: presenter ready group=bbdebugapp geometry=0,0 720x720 z=1
+  visible=1`, normal stock fontconfig warnings. No fatal.
+- /dev/shmem/var contained: libWPEWebKit-2.0.so.1, WPEWebProcess,
+  WPENetworkProcess, libWPEInjectedBundle.so, icudt76l.dat,
+  ca-certificates.crt, libbb10engine.so, libglib/gobject/gio/gmodule/gthread/
+  girepository, libsoup-3.0.so.0, libnghttp2.so.42, libpsl.so.8,
+  selfapp-stage.id; /dev/shmem/var/tmp/libgioopenssl.so.
+- /proc/<pid>/mappings after launch:
+  - main/UI: only `/apps/.../native/main`; libWPEWebKit, libbb10engine,
+    libgio/glib/gmodule/gobject, libsoup, nghttp2, psl all under
+    `/dev/shmem/var/`.
+  - WPENetworkProcess: executable and all WPE/glib/gio/soup/nghttp2/psl libs
+    under `/dev/shmem/var/`; no `/apps` mappings.
+  - WPEWebProcess: `/dev/shmem/var/WPEWebProcess`, libWPEWebKit/glib/gio/
+    gmodule/gobject/soup/nghttp2/psl, libWPEInjectedBundle.so, icudt76l.dat;
+    no `/apps` mappings.
+- Foreground state: fullscreen::18829444, isDeviceLocked::notLocked,
+  PIDs 18829444 (app), 18833517 (network), 18837637 (web).
+- Telemetry idle before load (baseline/telemetry-ramstage1.log):
+  09:53:03 memfree=1045668 activefile=788610 activeanon=262870 dirty=0 wb=0 |
+  18829444:1446:706:(92.667MB) | 18833517:1595:597:(85.886MB) |
+  18837637:2568:649:(148.875MB).
+
+Controlled HTTP load (single test):
+- On-phone loopback server pathtrusted as `bb10-loopserver-s2`, serving
+  `/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/tmp`
+  on 127.0.0.1:8123; log `loopserver_ramstage1.log` showed listening.
+- Host SSH tunnel 18765->phone 127.0.0.1:8765; `/health` returned
+  `{"ok":true,"pid":18829444,"views":1}`.
+- Command at 09:53:56 GMT: GET /call?method=loadURL&id=1&arg1=
+  http://127.0.0.1:8123/wiki_standalone.html&token=gate0token -> `OK`.
+- Expected: page load completes without reset (staged runtime removes /apps
+  qnx6 page-ins).
+- Actual: phone unreachable by 09:54:04 GMT; telemetry last sample 09:53:55:
+  18829444:1453:710:(92.671MB) | 18833517:1629:732:(86.671MB) |
+  18837637:2774:654:(152.191MB) | loopserver 20742345:2:23:(1.433MB).
+  Page faults rose in all three WPE processes immediately before the drop.
+  Reset 8 evidence pending collection (phone was not reachable at 10:10 GMT).
+- Conclusion: RAM-staging all WPE/network runtime libs and executables did
+  NOT prevent the HTTP-triggered reset. Remaining distinguishing state on
+  eMMC during HTTP: WPE XDG cache/data/config (HSTS sqlite, WebKitCache,
+  CacheStorage) and fontconfig caches/logs. Next candidate: point WPE
+  XDG_CACHE_HOME/XDG_DATA_HOME/XDG_CONFIG_HOME at the non-creatable
+  /dev/shmem/var base so WebKit cache/HSTS/cookie stores fail closed instead
+  of writing qnx6 pages (H1a/H1c earlier survived with XDG on shmem).

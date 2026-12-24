@@ -9,6 +9,7 @@
     <asset type="Qnx/Elf" entry="true">main</asset>
     <asset path="app_icon.png">app_icon.png</asset>
     <asset path="script.txt">script.txt</asset>
+    <asset path="STAGE_ID">STAGE_ID</asset>
     <asset path="round.html">round.html</asset>
     <asset path="lib">lib</asset>
     <asset path="libexec">libexec</asset>
