@@ -257,10 +257,8 @@ int main(int argc, char** argv)
      * with /base fonts and /var/fontconfig prebuilt caches. */
     setenv("FONTCONFIG_FILE", "/base/etc/fontconfig/fonts.conf", 1);
     setenv("FONTCONFIG_PATH", "/base/etc/fontconfig", 1);
-    /* Keep WPE persistent state/cache directories off eMMC.  WebKit appends
-     * its own subdirectory (wpe/...) under these bases; QNX /dev/shmem cannot
-     * create directories, so the stores fail closed instead of writing
-     * SQLite/cache pages on the qnx6 filesystem during HTTP loads. */
+    /* Keep WPE state/cache directories off eMMC; only the cookie store is
+     * persisted explicitly on eMMC (BB10_WPE_COOKIE_STORAGE below). */
     setenv("XDG_CACHE_HOME", "/dev/shmem/var", 1);
     setenv("XDG_DATA_HOME", "/dev/shmem/var", 1);
     setenv("XDG_CONFIG_HOME", "/dev/shmem/var", 1);
@@ -300,6 +298,15 @@ int main(int argc, char** argv)
             char logPath[1024];
             snprintf(logPath, sizeof logPath, "%s/debug-log.txt", appHome);
             setenv("BB10_TEST_LOG", logPath, 1);
+            char stateDir[1024], cookiePath[1100];
+            snprintf(stateDir, sizeof stateDir, "%s/.local", appHome);
+            mkdir(stateDir, 0755);
+            snprintf(stateDir, sizeof stateDir, "%s/.local/share", appHome);
+            mkdir(stateDir, 0755);
+            snprintf(stateDir, sizeof stateDir, "%s/.local/share/wpe", appHome);
+            mkdir(stateDir, 0755);
+            snprintf(cookiePath, sizeof cookiePath, "%s/cookies.sqlite", stateDir);
+            setenv("BB10_WPE_COOKIE_STORAGE", cookiePath, 1);
         }
     }
     setenv("LANG", "en_US.UTF-8", 1);

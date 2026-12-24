@@ -1,0 +1,349 @@
+QNX localhost 8.0.0 2018/02/21-10:54:19EST MSM8960_V3.2.1.1_N_CLASSICATT_Rev:11 armle
+
+Build ID: 911537
+Build Branch: BB10_3_3
+
+RESET INFO STATS
+size = 268
+version = 2.0
+number of saved resets = 14
+serial NO. = 671944888
+
+Reset history (from latest to oldest)
+Reset 13
+Reset Cause =  0x00000505 sw requested
+PMIC Reset Reason =  0x0406940d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11088000
+Boot Reason = 5 system reset
+Reset Initiator = reset-cause
+Reason = hard reset following soft reset
+Reboot type = SHUTDOWN_REBOOT
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  1
+system_track_flag =  0x11
+system_track_shutdown_flag =  0x12
+trustzone reset type = 0x00000000
+Process reset-cause -U 398:398,113 -v 
+Process procnto-smp-instr -v -m~xrg -ae -d 066 -F 
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 18:52:36 2026
+
+
+Reset 12
+Reset Cause =  0x00000100 kernel
+PMIC Reset Reason =  0x0405938d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x01090000
+Boot Reason = 5 system reset
+Reset Initiator = procnto-smp-instr
+Reason = none
+Reboot type = none
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  0
+system_track_flag =  0x12
+system_track_shutdown_flag =  0x0
+trustzone reset type = 0x00000000
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 18:52:34 2026
+
+
+Reset 11
+Reset Cause =  0x00000505 sw requested
+PMIC Reset Reason =  0x0406930d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x01488000
+Boot Reason = 5 system reset
+Reset Initiator = reset-cause
+Reason = hard reset following soft reset
+Reboot type = SHUTDOWN_REBOOT
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  1
+system_track_flag =  0x11
+system_track_shutdown_flag =  0x12
+trustzone reset type = 0x00000000
+Process reset-cause -U 398:398,113 -v 
+Process procnto-smp-instr -v -m~xrg -ae -d 066 -F 
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 09:53:59 2026
+
+
+Reset 10
+Reset Cause =  0x00000100 kernel
+PMIC Reset Reason =  0x0405948d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11490000
+Boot Reason = 5 system reset
+Reset Initiator = procnto-smp-instr
+Reason = none
+Reboot type = none
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  0
+system_track_flag =  0x12
+system_track_shutdown_flag =  0x0
+trustzone reset type = 0x00000000
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 09:53:58 2026
+
+
+Reset 9
+Reset Cause =  0x00000505 sw requested
+PMIC Reset Reason =  0x0406940d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11088000
+Boot Reason = 5 system reset
+Reset Initiator = reset-cause
+Reason = hard reset following soft reset
+Reboot type = SHUTDOWN_REBOOT
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  1
+system_track_flag =  0x11
+system_track_shutdown_flag =  0x12
+trustzone reset type = 0x00000000
+Process reset-cause -U 398:398,113 -v 
+Process procnto-smp-instr -v -m~xrg -ae -d 066 -F 
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 08:29:59 2026
+
+
+Reset 8
+Reset Cause =  0x00000100 kernel
+PMIC Reset Reason =  0x0405948d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11090000
+Boot Reason = 5 system reset
+Reset Initiator = procnto-smp-instr
+Reason = none
+Reboot type = none
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  0
+system_track_flag =  0x12
+system_track_shutdown_flag =  0x0
+trustzone reset type = 0x00000000
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 08:29:58 2026
+
+
+Reset 7
+Reset Cause =  0x00000505 sw requested
+PMIC Reset Reason =  0x0406940d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11088000
+Boot Reason = 5 system reset
+Reset Initiator = reset-cause
+Reason = hard reset following soft reset
+Reboot type = SHUTDOWN_REBOOT
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  1
+system_track_flag =  0x11
+system_track_shutdown_flag =  0x12
+trustzone reset type = 0x00000000
+Process reset-cause -U 398:398,113 -v 
+Process procnto-smp-instr -v -m~xrg -ae -d 066 -F 
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 08:20:21 2026
+
+
+Reset 6
+Reset Cause =  0x00000100 kernel
+PMIC Reset Reason =  0x0405948d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11090000
+Boot Reason = 5 system reset
+Reset Initiator = procnto-smp-instr
+Reason = none
+Reboot type = none
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  0
+system_track_flag =  0x12
+system_track_shutdown_flag =  0x0
+trustzone reset type = 0x00000000
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 08:20:20 2026
+
+
+Reset 5
+Reset Cause =  0x00000505 sw requested
+PMIC Reset Reason =  0x0406940d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11088000
+Boot Reason = 5 system reset
+Reset Initiator = reset-cause
+Reason = hard reset following soft reset
+Reboot type = SHUTDOWN_REBOOT
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  1
+system_track_flag =  0x11
+system_track_shutdown_flag =  0x12
+trustzone reset type = 0x00000000
+Process reset-cause -U 398:398,113 -v 
+Process procnto-smp-instr -v -m~xrg -ae -d 066 -F 
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 07:51:54 2026
+
+
+Reset 4
+Reset Cause =  0x00000100 kernel
+PMIC Reset Reason =  0x0405948d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11090000
+Boot Reason = 5 system reset
+Reset Initiator = procnto-smp-instr
+Reason = none
+Reboot type = none
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  0
+system_track_flag =  0x12
+system_track_shutdown_flag =  0x0
+trustzone reset type = 0x00000000
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 07:51:53 2026
+
+
+Reset 3
+Reset Cause =  0x00000505 sw requested
+PMIC Reset Reason =  0x0406940d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11088000
+Boot Reason = 5 system reset
+Reset Initiator = reset-cause
+Reason = hard reset following soft reset
+Reboot type = SHUTDOWN_REBOOT
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  1
+system_track_flag =  0x11
+system_track_shutdown_flag =  0x12
+trustzone reset type = 0x00000000
+Process reset-cause -U 398:398,113 -v 
+Process procnto-smp-instr -v -m~xrg -ae -d 066 -F 
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 06:50:31 2026
+
+
+Reset 2
+Reset Cause =  0x00000100 kernel
+PMIC Reset Reason =  0x0405948d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11090000
+Boot Reason = 5 system reset
+Reset Initiator = procnto-smp-instr
+Reason = none
+Reboot type = none
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  0
+system_track_flag =  0x12
+system_track_shutdown_flag =  0x0
+trustzone reset type = 0x00000000
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 06:50:30 2026
+
+
+Reset 1
+Reset Cause =  0x00000505 sw requested
+PMIC Reset Reason =  0x0406940d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11088000
+Boot Reason = 5 system reset
+Reset Initiator = reset-cause
+Reason = hard reset following soft reset
+Reboot type = SHUTDOWN_REBOOT
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  1
+system_track_flag =  0x11
+system_track_shutdown_flag =  0x12
+trustzone reset type = 0x00000000
+Process reset-cause -U 398:398,113 -v 
+Process procnto-smp-instr -v -m~xrg -ae -d 066 -F 
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 06:30:27 2026
+
+
+Reset 0
+Reset Cause =  0x00000100 kernel
+PMIC Reset Reason =  0x0405948d
+PMIC Reset Reason 2 =  0x00000000
+ASIC Reset Reason =  0x11090000
+Boot Reason = 5 system reset
+Reset Initiator = procnto-smp-instr
+Reason = none
+Reboot type = none
+Reset Count =  0
+Size =  2148
+Version =  3
+is_reported =  1
+is_fake_off =  0
+is_hard_after_soft =  0
+system_track_flag =  0x12
+system_track_shutdown_flag =  0x0
+trustzone reset type = 0x00000000
+OS Version = 10.3.3.3216
+Time of reset (GMT) = Thu Dec 24 06:30:26 2026
+
+
+BlackBerry PlayBook Cryptographic Kernel version 5.6.2.44214
+CPU:ARM Release:8.0.0  FreeMem:1835MB/2048MB BootTime:Dec 24 18:52:40 GMT 2026
+Processes: 126, Threads: 625
+Processor1: 1360987348 QCT Krait (MP) 1512MHz FPU 
+Processor2: 1360987348 QCT Krait (MP) 1512MHz FPU 
+
+Filesystem            512-blocks      Used Available Capacity  Mounted on      
+/dev/hd3                27893728   6877552  21016176      25%  /               
+/dev/emmc/os0t179         786728    786728         0     100%  /base/          
+/dev/emmc/boot0             8192      8192         0     100%                  
+/dev/hd4                   73696     21288     52408      29%  /efs/           
+/dev/emmc/os1            1024000   1024000         0     100%  /dev/emmc/os1t17
+/dev/emmc/os1            1048576   1048576         0     100%                  
+/dev/emmc/os0            1048576   1048576         0     100%                  
+/dev/emmc/uda0          30777344  30777344         0     100%                  

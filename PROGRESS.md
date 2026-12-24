@@ -630,3 +630,33 @@ animation and periodic corner tap/display-on to keep panel awake:
 - Tradeoff: WPE website data/cache/HSTS/cookie state is RAM-only and resets
   on reboot; eMMC fonts/fontconfig, /base runtime libs and appdata logs remain
   as before. Phone left foreground with the app running and no reset.
+
+## Cookie persistence on eMMC verified; HSTS/cache tree on eMMC resets (2026-12-24)
+- Added optional cookie persistent-storage hook in engine-service.cpp:
+  when BB10_WPE_COOKIE_STORAGE is set, it calls
+  webkit_cookie_manager_set_persistent_storage(..., SQLITE) on the default
+  network session's cookie manager. selfapp main sets it to
+  $HOME/.local/share/wpe/cookies.sqlite on appdata eMMC while keeping
+  XDG_CACHE_HOME/XDG_DATA_HOME/XDG_CONFIG_HOME=/dev/shmem/var.
+- Cookie-on-eMMC test (18:43-18:46): cookies.sqlite created/updated on eMMC
+  (8192 bytes at 18:43/18:44); cookie_test.html set wpe_emmc=1, title
+  "Cookie set:wpe_emmc=1"; wiki_standalone and wiki.html+dot.gif loaded, phone
+  stayed up; after app restart moz_cookies still had
+  192.168.0.100|wpe_emmc|1; HSTS still on shmem/cache off eMMC. No reset.
+- Cache-tree-on-eMMC test (XDG_CACHE_HOME unset -> HSTS/WebKitCache/CacheStorage
+  on appdata eMMC, cookies eMMC): first HTTP wiki load at 18:52:28 caused
+  kernel reset at 18:52:34 (0x100, vm_pageio@301, active aspace devb-sdmmc,
+  faulting thread WPENetworkProcess 571748592-1); hard reset 18:52:36.
+  Evidence archived baseline/reset9-*. So keep the cache/HSTS tree off eMMC.
+- Briefly built an isolated BB10_WPE_HSTS_DIR WPE experiment (libWPEWebKit
+  md5 b4ef42b5...), then reverted it and restored the verified libWPEWebKit
+  495b7096db5e6b8d7caed563c5241ed2 (cksum 3233939323 103813964); final config
+  has no HSTS override.
+- Final cookie-only build/deploy verified 20:06-20:08: bar md5
+  47404f1ff53821508dc2e66bcb3554a0, main cksum 1761155357 55048 (md5
+  ae740da6619f820851433f8975525866), libbb10engine cksum 1263225051 679836
+  (md5 8c3554f88b4d3502c1004e06ed6b1547), STAGE_ID
+  83eeca9eabab5b25d223cd06c824c495. cookie_test set wpe_final=1, wiki_standalone
+  x2 and Reddit loaded with correct titles/health; cookies.sqlite on eMMC
+  contained wpe_final, wpe_emmc and Reddit cookies; after killing/relaunching
+  app, cookie_read.html title was "Cookie read:wpe_final=1"; no reset.

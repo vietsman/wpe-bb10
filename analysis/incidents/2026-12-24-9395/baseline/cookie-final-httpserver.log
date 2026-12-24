@@ -1,0 +1,5 @@
+Serving HTTP on 0.0.0.0 port 8123 (http://0.0.0.0:8123/) ...
+192.168.0.91 - - [24/Dec/2026 14:06:44] "GET /cookie_test.html HTTP/1.1" 200 -
+192.168.0.91 - - [24/Dec/2026 14:06:45] "GET /wiki_standalone.html?f=1 HTTP/1.1" 200 -
+192.168.0.91 - - [24/Dec/2026 14:06:52] "GET /wiki_standalone.html?f=2 HTTP/1.1" 200 -
+192.168.0.91 - - [24/Dec/2026 14:07:41] "GET /cookie_read.html HTTP/1.1" 200 -

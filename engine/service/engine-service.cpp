@@ -3640,8 +3640,14 @@ extern "C" int main(int argc, char** argv)
     viewInputs = g_hash_table_new(g_direct_hash, g_direct_equal);
     const char* autoRestart = g_getenv("BB10_ENGINE_AUTO_RESTART");
     autoRestartWebProcess = autoRestart && *autoRestart && strcmp(autoRestart, "0") != 0;
-    g_signal_connect(webkit_network_session_get_default(), "download-started",
+    WebKitNetworkSession* networkSession = webkit_network_session_get_default();
+    g_signal_connect(networkSession, "download-started",
         G_CALLBACK(on_download_started), NULL);
+    if (const char* cookieStorage = g_getenv("BB10_WPE_COOKIE_STORAGE"); cookieStorage && *cookieStorage) {
+        WebKitCookieManager* cookieManager = webkit_network_session_get_cookie_manager(networkSession);
+        webkit_cookie_manager_set_persistent_storage(cookieManager, cookieStorage, WEBKIT_COOKIE_PERSISTENT_STORAGE_SQLITE);
+        g_printerr("bb10-engine: cookie persistent storage %s\n", cookieStorage);
+    }
 
     /* BB10 has 2 GB of RAM shared by the whole system.  React to pressure
      * early (drop caches, GC) instead of letting the kernel reclaim pages

@@ -286,3 +286,26 @@ f16e620d...):
   Reset 13 (09:53:59, reset 8). Mappings/telemetry prove all WPE/network libs
   still come from `/dev/shmem/var` while XDG state now also stays in RAM.
 Evidence: `baseline/ramxdg1-*` logs/verification file.
+
+## Cookie persistence retained on eMMC; HSTS/cache stays in RAM (final)
+
+Further isolation after candidate 2:
+- Cookie persistent storage was explicitly enabled via
+  WebKitCookieManager::set_persistent_storage(SQLITE) at
+  `$HOME/.local/share/wpe/cookies.sqlite` on appdata eMMC while keeping
+  XDG_CACHE_HOME/XDG_DATA_HOME/XDG_CONFIG_HOME at `/dev/shmem/var`.
+  Verified stable: `cookie_test.html` set `wpe_emmc=1`, wiki loads stayed up,
+  and after app restart the SQLite DB retained the cookie.
+- Putting the cache tree on eMMC (XDG_CACHE_HOME default, so HSTS,
+  WebKitCache and CacheStorage on appdata eMMC) reproduced the reset on the
+  first HTTP load at 18:52:28 GMT: kernel reset 18:52:34
+  (`vm_pageio@301`, active aspace devb-sdmmc, faulting thread
+  WPENetworkProcess 571748592-1), hard reset 18:52:36. Evidence baseline/reset9-*.
+- Final configuration: RAM runtime staging + XDG state dirs in
+  `/dev/shmem/var`, cookie SQLite persistent storage on eMMC. Verified with
+  `cookie_test.html` (wpe_final=1), 2x wiki_standalone, Reddit, app restart
+  and `cookie_read.html` returning `Cookie read:wpe_final=1`; no reset,
+  health OK, system.info still latest reset is reset 9 (18:52:36).
+- Final hashes: bar md5 47404f1ff53821508dc2e66bcb3554a0; main cksum
+  1761155357 55048; libbb10engine cksum 1263225051 679836; libWPEWebKit
+  md5 495b7096db5e6b8d7caed563c5241ed2/cksum 3233939323 103813964.
