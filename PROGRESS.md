@@ -528,3 +528,20 @@ animation and periodic corner tap/display-on to keep panel awake:
   aspace is `base/usr/sbin/net_pps` (previously `devb-sdmmc`), faulting
   thread procnto-smp-instr 1-10, plus telemetry pidin thread. App log ends
   normally; no lifecycle suspend lines. Evidence archived as baseline/reset5-*.
+
+## Reset 6 and network-path isolation (2026-12-24)
+- Verified lifecycle suspend/resume on device: logs show
+  `view 1 suspended (background/locked)` and `view 1 resumed (foreground)`
+  while the loaded standalone HTML page stayed alive and retained title/state.
+- Isolation: file:// wiki was loaded as plain text (no reset). loadHtml of
+  full 363,825-byte wiki HTML with data-URI images (no HTTP) rendered
+  correctly (title BlackBerry 10 - Wikipedia), WebProcess map grew
+  149->197 MB / phys 19.8->33.1 MB, no reset.
+- Loopback HTTP test: on-phone server on 127.0.0.1:8123 serving wiki + dot.gif;
+  loadURL at 08:20:17 GMT foreground; Reset 12 kernel at 08:20:20 GMT
+  (vm_pageio@301, active aspace devb-sdmmc, faulting thread WPEWebProcess),
+  hard reset 08:20:21. App log normal; loopserver log only listening.
+  This points at the HTTP/navigation path via WPE network stack/WebProcess,
+  not HTML rendering alone, WiFi/net_pps, or external network.
+- Evidence archived as baseline/reset6-* and telemetry-filewiki*; loopserver
+  source added under engine/tools.
