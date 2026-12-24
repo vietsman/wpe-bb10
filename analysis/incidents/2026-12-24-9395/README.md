@@ -126,3 +126,30 @@ Evidence (`baseline/reset3-*`):
   state, loading the local wiki page in WPE (GET /wiki.html + /dot.gif logged
   at 07:51:48) again made the phone unreachable. Reset record not yet
   collected; phone was still unreachable at 08:02 GMT.
+
+## Fifth reset: WPE with stock-aligned fonts/eMMC state (reset 5)
+
+At 07:51:48 GMT, after deploying fontconfig mapped to `/base/etc/fontconfig`
+(`/base` fonts + `/var/fontconfig` cache-9 files) and normal eMMC writable
+state, I loaded the local wiki page in WPE (app foreground, no suspend log
+lines). Server logged `GET /wiki.html?wpe_stockmatch=1` and `/dot.gif`.
+The phone became unreachable and returned later.
+
+Evidence (`baseline/reset5-*`):
+- Reset 12 at 07:51:53 GMT: `Reset Cause = 0x00000100 kernel`, initiator
+  `procnto-smp-instr`; Reset 13 at 07:51:54 GMT: hard reset `0x505`.
+- `reset5-kringbuffer.tmp`: same `Shutdown[0,0] S/C/F=5/4/3`, same
+  `instruction[fe17609c] (vm_pageio@301)`. Active address space this time is
+  `PID=5197897 PF=01000010 "base/usr/sbin/net_pps"` (previous resets showed
+  `devb-sdmmc-rim-msmsdcc`). Kernel thread `[0]PID-TID=1-10`
+  `procnto-smp-instr`; `[1]PID-TID=432816188-1` `proc/boot/pidin`
+  (telemetry poller).
+- `reset5-telemetry.log`: last sample 07:51:47 (before load):
+  MemFree ~1.05 GB, Active(file) ~789 MB, Active(anon) ~263 MB,
+  Dirty/Writeback 0; WPE map sizes app 92.7 MB, Network 85.9 MB, Web 149.0 MB.
+- `reset5-app-logs.log` ends normally at fontconfig warnings; no
+  `view ... suspended/resumed` lines — lifecycle suspend did not trigger.
+- Conclusion: fontconfig alignment and eMMC writable-state restoration alone
+  did not prevent the WPE page-load reset. The active aspace in the preserved
+  ring can vary (now `net_pps`, previously `devb-sdmmc`); the common element
+  remains `vm_pageio@301` under kernel page I/O.

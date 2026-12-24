@@ -520,3 +520,11 @@ animation and periodic corner tap/display-on to keep panel awake:
   collected yet; if it was the same vm_pageio reset, fontconfig/eMMC alignment
   alone did not prevent it. Need phone back to collect reset5 evidence and
   test lifecycle lock/unlock.
+
+## Post-change reset 5 investigation (2026-12-24)
+- After stock-aligned fontconfig + eMMC writable state, local wiki load in
+  WPE at 07:51:48 GMT still led to kernel reset: Reset 12 at 07:51:53
+  (vm_pageio@301, S/C/F=5/4/3) and hard reset 07:51:54. Preserved ring active
+  aspace is `base/usr/sbin/net_pps` (previously `devb-sdmmc`), faulting
+  thread procnto-smp-instr 1-10, plus telemetry pidin thread. App log ends
+  normally; no lifecycle suspend lines. Evidence archived as baseline/reset5-*.
