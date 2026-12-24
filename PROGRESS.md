@@ -559,3 +559,9 @@ animation and periodic corner tap/display-on to keep panel awake:
   >4 KB use out-of-line SharedMemory. NetworkProcess/WebProcess still map
   libsoup/glib/gio/libWPEWebKit from `/apps` qnx6 while stock maps runtime/ICU/
   fonts from `/base` rcfs.
+
+## Reset 7 evidence (2026-12-24)
+- Collected reset7: kernel reset at 08:29:58 GMT, hard reset 08:29:59;
+  vm_pageio@301, active aspace devb-sdmmc, faulting/other thread
+  WPEWebProcess pid 14536848; app log normal; telemetry last 08:29:55.
+  Loopback standalone HTML without subresources triggered it.

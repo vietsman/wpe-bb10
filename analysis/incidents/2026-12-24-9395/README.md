@@ -223,3 +223,15 @@ device loading tests are stopped for static work.
   NetworkResourceLoader/DidReceiveData data chunking; QNX SOCK_DGRAM
   out-of-line fd passing; any libsoup/GIO write or temp-file path not visible
   in appdata cache tree.
+
+## Seventh reset collected (reset 7)
+
+Reset 12 at 08:29:58 GMT: `Reset Cause = 0x00000100 kernel`, initiator
+`procnto-smp-instr`; Reset 13 at 08:29:59 GMT: hard reset `0x505`.
+`reset7-kringbuffer.tmp`: `Shutdown[0,0] S/C/F=5/4/3`, same `vm_pageio@301`;
+`[0]PID-TID=1-3` `procnto-smp-instr`, active aspace
+`proc/boot/devb-sdmmc-rim-msmsdcc`; `[1]PID-TID=14536848-1` `WPEWebProcess`.
+App log ends normally at fontconfig warnings (no suspend/resume/fatal).
+`reset7-telemetry.log` last sample 08:29:55 (pre/near trigger, MemFree ~1.18 GB).
+Loopback standalone HTML (no subresources) confirmed trigger needs HTTP path
+only. Evidence archived as `baseline/reset7-*`.
