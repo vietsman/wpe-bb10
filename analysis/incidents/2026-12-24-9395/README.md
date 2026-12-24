@@ -235,3 +235,30 @@ App log ends normally at fontconfig warnings (no suspend/resume/fatal).
 `reset7-telemetry.log` last sample 08:29:55 (pre/near trigger, MemFree ~1.18 GB).
 Loopback standalone HTML (no subresources) confirmed trigger needs HTTP path
 only. Evidence archived as `baseline/reset7-*`.
+
+## Eighth reset: RAM-staged runtime, loopback standalone HTML
+
+After Step 1 static verification and Step 2 flat RAM runtime staging
+(candidate 1), all WPE/network libraries, child executables, injected bundle,
+ICU, CA bundle, engine lib and GIO TLS module were mapped from
+`/dev/shmem/var` (+ `/dev/shmem/var/tmp`); only the UI executable `main`
+remained mapped from `/apps`. Mappings and hashes are recorded in
+`baseline/ramstage1-verification.txt`.
+
+Controlled loopback standalone HTML load at 09:53:56 GMT returned OK; phone
+dropped by 09:54:04. Reset 8 evidence:
+- Reset 12 at 09:53:58 GMT: `Reset Cause = 0x00000100 kernel`, initiator
+  `procnto-smp-instr`, PMIC `0x0405948d`, ASIC `0x11490000`; Reset 13 at
+  09:53:59 GMT hard reset `0x505`.
+- `reset8-kringbuffer.tmp`: same `Shutdown[1,1] S/C/F=5/4/3`,
+  `instruction[fe17609c] (vm_pageio@301)`; faulting thread
+  `[0]PID-TID=18837637-1` = `/dev/shmem/var/WPEWebProcess`, active aspace
+  `proc/boot/devb-sdmmc-rim-msmsdcc`.
+- `reset8-app-logs.log`: normal startup/fontconfig warnings; no fatal.
+- `reset8-telemetry.log` last sample 09:53:55: page faults rose in app
+  (`1446->1453`), NetworkProcess (`1595->1629`), WebProcess (`2568->2774`);
+  MemFree ~1.05 GB. Appdata cache files were unchanged since 09:52 (only HSTS
+  sqlite/salts; no WebKitCache Records/Blobs appeared).
+- Conclusion: moving the entire WPE runtime/network stack to RAM did not stop
+  the HTTP-triggered reset. Next candidate: redirect WPE XDG state dirs to
+  `/dev/shmem/var` (off eMMC).

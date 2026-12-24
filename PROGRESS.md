@@ -595,3 +595,17 @@ animation and periodic corner tap/display-on to keep panel awake:
   wpe subdirs) so WebKit HSTS/cache/cookie stores fail closed off eMMC (H1a/
   H1c survived with XDG on shmem). Bar md5 f16e620de1da3ab38ad252dd9e1e2d1f,
   main md5 2a3a43f42fe3da9bcc8635e5ffe32792 cksum 3011807461 54896.
+
+## Reset 8 collected (2026-12-24)
+- Reset 8 collected at 17:28 GMT (phone powered on): Reset 12 kernel at
+  09:53:58 GMT (vm_pageio@301, active aspace devb-sdmmc, faulting thread
+  `/dev/shmem/var/WPEWebProcess` pid 18837637), Reset 13 hard reset 09:53:59.
+  App log normal; telemetry last 09:53:55. Evidence:
+  baseline/reset8-{system.info,kringbuffer.tmp,app-logs.log,telemetry.log} and
+  README section. Runtime staging alone does not fix the reset.
+- Deployed candidate 2 (XDG_CACHE_HOME/XDG_DATA_HOME/XDG_CONFIG_HOME=
+  /dev/shmem/var) bar f16e620de1da3ab38ad252dd9e1e2d1f, main cksum
+  3011807461 54896, STAGE_ID 652da40b0c343c205b87cedba6cf1a23. Device is
+  unlocked/foreground app pid 18370690; process env confirms XDG vars set;
+  /dev/shmem/var/wpe directory appeared under the shmem base. Staging
+  complete 17 files. Next: controlled loopback HTTP load.
