@@ -1,0 +1,54 @@
+Candidate 2: WPE XDG state off eMMC (2026-12-24, blackberry-9395)
+
+Change on top of candidate 1: main.cpp sets
+  XDG_CACHE_HOME=/dev/shmem/var
+  XDG_DATA_HOME=/dev/shmem/var
+  XDG_CONFIG_HOME=/dev/shmem/var
+so WebKit creates its wpe/ state tree under /dev/shmem/var instead of
+/accounts/.../data/.cache|.local|.config on qnx6 eMMC. HOME/TMPDIR remain
+appdata eMMC; /base fonts/fontconfig and staged runtime unchanged.
+
+Build/installed:
+- Browser10Self.bar md5 f16e620de1da3ab38ad252dd9e1e2d1f
+- stage/native/main md5 2a3a43f42fe3da9bcc8635e5ffe32792,
+  cksum 3011807461 54896 (installed cksum matches)
+- libWPEWebKit md5 495b7096db5e6b8d7caed563c5241ed2/cksum 3233939323 103813964
+- libbb10engine md5 6550502b9737ce55598ed1675a6bc7b8/cksum 2019802261 679432
+- STAGE_ID 652da40b0c343c205b87cedba6cf1a23 (runtime hash)
+
+Launch/foreground:
+- Fresh staging completed 17 files in /dev/shmem/var; app log normal.
+- `pidin -p <pid> env` on app/NetworkProcess/WebProcess confirms
+  XDG_CACHE_HOME/XDG_DATA_HOME/XDG_CONFIG_HOME=/dev/shmem/var,
+  LD_LIBRARY_PATH=...:/dev/shmem/var:/base/usr/lib:/lib,
+  WEBKIT_EXEC_PATH/WEBKIT_INJECTED_BUNDLE_PATH/ICU_DATA=/dev/shmem/var,
+  GIO_EXTRA_MODULES=/dev/shmem/var/tmp, SSL_CERT_FILE=/dev/shmem/var/ca-certificates.crt.
+- State fullscreen::18370690, isDeviceLocked::notLocked; processes
+  18370690 (app), 18370754 (/dev/shmem/var/WPENetworkProcess),
+  18374854 (/dev/shmem/var/WPEWebProcess).
+- /dev/shmem/var/wpe created by WebKit with CacheStorage/salt,
+  storage/salt, mediakeys/v1/salt; eMMC appdata .cache/wpe files retained
+  old mtimes (HSTS 09:52, CacheStorage 05:14, WebKitCache Dec 23) showing
+  no WPE XDG writes to eMMC.
+
+Controlled loads (all returned OK, loading:false/progress 1.0, health ok,
+phone stayed up, same PIDs, no reset):
+1. 17:34:36 http://192.168.0.100:8123/wiki_standalone.html (host Python
+   server; phone IP 192.168.0.91 GET 200) -> title "BlackBerry 10 - Wikipedia".
+2. 17:35:13 repeat wiki_standalone -> title correct.
+3. 17:35:16 repeat wiki_standalone -> title correct.
+4. 17:35:18 http://192.168.0.100:8123/wiki.html -> title correct; server
+   logged GET /wiki.html + GET /dot.gif.
+5. 17:36:02 https://example.com/ -> navigation completed with empty title
+   (site/TLS/challenge behavior; no reset).
+6. 17:36:50 https://www.reddit.com/ -> title "Reddit - The heart of the
+   internet", JS challenge redirect URL, health ok.
+7. 17:37:11 reddit reload -> same title, health ok. (Later load attempts
+   while view marked stalled logged "automatic WebProcess restart is
+   disabled"; no reset.)
+- Telemetry (telemetry-ramxdg1.log): MemFree ~1.0 GB; WebProcess map grew
+  148.9 -> 206.5 MB during loads; no reset; kernel reset counter unchanged
+  (latest Reset 13 hard reset from reset 8).
+- Conclusion: candidate 2 passes the original HTTP/HTTPS reset trigger
+  (loopback/wiki subresources + reddit). Continue repeated-load soak and
+  lifecycle check.
