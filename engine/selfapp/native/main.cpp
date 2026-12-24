@@ -88,7 +88,10 @@ int main(int argc, char** argv)
     setEnv("WEBKIT_EXEC_PATH", "%s/libexec/wpe-webkit-2.0", dir);
     setEnv("WEBKIT_INJECTED_BUNDLE_PATH", "%s/lib/wpe-webkit-2.0/injected-bundle", dir);
     setEnv("ICU_DATA", "%s/share/icu", dir);
-    setEnv("FONTCONFIG_FILE", "%s/etc/fonts/fonts.conf", dir);
+    /* Match the stock Browser/system fontconfig: read the BB10 system config
+     * with /base fonts and /var/fontconfig prebuilt caches. */
+    setenv("FONTCONFIG_FILE", "/base/etc/fontconfig/fonts.conf", 1);
+    setenv("FONTCONFIG_PATH", "/base/etc/fontconfig", 1);
     // The app's writable data dir mirrors the package name under /apps.
     char dataDir[512];
     const char* apps = strstr(dir, "/apps/");
@@ -103,7 +106,14 @@ int main(int argc, char** argv)
         setenv("HOME", dataDir, 1);
         setenv("TMPDIR", tmpDir, 1);
     } else if (apps) {
-        snprintf(dataDir, sizeof dataDir, "/accounts/1000/appdata/%s", apps + 6);
+        /* Installed path may be /apps/<pkg>/native/main without the appdata
+         * symlink; derive /accounts/1000/appdata/<pkg>/data from the package
+         * name component only (apps + 6 points at "<pkg>/native"). */
+        const char* pkg = apps + 6;
+        const char* slash = strchr(pkg, '/');
+        size_t pkgLength = slash ? (size_t)(slash - pkg) : strlen(pkg);
+        snprintf(dataDir, sizeof dataDir, "/accounts/1000/appdata/%.*s/data",
+            (int)pkgLength, pkg);
         char tmpDir[600];
         snprintf(tmpDir, sizeof tmpDir, "%s/tmp", dataDir);
         mkdir(tmpDir, 0755);

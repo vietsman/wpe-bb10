@@ -485,3 +485,38 @@ animation and periodic corner tap/display-on to keep panel awake:
   rather than `/base` rcfs, different cache layout, separate NetworkProcess,
   and direct-quad foreground-only behavior. Next step is to reproduce the
   stock behaviours in WPE before further mitigation changes.
+
+## Stock-aligned WPE changes 1-3 (2026-12-24, in progress)
+- Implemented fontconfig alignment: selfapp main sets
+  FONTCONFIG_FILE=/base/etc/fontconfig/fonts.conf and
+  FONTCONFIG_PATH=/base/etc/fontconfig (matching stock system config and
+  /base font dirs). Since WPE's fontconfig 2.15 uses cache format cache-9
+  while stock's cache files are cache-3, generated cache-9 files in
+  /var/fontconfig for /usr/fonts/font_repository/dejavu and monotype using
+  ARM fc-cache built from fontconfig 2.15 (`$D/bb10-fc-cache`). Verified on
+  device: WPEWebProcess mappings include
+  /base/usr/fonts/font_repository/monotype/SlatePro.ttf and both
+  /var/fontconfig/*-le32d8.cache-9 files; no "No writable cache directories"
+  error; only expected old-config warnings remain.
+- Writable state: removed all RAM test markers and restored clean main.cpp
+  hooks; deployed app runs with HOME/TMPDIR/XDG under appdata data/; HSTS
+  sqlite updated on eMMC (07:45, 07:51). Reinstalled bar md5
+  59abfccc2d8c6daa14cd026f3e798bf8 (main ca7dc11dd14728fe351ffb93e004903b,
+  libbb10engine 6550502b9737ce55598ed1675a6bc7b8, libWPEWebKit 495b7096...).
+  Also fixed apps-path dataDir derivation in selfapp main.cpp for installs
+  without the appdata/app symlink.
+- Implemented stock-like lifecycle in engine-service: 250 ms poll of
+  /pps/services/navigator/state; once foreground has been seen, losing
+  foreground/locking suspends views by hiding toplevels and calling
+  wpe_view_set_visible(FALSE) (page hidden, drawing/compositor suspended,
+  watchdog skipped, new navigations deferred); returning foreground remaps
+  views, restores toplevel visibility, reschedules an idle repaint and
+  resumes deferred navigations without reload. Verified build/log strings.
+  Device verification of suspend/resume pending (phone went unreachable
+  during the subsequent wiki test).
+- Reproduced local wiki load in WPE with stock-aligned fonts/eMMC state at
+  07:51:48 GMT: server got GET /wiki.html + /dot.gif; phone immediately
+  became unreachable and did not return within ~10 min. No reset record
+  collected yet; if it was the same vm_pageio reset, fontconfig/eMMC alignment
+  alone did not prevent it. Need phone back to collect reset5 evidence and
+  test lifecycle lock/unlock.

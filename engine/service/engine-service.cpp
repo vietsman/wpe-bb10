@@ -94,10 +94,17 @@ typedef struct {
     GHashTable* warnedMethods; /* unknown method names already logged */
     char* pendingPopupURL;     /* URL for the next shell-created popup view */
     gint64 lastTerminate;      /* cooldown for web-process restarts */
+    gboolean suspended;        /* app is backgrounded/locked; views unmapped */
+    gboolean seenForeground;   /* wait for first foreground before suspend */
 } Service;
 
 static Service* service;
 static GMainLoop* loop;
+
+static gboolean app_suspended(void)
+{
+    return service && service->suspended;
+}
 static ServiceView* hostUIView;
 static pid_t expectedParent;
 
@@ -562,6 +569,15 @@ static void queue_load(ServiceView* view, const char* url)
 {
     g_free(view->lastURL);
     view->lastURL = g_strdup(url);
+    if (app_suspended()) {
+        /* Stock Browser does not start new navigations while locked or in
+         * the background; keep the request pending until resume. */
+        g_free(view->pendingURL);
+        view->pendingURL = g_strdup(url);
+        g_printerr("bb10-engine: view %u load deferred while suspended %s\n",
+            view->id, url);
+        return;
+    }
     if (view->stalled) {
         /* The previous navigation never completed.  Automatic WebProcess
          * restarts are disabled: killing the shared process and reloading
@@ -600,6 +616,84 @@ static void queue_load(ServiceView* view, const char* url)
     }
     activeNavigationView = view->id;
     webkit_web_view_load_uri(view->webView, url);
+}
+
+static gboolean app_is_foreground(void)
+{
+    gchar* contents = NULL;
+    if (!g_file_get_contents("/pps/services/navigator/state", &contents, NULL, NULL))
+        return TRUE;
+    gboolean locked = strstr(contents, "isDeviceLocked::screenLocked") != NULL;
+    pid_t fullscreenPid = 0;
+    const char* fullscreen = strstr(contents, "fullscreen::");
+    if (fullscreen)
+        fullscreenPid = (pid_t)atoi(fullscreen + strlen("fullscreen::"));
+    g_free(contents);
+    return !locked && fullscreenPid == getpid();
+}
+
+static void set_app_suspended(gboolean suspend)
+{
+    if (!service || service->suspended == suspend)
+        return;
+    service->suspended = suspend;
+    GHashTableIter iter;
+    gpointer key, value;
+    g_hash_table_iter_init(&iter, service->views);
+    while (g_hash_table_iter_next(&iter, &key, &value)) {
+        ServiceView* view = (ServiceView*)value;
+        if (!view || !view->wpeView)
+            continue;
+        WPEToplevel* toplevel = wpe_view_get_toplevel(view->wpeView);
+        if (suspend) {
+            if (toplevel)
+                wpe_toplevel_bb10_set_visible(toplevel, FALSE);
+            /* Unmapping changes WebKit page activity state to hidden:
+             * suspends compositing/animations and stops frame production. */
+            wpe_view_set_visible(view->wpeView, FALSE);
+            view->watchdogArmed = FALSE;
+            view->progressSince = g_get_monotonic_time() / 1000;
+            view->lastProgress = webkit_web_view_get_estimated_load_progress(view->webView);
+            g_printerr("bb10-engine: view %u suspended (background/locked)\n", view->id);
+        } else {
+            /* Reset watchdog timing so a paused page is not treated as stalled. */
+            view->watchdogArmed = FALSE;
+            view->progressSince = g_get_monotonic_time() / 1000;
+            view->lastProgress = webkit_web_view_get_estimated_load_progress(view->webView);
+            wpe_view_set_visible(view->wpeView, TRUE);
+            if (toplevel)
+                wpe_toplevel_bb10_set_visible(toplevel, view->visible);
+            if (view->visible)
+                g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, repaint_view_idle,
+                    GUINT_TO_POINTER(view->id), NULL);
+            g_printerr("bb10-engine: view %u resumed (foreground)\n", view->id);
+            if (view->pendingURL && *view->pendingURL && !view->stalled) {
+                char* url = g_strdup(view->pendingURL);
+                g_free(view->pendingURL);
+                view->pendingURL = NULL;
+                queue_load(view, url);
+                g_free(url);
+            }
+        }
+    }
+}
+
+static gboolean app_lifecycle_tick(gpointer userData)
+{
+    UNUSED_PARAM(userData);
+    if (!service)
+        return G_SOURCE_REMOVE;
+    gboolean foreground = app_is_foreground();
+    if (!service->seenForeground) {
+        if (!foreground)
+            return G_SOURCE_CONTINUE;
+        service->seenForeground = TRUE;
+    }
+    if (foreground && service->suspended)
+        set_app_suspended(FALSE);
+    else if (!foreground && !service->suspended)
+        set_app_suspended(TRUE);
+    return G_SOURCE_CONTINUE;
 }
 
 static void on_load_changed(WebKitWebView* webView, WebKitLoadEvent event, gpointer userData)
@@ -657,6 +751,8 @@ static gboolean watchdog_tick(gpointer userData)
 {
     UNUSED_PARAM(userData);
     if (!service)
+        return G_SOURCE_CONTINUE;
+    if (service->suspended)
         return G_SOURCE_CONTINUE;
     /* A script dialog blocks inside the WebProcess callback while the shell
      * shows the UI; the page cannot make progress until it is answered. */
@@ -1362,9 +1458,9 @@ static ServiceView* create_view_with_id(const char* groupName, const char* windo
                 wpe_toplevel_bb10_set_group_name(toplevel, view->groupName);
             wpe_toplevel_resize(toplevel, view->width, view->height);
             wpe_toplevel_bb10_set_position(toplevel, view->x, view->y);
-            wpe_toplevel_bb10_set_visible(toplevel, view->visible);
+            wpe_toplevel_bb10_set_visible(toplevel, view->visible && !app_suspended());
         }
-        wpe_view_set_visible(view->wpeView, TRUE);
+        wpe_view_set_visible(view->wpeView, !app_suspended());
     }
 
     g_hash_table_insert(service->views, GUINT_TO_POINTER(view->id), view);
@@ -1748,7 +1844,7 @@ static void call_handler(SoupServer* server, SoupServerMessage* msg, const char*
                      * does not loop. */
                     wpe_toplevel_bb10_set_position(toplevel, view->x, view->y);
                     wpe_toplevel_resize(toplevel, view->width, view->height);
-                    wpe_toplevel_bb10_set_visible(toplevel, view->visible);
+                    wpe_toplevel_bb10_set_visible(toplevel, view->visible && !app_suspended());
                 }
             }
             GString* value = g_string_new(NULL);
@@ -1765,14 +1861,14 @@ static void call_handler(SoupServer* server, SoupServerMessage* msg, const char*
             view->visible = arg_bool(param(params, "arg1"), TRUE);
             if (view->wpeView) {
                 if (WPEToplevel* toplevel = wpe_view_get_toplevel(view->wpeView))
-                    wpe_toplevel_bb10_set_visible(toplevel, view->visible);
+                    wpe_toplevel_bb10_set_visible(toplevel, view->visible && !app_suspended());
                 /* Keep the WPE view mapped.  On this backend, unmapping a view
                  * (wpe_view_set_visible(FALSE)) stops the WebProcess from
                  * producing frames, and mapping it again does not restart
                  * them: a tab hidden while on about:newtab then shown for a
                  * page stays blank forever.  Hide the Screen window instead. */
-                wpe_view_set_visible(view->wpeView, TRUE);
-                if (view->visible) {
+                wpe_view_set_visible(view->wpeView, !app_suspended());
+                if (view->visible && !app_suspended()) {
                     /* A page loaded while its window was hidden may have no
                      * painted frame in the Screen buffer (white tab on
                      * switch).  A one-pixel resize forces WebKit to lay out
@@ -3163,7 +3259,7 @@ static void apply_view_geometry(ServiceView* view, int x, int y, int width, int 
         if (WPEToplevel* toplevel = wpe_view_get_toplevel(view->wpeView)) {
             wpe_toplevel_bb10_set_position(toplevel, x, y);
             wpe_toplevel_resize(toplevel, width, height);
-            wpe_toplevel_bb10_set_visible(toplevel, view->visible);
+            wpe_toplevel_bb10_set_visible(toplevel, view->visible && !app_suspended());
         }
     }
     GString* value = g_string_new(NULL);
@@ -3244,8 +3340,8 @@ static char* host_ui_dispatch(ServiceView* uiView, const char* method,
         view->visible = arg_bool(a1, TRUE);
         if (view->wpeView) {
             if (WPEToplevel* toplevel = wpe_view_get_toplevel(view->wpeView))
-                wpe_toplevel_bb10_set_visible(toplevel, view->visible);
-            wpe_view_set_visible(view->wpeView, TRUE);
+                wpe_toplevel_bb10_set_visible(toplevel, view->visible && !app_suspended());
+            wpe_view_set_visible(view->wpeView, !app_suspended());
         }
         emit_property_event(view, "Visible", view->visible ? "true" : "false");
         return g_strdup("OK");
@@ -3466,9 +3562,9 @@ static void create_host_ui_view(void)
             wpe_toplevel_bb10_set_position(toplevel, 0, 0);
             wpe_toplevel_resize(toplevel, view->width, view->height);
             wpe_toplevel_bb10_set_zorder(toplevel, zorder);
-            wpe_toplevel_bb10_set_visible(toplevel, TRUE);
+            wpe_toplevel_bb10_set_visible(toplevel, !app_suspended());
         }
-        wpe_view_set_visible(view->wpeView, TRUE);
+        wpe_view_set_visible(view->wpeView, !app_suspended());
     }
 
     GString* geometry = g_string_new(NULL);
@@ -3667,6 +3763,7 @@ extern "C" int main(int argc, char** argv)
     }
 
     create_host_ui_view();
+    g_timeout_add(250, app_lifecycle_tick, NULL);
 
     g_main_loop_run(loop);
 
