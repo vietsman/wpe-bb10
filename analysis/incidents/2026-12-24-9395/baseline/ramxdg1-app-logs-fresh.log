@@ -1,0 +1,19 @@
+selfapp: RAM stage reused (id=652da40b0c343c205b87cedba6cf1a23)
+selfapp: dir='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/app/native' HOME='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data' TMPDIR='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/tmp' script='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/app/native/script.txt' log='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/debug-log.txt'
+bb10-engine: main
+bb10-engine: creating display
+bb10-engine: display=a05818
+bb10-engine: JSC heap caps gcMaxHeapSize=default maxHeapMultiple=default
+bb10-engine: creating settings
+bb10-engine: listening on 127.0.0.1:8765
+bb10-engine: input forwarding on 127.0.0.1:8766
+bb10-engine: view 1 touch input session created
+bb10-engine: view 1 screen input thread started
+inprocess-ui: sending CreateWebPage id=6
+BB10 quad: presenter ready group=bbdebugapp geometry=0,0 720x720 z=1 visible=1
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 14: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 205: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 218: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 251: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/fonts.conf", line 83: unknown element "blank"
+bb10-engine: view 1 finished at 0.500 (WebKit still pending)

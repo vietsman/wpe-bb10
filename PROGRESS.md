@@ -609,3 +609,24 @@ animation and periodic corner tap/display-on to keep panel awake:
   unlocked/foreground app pid 18370690; process env confirms XDG vars set;
   /dev/shmem/var/wpe directory appeared under the shmem base. Staging
   complete 17 files. Next: controlled loopback HTTP load.
+
+## Solution verified: XDG state off eMMC (2026-12-24)
+- Candidate 2 (XDG_CACHE_HOME/XDG_DATA_HOME/XDG_CONFIG_HOME=/dev/shmem/var)
+  fixed the reset. With the same RAM-staged runtime, all WPE state dirs were
+  created under /dev/shmem/var/wpe (CacheStorage/storage/mediakeys salts);
+  eMMC .cache/wpe files kept old mtimes; no reset occurred.
+- Verified foreground: 17:34:36-17:35:18 loopback wiki_standalone (x2) and
+  wiki.html+dot.gif, 17:36:02 example.com, 17:36:50 + 17:37:11 reddit; then
+  fresh relaunch 17:38:19-31 five forced-200 wiki loads and 17:38:35 reddit,
+  plus 20s soak. All pages rendered with correct titles, same PIDs, health OK,
+  MemFree ~1.0 GB; latest system.info reset remains Reset 13/09:53:59.
+- Deployed/verified binaries unchanged from candidate 2: bar md5
+  f16e620de1da3ab38ad252dd9e1e2d1f, main md5
+  2a3a43f42fe3da9bcc8635e5ffe32792 cksum 3011807461 54896, libWPEWebKit md5
+  495b7096db5e6b8d7caed563c5241ed2, libbb10engine md5
+  6550502b9737ce55598ed1675a6bc7b8, STAGE_ID
+  652da40b0c343c205b87cedba6cf1a23. Evidence under
+  analysis/incidents/2026-12-24-9395/baseline/ramxdg1-*.
+- Tradeoff: WPE website data/cache/HSTS/cookie state is RAM-only and resets
+  on reboot; eMMC fonts/fontconfig, /base runtime libs and appdata logs remain
+  as before. Phone left foreground with the app running and no reset.

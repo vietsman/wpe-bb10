@@ -262,3 +262,27 @@ dropped by 09:54:04. Reset 8 evidence:
 - Conclusion: moving the entire WPE runtime/network stack to RAM did not stop
   the HTTP-triggered reset. Next candidate: redirect WPE XDG state dirs to
   `/dev/shmem/var` (off eMMC).
+
+## Resolution: WPE XDG state moved to /dev/shmem/var (candidate 2)
+
+After reset 8 (RAM-staged runtime, eMMC XDG state still active), candidate 2
+set `XDG_CACHE_HOME`, `XDG_DATA_HOME` and `XDG_CONFIG_HOME` to
+`/dev/shmem/var` while keeping HOME/TMPDIR on appdata eMMC. WebKit created its
+state tree under `/dev/shmem/var/wpe` (CacheStorage, storage, mediakeys and
+salt files); eMMC `.cache/wpe` HSTS/WebKitCache files stopped being written
+(mtimes unchanged).
+
+Verified on blackberry-9395 with the installed package
+(libWPEWebKit md5 495b7096..., main cksum 3011807461 54896, bar md5
+f16e620d...):
+- 17:34:36-17:35:18: loopback host-server loads of `wiki_standalone.html`
+  twice and `wiki.html`+`dot.gif` once, all titled "BlackBerry 10 - Wikipedia".
+- 17:36:02 https://example.com; 17:36:50 and 17:37:11 https://www.reddit.com/
+  (titled "Reddit - The heart of the internet").
+- Fresh relaunch 17:38:19-17:38:31: five forced-200 `wiki_standalone.html?r=1..5`
+  loads all rendered Wikipedia; 17:38:35 Reddit load rendered; 20 s idle soak
+  kept same PIDs, health OK.
+- No kernel reset occurred; `/var/log/system.info` latest reset remains
+  Reset 13 (09:53:59, reset 8). Mappings/telemetry prove all WPE/network libs
+  still come from `/dev/shmem/var` while XDG state now also stays in RAM.
+Evidence: `baseline/ramxdg1-*` logs/verification file.

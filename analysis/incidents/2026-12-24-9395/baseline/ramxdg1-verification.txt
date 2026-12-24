@@ -52,3 +52,18 @@ phone stayed up, same PIDs, no reset):
 - Conclusion: candidate 2 passes the original HTTP/HTTPS reset trigger
   (loopback/wiki subresources + reddit). Continue repeated-load soak and
   lifecycle check.
+
+Fresh relaunch soak (17:38-17:39 GMT, same installed candidate 2):
+- Killed only selfapp/WPE processes, relaunched from home app grid; stage
+  reused (id 652da40b...); fullscreen::50217158 notLocked; PIDs 50217158 app,
+  50217161 NetworkProcess, 50561234 WPEWebProcess all from /dev/shmem/var.
+- Five forced-200 wiki loads `wiki_standalone.html?r=1..5` at 17:38:19-31
+  each returned title "BlackBerry 10 - Wikipedia", loading:false/progress:1.
+- https://www.reddit.com/ load at 17:38:35 completed with title "Reddit - The
+  heart of the internet", health ok.
+- 20 s idle + telemetry soak: MemFree ~1.00 GB, same PIDs, WebProcess map
+  208.1 MB; phone foreground/notLocked; no reset; `/var/log/system.info`
+  latest reset remains Reset 13 (09:53:59) from reset 8.
+- Appdata `.cache/wpe` HSTS/salts still unchanged; /dev/shmem/var/wpe holds
+  CacheStorage/storage/mediakeys (and their salt files).
+- Logs: ramxdg1-app-logs-{part1,fresh}.log; telemetry-ramxdg1.log.

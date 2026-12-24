@@ -6,3 +6,8 @@ Serving HTTP on 0.0.0.0 port 8123 (http://0.0.0.0:8123/) ...
 192.168.0.91 - - [24/Dec/2026 11:35:18] "GET /wiki.html HTTP/1.1" 200 -
 192.168.0.91 - - [24/Dec/2026 11:35:18] "GET /dot.gif HTTP/1.1" 200 -
 192.168.0.91 - - [24/Dec/2026 11:36:26] "GET /wiki_standalone.html HTTP/1.1" 304 -
+192.168.0.91 - - [24/Dec/2026 11:38:19] "GET /wiki_standalone.html?r=1 HTTP/1.1" 200 -
+192.168.0.91 - - [24/Dec/2026 11:38:23] "GET /wiki_standalone.html?r=2 HTTP/1.1" 200 -
+192.168.0.91 - - [24/Dec/2026 11:38:26] "GET /wiki_standalone.html?r=3 HTTP/1.1" 200 -
+192.168.0.91 - - [24/Dec/2026 11:38:28] "GET /wiki_standalone.html?r=4 HTTP/1.1" 200 -
+192.168.0.91 - - [24/Dec/2026 11:38:31] "GET /wiki_standalone.html?r=5 HTTP/1.1" 200 -
