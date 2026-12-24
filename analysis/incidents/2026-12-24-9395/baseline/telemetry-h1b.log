@@ -1,0 +1,4 @@
+06:50:21 memfree=1188604 activefile=681393 activeanon=227142 dirty=0 wb=0 | 96432327:1447:702:(92.675MB) | 96432337:1595:594:(85.886MB) | 96895186:2431:644:(146.062MB)
+06:50:23 memfree=1188764 activefile=681546 activeanon=227692 dirty=0 wb=0 | 96432327:1447:702:(92.675MB) | 96432337:1595:594:(85.886MB) | 96895186:2431:644:(146.062MB)
+
+couldn't read arg: Server fault on msg pass

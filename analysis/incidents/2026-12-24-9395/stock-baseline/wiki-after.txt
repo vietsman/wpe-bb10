@@ -1,0 +1,93 @@
+==MEM
+MemFree:         1127040 kB
+Active:           970112 kB
+Active(anon):     242528 kB
+Active(file):     727584 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+==PROCS
+==== 49348809
+as_stats.map_size=0x82cf (130.808MB)
+as_stats.map_phys=0x1b83 (27.511MB)
+as_stats.map_shared=0x371e (55.117MB)
+as_stats.map_private=0x4bb1 (75.691MB)
+as_stats.flt_read=2048
+as_stats.flt_write=2949
+as_stats.flt_exec=2989
+as_stats.flt_cow=359
+==== 49348810
+as_stats.map_size=0x40d3 (64.824MB)
+as_stats.map_phys=0x0 (0.000kB)
+as_stats.map_shared=0x12ba (18.726MB)
+as_stats.map_private=0x2e19 (46.097MB)
+as_stats.flt_read=37
+as_stats.flt_write=32
+as_stats.flt_exec=11
+as_stats.flt_cow=12
+==== 49479878
+as_stats.map_size=0x8d96 (141.585MB)
+as_stats.map_phys=0x25fa (37.976MB)
+as_stats.map_shared=0x47d4 (71.828MB)
+as_stats.map_private=0x45c2 (69.757MB)
+as_stats.flt_read=2088
+as_stats.flt_write=903
+as_stats.flt_exec=2702
+as_stats.flt_cow=329
+==WRITABLE_CHANGED
+==WRITABLE_LS
+-rw-r--r--   1 100191000 100191000     24576 Dec 23 21:35 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/chrome/hsts.db
+-rw-------   1 100191000 100191000     45056 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cache/data_0
+-rw-------   1 100191000 100191000    270336 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cache/data_1
+-rw-------   1 100191000 100191000   1056768 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cache/data_2
+-rw-------   1 100191000 100191000   4202496 Dec 24 07:07 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cache/data_3
+-rw-------   1 100191000 100191000    262512 Dec 23 21:35 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cache/index
+-rw-r--r--   1 100191000 100191000     24576 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/hsts.db
+==MAPS_SPECIAL
+--49348809
+/apps/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/native/resources.rx
+/base/usr/fonts/font_repository/monotype/MHeiM.GB18030_200910.ttf
+/base/usr/fonts/font_repository/monotype/SlatePro-LightItalic.ttf
+/base/usr/fonts/font_repository/monotype/SlatePro-Medium.ttf
+/base/usr/fonts/font_repository/monotype/SlatePro.ttf
+/base/usr/fonts/font_repository/monotype/arial.ttf
+/base/usr/lib/libwebkit.so.0.1
+/base/usr/lib/libwebkitplatform.so.0.1
+/base/usr/lib/libwebview.so.2.0
+/base/usr/share/icu/icudt49l.dat
+/dev/shmem/sbg56_57b6a22846380640
+/dev/shmem/slogger2/ContextCollection.49348809
+/dev/shmem/slogger2/browser.49348809
+/dev/shmem/slogger2/nfc.49348809
+/var/fontconfig/136fea0cfbd2d8700825682d988c204e-le32d4.cache-3
+/var/fontconfig/82e2dbbbb37ac69c880b888ea1150619-le32d4.cache-3
+--49348810
+/apps/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/native/resources.rx
+/base/usr/lib/libwebkit.so.0.1
+/base/usr/lib/libwebkitplatform.so.0.1
+/base/usr/lib/libwebview.so.2.0
+/base/usr/share/icu/icudt49l.dat
+/dev/shmem/slogger2/browser.49348810
+/var/fontconfig/136fea0cfbd2d8700825682d988c204e-le32d4.cache-3
+/var/fontconfig/82e2dbbbb37ac69c880b888ea1150619-le32d4.cache-3
+--49479878
+/apps/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/native/resources.rx
+/base/usr/fonts/font_repository/monotype/BengaliOTS.ttf
+/base/usr/fonts/font_repository/monotype/HeiseiKakuGothW5_213_C.ttf
+/base/usr/fonts/font_repository/monotype/MHeiM.GB18030_200910.ttf
+/base/usr/fonts/font_repository/monotype/SlatePro-Bold.ttf
+/base/usr/fonts/font_repository/monotype/SlatePro-BoldItalic.ttf
+/base/usr/fonts/font_repository/monotype/SlatePro-Italic.ttf
+/base/usr/fonts/font_repository/monotype/SlatePro.ttf
+/base/usr/fonts/font_repository/monotype/UniversNextArabic-Regular.ttf
+/base/usr/fonts/font_repository/monotype/arial.ttf
+/base/usr/fonts/font_repository/monotype/arialbd.ttf
+/base/usr/fonts/font_repository/monotype/malgun.ttf
+/base/usr/lib/libwebkit.so.0.1
+/base/usr/lib/libwebkitplatform.so.0.1
+/base/usr/lib/libwebview.so.2.0
+/base/usr/share/icu/icudt49l.dat
+/dev/shmem/sbg56_57b6a22846380640
+/dev/shmem/slogger2/ContextCollection.49479878
+/dev/shmem/slogger2/browser.49479878
+/var/fontconfig/136fea0cfbd2d8700825682d988c204e-le32d4.cache-3
+/var/fontconfig/82e2dbbbb37ac69c880b888ea1150619-le32d4.cache-3

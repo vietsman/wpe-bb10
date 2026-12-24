@@ -1,0 +1,60 @@
+==VAR
+ls: No such file or directory (/dev/shmem/var/fontconfig)
+dr-xr-xr-x   2 root      nto               0 Dec 24 07:16 /dev/shmem/var
+drwxr-xr-x  62 root      radio          4096 Dec 24 06:50 /var
+drwxr-xr-x   2 root      nto            4096 Feb 21  2018 /var/fontconfig
+total 447
+-rw-r--r--   1 root      nto           29504 Feb 21  2018 136fea0cfbd2d8700825682d988c204e-le32d4.cache-3
+-rw-r--r--   1 root      nto          198816 Feb 21  2018 82e2dbbbb37ac69c880b888ea1150619-le32d4.cache-3
+==CHANGED
+-rw-r--r--   1 100191000 100191000    271160 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/chrome/cookieCollection.db-wal
+-rw-r--r--   1 100191000 100191000     24576 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/chrome/localstorage/local__0.localstorage
+-rw-r--r--   1 100191000 100191000    122880 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/chrome/database/local__0/0000000000000001.db
+-rw-rw-r--   1 100191000 100191000         0 Dec 24 07:16 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/chrome/SafeBrowsing Bloom_new
+-rw-r--r--   1 100191000 100191000     24576 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/hsts.db
+-rw-r--r--   1 100191000 100191000     57544 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cookieCollection.db-wal
+-rw-r--r--   1 100191000 100191000    114688 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/WebpageIcons.db
+-rw-------   1 100191000 100191000     45056 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cache/data_0
+-rw-------   1 100191000 100191000    270336 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cache/data_1
+-rw-------   1 100191000 100191000   1056768 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cache/data_2
+-rw-------   1 100191000 100191000    363745 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cache/f_4bc2c85
+-rw-rw-r--   1 100191000 100191000      1330 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/certificates/16df2d98e10f7d1ce530ae934c2e7247f867663f.pem
+-rw-rw-r--   1 100191000 100191000       944 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/certificates/d09370a9864982a5047da46373540256d08a3c81.pem
+-rw-rw-r--   1 100191000 100191000       981 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/certificates/f37620fc4b1cddd2a3d74b1d5e8db42e244ca006.pem
+-rw-rw-r--   1 100191000 100191000      1598 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/certificates/3c34e356c7fc17f5acf04824bc587c6c623951a2.pem
+-rw-rw-r--   1 100191000 100191000      1939 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/certificates/cabd2a79a1076a31f21d253635cb039d4329a5e8.pem
+==CACHE
+-rw-r--r--   1 100191000 100191000      8192 Dec 23 21:35 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/chrome/cookieCollection.db
+-rw-r--r--   1 100191000 100191000    271160 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/chrome/cookieCollection.db-wal
+-rw-r--r--   1 100191000 100191000     24576 Dec 23 21:35 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/chrome/hsts.db
+-rw-r--r--   1 100191000 100191000      8192 Dec 23 21:35 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cookieCollection.db
+-rw-r--r--   1 100191000 100191000     57544 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cookieCollection.db-wal
+-rw-r--r--   1 100191000 100191000     24576 Dec 24 07:15 /accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/hsts.db
+
+/accounts/1000/appdata/sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0/data/webviews/cache:
+total 16563
+-rw-------   1 100191000 100191000     45056 Dec 24 07:15 data_0
+-rw-------   1 100191000 100191000    270336 Dec 24 07:15 data_1
+-rw-------   1 100191000 100191000   1056768 Dec 24 07:15 data_2
+-rw-------   1 100191000 100191000   4202496 Dec 24 07:07 data_3
+-rw-------   1 100191000 100191000    164124 Dec 23 21:35 f_0c5b095
+-rw-------   1 100191000 100191000    144310 Dec 24 07:07 f_12200bc
+-rw-------   1 100191000 100191000     20480 Dec 23 21:35 f_14e9e64
+-rw-------   1 100191000 100191000    112417 Dec 23 21:35 f_3ed7524
+-rw-------   1 100191000 100191000    112594 Dec 23 21:35 f_42f98ee
+-rw-------   1 100191000 100191000    363745 Dec 24 07:15 f_4bc2c85
+-rw-------   1 100191000 100191000   1003984 Dec 23 21:35 f_5aa14b7
+-rw-------   1 100191000 100191000    289524 Dec 23 21:35 f_70a1857
+-rw-------   1 100191000 100191000     28447 Dec 23 21:35 f_741acc3
+-rw-------   1 100191000 100191000     32125 Dec 23 21:35 f_7594535
+-rw-------   1 100191000 100191000     21167 Dec 23 21:35 f_85bc6b2
+-rw-------   1 100191000 100191000    174644 Dec 23 21:35 f_d4d7561
+-rw-------   1 100191000 100191000    173025 Dec 23 21:35 f_ef4357a
+-rw-------   1 100191000 100191000    262512 Dec 23 21:35 index
+==MEM
+MemFree:         1129816 kB
+Active:           967336 kB
+Active(anon):     241834 kB
+Active(file):     725502 kB
+Dirty:                 0 kB
+Writeback:             0 kB

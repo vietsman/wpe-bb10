@@ -79,3 +79,44 @@ Evidence (`baseline/reset3-*`):
   `.cache/wpe/HSTS/hsts-storage.sqlite`, `.cache/wpe/WebKitCache`,
   `.cache/wpe/CacheStorage`, `.local/share/wpe`, `tmp/`, `debug-log.txt` and
   `logs/log`.
+
+## H1a/H1b cache-dir isolation tests (local Wikipedia trigger)
+
+- Baseline trigger (reset3, 06:30:26): `loadURL wiki.html` returned OK, reset
+  within ~4 s.
+- **H1a:** marker `data/ram-xdg-test` + `data/ram-tmp-test`; app sets
+  `XDG_CACHE_HOME=/dev/shmem/bb10test/cache`,
+  `XDG_DATA_HOME=/dev/shmem/bb10test/data`,
+  `XDG_CONFIG_HOME=/dev/shmem/bb10test/config`,
+  `TMPDIR=/dev/shmem/bb10test/tmp`, HOME remains appdata for logs.
+  - First attempt was likely background/locked (trigger 23 s after launch);
+    page stalled at 0.382, no reset. Not counted as pass.
+  - Foreground run (`?run=3`, 06:46:30): page finished naturally
+    (`title=BlackBerry 10 - Wikipedia`), phone stayed up, same PIDs, no new
+    reset; libsoup logged `Failed to execute query: disk I/O error` on the
+    RAM HSTS sqlite file; eMMC HSTS file untouched. Repeat (`?run=4`,
+    06:47:10) also did not reset.
+- **H1b:** only `ram-tmp-test` (TMPDIR in RAM; XDG cache/data/config back on
+  eMMC). Foreground trigger `?h1b=1` at 06:50:26 returned OK; phone reset.
+  - Reset 12 at 06:50:30 GMT (`0x100 kernel`), hard reset 06:50:31 GMT.
+  - `reset4-kringbuffer.tmp`: same `vm_pageio@301`, active aspace
+    `devb-sdmmc-rim-msmsdcc`; faulting thread this time
+    `[0]PID-TID=96895186-1` = `WPEWebProcess`; kernel thread 1-3.
+  - `reset4-telemetry.log`: last sample 06:50:23 (pre-trigger) MemFree
+    ~1.19 GB, Active(file) ~682 MB, Dirty/Writeback 0.
+- Conclusion so far: moving TMPDIR alone does not prevent the reset; moving
+  XDG cache/data/config off eMMC (H1a) did prevent it in two foreground loads.
+  Next: H1c (XDG in RAM, TMPDIR on eMMC).
+
+- H1c (XDG cache/data/config in RAM; TMPDIR back on eMMC): foreground local
+  wiki load did not reset; first WebProcess stalled at 0.337 and engine
+  restarted it (auto-restart enabled in this test build), after restart page
+  completed (`title=BlackBerry 10 - Wikipedia`), phone stayed up. Shows XDG
+  redirection alone avoids reset, but WPE behavior was altered relative to
+  stock browser.
+- H1d (cache-only marker) test was set up but paused before running at user
+  request. WPE markers were removed and WPE app stopped.
+- Stock Browser baseline comparison archived in `stock-baseline/`; stock
+  browser loaded the same local wiki page, wrote SQLite/cookie/cache files to
+  eMMC, mapped fonts/ICU/runtime, and went through locked/background and
+  foreground resume with no reset. See `stock-baseline/README.md`.

@@ -454,3 +454,34 @@ animation and periodic corner tap/display-on to keep panel awake:
   (+7 read/+3 write), NetworkProcess (+35/+104, map_size +1 MB) and
   WebProcess (+108/+3, map_size +2.1 MB). No OOM/memory pressure signal.
 - Evidence archived as baseline/reset3-*; README updated.
+
+## Reboot investigation paused; Stock Browser baseline (2026-12-24, blackberry-9395)
+- H1 isolation results: H1a (XDG cache/data/config + TMPDIR in RAM) survived
+  two foreground local wiki loads; H1b (TMPDIR only in RAM, XDG on eMMC)
+  reset at 06:50:30 GMT (vm_pageio@301, WPEWebProcess thread, devb-sdmmc);
+  H1c (XDG in RAM, TMPDIR on eMMC) survived with a WebProcess stall/restart
+  then completed. H1d (cache-only) was paused before running at user request;
+  WPE app stopped and test markers removed.
+- Stock Browser (`sys.browser.gYABgJYFHAzbeFMPCCpYWBtHAm0`) baseline observed
+  and archived under analysis/incidents/2026-12-24-9395/stock-baseline/:
+  three app/native/browser processes (UI 49348809, idle helper 49348810,
+  renderer 49479878); mappings from `/base` libwebkit/ICU/~99 libs plus
+  `/base/usr/fonts/font_repository/monotype/*.ttf` and `/var/fontconfig`
+  caches, app resources.rx; writable SQLite/cache under data/chrome and
+  data/webviews including hsts.db, cookieCollection.db-wal, localstorage,
+  database, cache f_4bc2c85 (363,745-byte wiki.html), data_0..3 — all on eMMC.
+- Stock browser loaded the same local wiki page via bb.action.OPEN:
+  server saw GET /wiki.html, /dot.gif, /favicon.ico; MemFree ~1.13 GB,
+  Active(file) ~725 MB, Active(anon) ~241 MB; renderer map 79->141.6 MB,
+  map_phys 4.5->38 MB, flt_read 1791->2088, flt_write 803->903; no reset.
+  Earlier Bing HTTPS page also loaded; no reset.
+- Stock background/locked: `fullscreen::0`, screenLocked; PIDs stayed alive,
+  renderer map 138->129 MB / phys 35.8->26.8 MB, all fault counters froze,
+  server logged no new requests, MemFree ~1.049 GB. Unlock resumed same page
+  same PIDs with no reload; UI flt_write +40; no reset.
+- Comparison: stock proves eMMC cache/SQLite writes, `/base` runtime/ICU and
+  font/fontconfig mappings, and lock/unlock resume are stable. WPE differences
+  remain: no font/fontconfig mappings, app-package runtime/ICU on `/apps`
+  rather than `/base` rcfs, different cache layout, separate NetworkProcess,
+  and direct-quad foreground-only behavior. Next step is to reproduce the
+  stock behaviours in WPE before further mitigation changes.
