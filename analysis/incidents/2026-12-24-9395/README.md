@@ -153,3 +153,38 @@ Evidence (`baseline/reset5-*`):
   did not prevent the WPE page-load reset. The active aspace in the preserved
   ring can vary (now `net_pps`, previously `devb-sdmmc`); the common element
   remains `vm_pageio@301` under kernel page I/O.
+
+## Sixth reset and network-path isolation (reset 6)
+
+After reset 5, two controlled no-network renders of the same stripped wiki
+content were tested with WPE:
+1. `file://.../wiki_file.html` was displayed as plain text (WebKit's
+   file:// MIME fallback; engine snapshot shows raw HTML source, title empty).
+   Stable, no reset.
+2. `loadHtml` with the full 363,825-byte HTML and `dot.gif` replaced by 1x1
+   data URIs (no HTTP requests) rendered the real document (`title=BlackBerry
+   10 - Wikipedia`). WebProcess mappings grew from ~149 MB to ~197 MB
+   mapped / ~33 MB physical and flt_read/flt_write rose to 3504/1662; stable,
+   no reset. Engine page state remained valid after lifecycle
+   `view 1 suspended (background/locked)` → `view 1 resumed (foreground)`
+   cycles.
+
+Then HTTP was isolated to loopback only:
+- Started an on-phone loopback HTTP server on 127.0.0.1:8123 serving
+  `wiki_file.html` as `/wiki.html` plus `/dot.gif` (server log archived).
+- Called `loadURL http://127.0.0.1:8123/wiki.html` at 08:20:17 GMT while WPE
+  was foreground.
+- Phone dropped; reset 12 kernel at 08:20:20 GMT, hard reset 08:20:21 GMT.
+  `reset6-kringbuffer.tmp`: same `Shutdown[1,1] S/C/F=5/4/3`, same
+  `vm_pageio@301`, active aspace `proc/boot/devb-sdmmc-rim-msmsdcc`,
+  faulting thread `[0]PID-TID=14389449-1` = `WPEWebProcess`; telemetry pidin
+  not in ring. `reset6-telemetry.log` last sample 08:20:15 (pre-trigger).
+- Loopback server log only recorded `listening` (request/body was likely in
+  progress when the system reset).
+- App log ends with normal fontconfig warnings plus lifecycle
+  suspend/resume pairs; no fatal.
+
+Conclusion: HTML parsing/layout/fonts/memory and loopback-less rendering are
+stable; the trigger requires the HTTP/navigation path through WPE's network
+stack (`WPENetworkProcess`) or its interaction with WebProcess, not WiFi/net_pps
+or external network latency.
