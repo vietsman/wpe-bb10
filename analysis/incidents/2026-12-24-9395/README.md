@@ -188,3 +188,38 @@ Conclusion: HTML parsing/layout/fonts/memory and loopback-less rendering are
 stable; the trigger requires the HTTP/navigation path through WPE's network
 stack (`WPENetworkProcess`) or its interaction with WebProcess, not WiFi/net_pps
 or external network latency.
+
+## Seventh reset: loopback standalone HTML (no subresources)
+
+After the server-side and lifecycle checks, a loopback-only HTTP server on
+127.0.0.1:8123 served the same standalone wiki HTML (data-URI images, no
+subresources). `loadURL http://127.0.0.1:8123/wiki_standalone.html` at
+08:29:55 GMT while WPE was foreground made the phone unreachable immediately
+(telemetry last sample 08:29:55). Phone still unreachable at 08:38 GMT;
+reset record not yet collected. This is the one remaining reset test; further
+device loading tests are stopped for static work.
+
+## Static path comparison (loadHtml stable vs HTTP loadURL reset)
+
+- `webkit_web_view_load_html` -> `WebPageProxy::loadData` -> UI process sends
+  `Messages::WebPage::LoadData` directly to WebProcess. No NetworkProcess and
+  no HTTP path. This rendered the same 363 KB HTML with no reset.
+- `webkit_web_view_load_uri("http://...")` -> `WebPageProxy::loadRequest` ->
+  WebProcess `WebResourceLoader`/network process resource loader ->
+  `NetworkProcess` (libsoup/GIO/GLib) -> IPC response data back to WebProcess.
+  Loopback-only HTTP still resets, so it does not require WiFi/net_pps or
+  external network latency.
+- QNX IPC/shared memory facts from the build: `HAVE_SHM_ANON=0`,
+  `HAVE_LINUX_MEMFD_H=0`; `SharedMemoryUnix.cpp` falls back to
+  `shm_open("/WK2SharedMemory.<rand>", O_CREAT|O_RDWR)` + `shm_unlink`;
+  `ConnectionGLib.cpp` uses QNX `SOCK_DGRAM` socketpair;
+  `UnixMessage.h` sends IPC bodies >4 KB out-of-line via `SharedMemory`.
+  `NetworkProcess` maps libsoup/GLib/GIO/libWPEWebKit from `/apps` qnx6 eMMC;
+  stock maps its runtime/ICU/fonts from `/base` rcfs and writes caches to
+  qnx6, while WPE HTTP load executes new NetworkProcess/lib libsoup/GIO code
+  pages from `/apps`.
+- Static candidates to audit next: QNX fallback shared-memory/IPC large
+  response path; NetworkProcess first-HTTP code page-ins from `/apps` eMMC;
+  NetworkResourceLoader/DidReceiveData data chunking; QNX SOCK_DGRAM
+  out-of-line fd passing; any libsoup/GIO write or temp-file path not visible
+  in appdata cache tree.

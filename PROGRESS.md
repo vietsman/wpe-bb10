@@ -545,3 +545,17 @@ animation and periodic corner tap/display-on to keep panel awake:
   not HTML rendering alone, WiFi/net_pps, or external network.
 - Evidence archived as baseline/reset6-* and telemetry-filewiki*; loopserver
   source added under engine/tools.
+
+## Reset 7 loopback standalone test + static comparison (2026-12-24)
+- Loopback HTTP of standalone wiki HTML (no subresources, data-URI images) at
+  08:29:55 GMT foreground caused immediate network drop/reset; phone still
+  unreachable 08:38, reset record pending collection. Device load tests stopped.
+- Static comparison: loadHtml -> WebPageProxy::loadData -> WebPage::LoadData
+  directly to WebProcess (no NetworkProcess/HTTP). loadURL HTTP ->
+  WebPageProxy::loadRequest -> WebProcess WebResourceLoader ->
+  WPENetworkProcess (libsoup/GIO/GLib) -> IPC response chunks. QNX build:
+  HAVE_SHM_ANON=0, HAVE_LINUX_MEMFD_H=0; SharedMemoryUnix uses shm_open fallback
+  + shm_unlink; ConnectionGLib uses QNX SOCK_DGRAM socketpair; IPC bodies
+  >4 KB use out-of-line SharedMemory. NetworkProcess/WebProcess still map
+  libsoup/glib/gio/libWPEWebKit from `/apps` qnx6 while stock maps runtime/ICU/
+  fonts from `/base` rcfs.
