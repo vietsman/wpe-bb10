@@ -52,6 +52,7 @@ int main(int argc, char** argv)
         printf("eglInitialize failed: 0x%x\n", eglGetError());
         return 1;
     }
+    printf("EGL_EXTENSIONS=%s\n", eglQueryString(eglDisplay, EGL_EXTENSIONS) ? eglQueryString(eglDisplay, EGL_EXTENSIONS) : "(none)");
     printf("EGL %d.%d vendor=%s version=%s\n", major, minor,
         eglQueryString(eglDisplay, EGL_VENDOR), eglQueryString(eglDisplay, EGL_VERSION));
 
@@ -95,6 +96,7 @@ int main(int argc, char** argv)
         return 1;
     }
 
+    printf("GL_RENDERER=%s\n", glGetString(GL_RENDERER));
     printf("GL vendor=%s renderer=%s version=%s\n",
         (const char*)glGetString(GL_VENDOR),
         (const char*)glGetString(GL_RENDERER),

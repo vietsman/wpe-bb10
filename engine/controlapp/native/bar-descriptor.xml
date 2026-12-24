@@ -1,0 +1,14 @@
+<qnx>
+    <id>io.github.browser10.control</id>
+    <name><text xml:lang="en">Browser10 Control</text></name>
+    <icon><image>app_icon.png</image></icon>
+    <versionNumber>0.0.1</versionNumber>
+    <buildId>1</buildId>
+    <description>Minimal BB10 GLES2 control app</description>
+    <author>Browser10</author>
+    <asset type="Qnx/Elf" entry="true">control</asset>
+    <asset path="app_icon.png">app_icon.png</asset>
+    <entryPointType>Qnx/Elf</entryPointType>
+    <initialWindow><autoOrients>true</autoOrients><systemChrome>none</systemChrome><transparent>true</transparent></initialWindow>
+    <permission system="true">run_native</permission>
+</qnx>

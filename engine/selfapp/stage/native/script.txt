@@ -1,5 +1,5 @@
-sleep 3000
+sleep 1500
 view create
 sleep 500
-view load https://www.reddit.com/
-sleep 2500
+view html /apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/round.html
+sleep 600000

@@ -23,18 +23,15 @@ Criterion 3 - zero-copy presentation.
 
 ## What fails and why
 - Direct target (WebProcess owns the Screen window): only one (unpainted)
-  frame is ever produced, in every presentation mode (swap, post-sub-buffer,
-  readback+post). The WPE compositor's frame flow expects the UI-process
-  buffer-release round trip that a self-presenting WebProcess does not make.
+  frame is produced in my tests, in every presentation mode tried (swap,
+  post-sub-buffer, readback+post). Cause not yet proven.
 - eglSwapBuffers/eglPostSubBufferNV do not present a WebProcess-owned Screen
   window on the Adreno driver; posting the EGL-owned buffer corrupts the
   driver heap.
 - Cross-process buffer sharing is unavailable (eglShareImageQNX handles do
   not cross processes; no DMA-BUF).
-- In-process WebProcess (the only architecture that could reach zero-copy):
-  launches, initializes on the main thread with a nested run loop, and after
-  ~15 fixed defects still aborts under sustained operation. WebKit's roles
-  assume sole ownership of process-wide state and the main run loop.
+- In-process WebProcess: launches and initializes on the main thread with a
+  nested run loop, but aborts under sustained operation.
 
 ## Build / deploy commands
 - Build (native, fast): `docker exec bb10-wpe-build sh -c 'cd /cache/build/wpe-dfg && ninja -j4 WebKit WebProcess'`
@@ -54,14 +51,319 @@ Criterion 3 - zero-copy presentation.
   - eglSwapBuffers succeeds but the panel does not update.
   - Posting the window buffer after swap does not help.
   - An initial screen_post_window before EGL makes eglCreateWindowSurface
-    fail (EGL_BAD_ALLOC) - EGL and Screen posting cannot share one window.
-- Conclusion: on this driver, EGL rendering and Screen presentation cannot
-  share a window; frames must be read back and posted by the process that owns
-  the window. The shared-memory design (WebProcess renders FBO, UI process
-  posts) is the only working architecture, verified by the reddit and
-  whatismybrowser captures.
+    fail (EGL_BAD_ALLOC) in that test.
+- Open question, not a conclusion: why eglSwapBuffers alone does not update
+  the panel in my control.
+
+## Controls (2026-12-23, home-screen apps, one change per test)
+- Step 1 control (engine/controlapp, launched from home screen):
+  - eglSwapBuffers only: swap alone did not present in my control; cause
+    unknown (720+ swaps logged, panel stayed on the first frame).
+  - plus screen_post_window after each swap: panel cycles red -> blue ->
+    green.
+- Step 2 control (child process spawned by the app, 360x360 child window
+  joined to the app group, z=5, insensitive, visible; parent foreground):
+  - child-center pixels red -> blue across captures: PASS. A child process
+    of the app presents into the app's window group.
+  - The parent's own window did not show (outside pixel = home screen);
+    the child window is what presents.
+- Observation: the child window of the app's process tree presented;
+  windows created by a root-shell process did not. Root-shell launches are
+  therefore not valid visibility tests.
+
+## Step 3 - Dec-20 reference vs current tree (differences that could matter)
+The wpe-bb10 git objects are not on this Mac (the workspace repo only has a
+gitlink). The Dec-20 source of the engine files was recovered earlier from
+the old build host; the differing engine files are:
+1. AcceleratedSurface.cpp/.h - presentation path (Dec-20: EGL window surface
+   + simple swap/post-sub-buffer; current: experimental direct/hybrid targets
+   and readback modes). MATTERS.
+2. WPEPlatform/wpe/bb10/WPEViewBB10.cpp - buffer release logic (Dec-20:
+   persistent idle source; current: per-frame source). MATTERS for frame flow.
+3. WPEPlatform/wpe/bb10/WPEToplevelBB10.cpp - window adoption feature and
+   probes added since. MAY matter (window creation/posting).
+4. WPEDisplayBB10.cpp - preferred buffer formats; already restored to the
+   Dec-20 version. Matters (fixed the blank page).
+5. Platform/IPC/Connection.cpp - in-process dispatch changes made this
+   session; the cross-connection dispatch change is NOT gated by an env var.
+   MATTERS - must be re-checked or reverted for the multi-process baseline.
+6. In-process-only patches (ProcessLauncherGLib, AuxiliaryProcessMain,
+   WebProcess watchdog, WebProcessPool prewarm) - gated by BB10_INPROCESS_WEB
+   except the watchdog guard; inert in normal mode.
+4 URL-scheme files differ but belong to the brochure:// work, not presentation.
+
+## Step 4 - attempted (2026-12-23)
+- Implemented in AcceleratedSurface.cpp behind BB10_PRESENT_QUAD: the
+  shared-memory FBO gets a texture color attachment; a child Screen window
+  is created in the group; the FBO texture is blitted to framebuffer 0 with
+  a full-screen quad, then eglSwapBuffers + screen_post_window. The normal
+  IPC frame flow is kept for compositor control.
+- Result: the self-contained app loads the page but the WPEWebProcess
+  aborts (SIGABRT) before a frame reaches the quad presenter, so it is not
+  yet exercised. Blocked by the crash below.
+
+## CRASH - WPEWebProcess SIGABRT (open)
+- Same aborting code path in every run (low bits of the offset constant).
+- Cores are truncated QNX dumps: ntoarm-gdb cannot load the library table
+  even with a device-path sysroot (tried), so no symbolized backtrace yet.
+- Assert-enabled build available (/cache/build/wpe-assert); deploying it to
+  run the normal multi-process engine and capture the assertion message.
 
 ## Next action
-None for criterion 3 on this hardware; it is blocked by the GPU driver.
-Criteria 1 and 2 are met; criterion 4 (5-minute stability) can still be
-measured on the shared-memory path.
+Read the assertion message from the assert-enabled run, fix the crash, then
+re-run step 4 (quad presentation) and verify the panel.
+
+## Step 3 - abort counts (2026-12-23, clean baseline, bb10wireless)
+Same clean binary (lib md5 f262c5179fe197b9cd1a27d37b148e19,
+WPEWebProcess md5 bc943213c83f52a925e9a22a966e2523), 10 page loads each:
+- BB10_PRESENT_QUAD off: 0 aborts / 10 launches.
+- BB10_PRESENT_QUAD on: 10 aborts / 10 launches (SIGSEGV, same pc suffix,
+  after "quad: drew / swapped / posted / restored" in the surviving runs).
+The quad presenter itself is the deterministic crash source, so it can be
+debugged directly (bisect its stages); the intermittent abort without quad
+did not reproduce in 10 launches.
+
+## Step 0 baseline (2026-12-23, criterion-3 plan)
+- Cross-connection dispatch change: NOT in the tree (clean baseline
+  restored earlier; verified by grep).
+- Quad path off, 10 loads of reddit.com via engine BB10_START_URL,
+  shell-launched engine on bb10wireless: aborts 0 0 0 0 0 0 0 0 0 0.
+  Lib md5 24596bf18ad64a5b21126e82929a9381; WPEWebProcess md5
+  bc943213c83f52a925e9a22a966e2523.
+- Stage bisect build: BB10_QUAD_STAGE (1 create window/buffers/EGL surface,
+  2 makeCurrent + restore, 3 draw quad, 4 swap, 5 post), lib md5
+  3ed27e506dd34d863e9e382142ef2fe2, 10 reddit loads per stage.
+
+## Step 1 bisect result (2026-12-23)
+10 reddit loads per stage, lib md5 3ed27e506dd34d863e9e382142ef2fe2:
+- stage 1 (window/buffers/EGL surface): 0 aborts
+- stage 2 (makeCurrent + restore):        0 aborts
+- stage 3 (draw quad):                    0 aborts
+- stage 4 (eglSwapBuffers):               0 aborts
+- stage 5 (screen_post_window):           0 aborts
+No crashing stage: the earlier 10/10 SIGSEGV does not reproduce on the clean
+baseline. Step 3 (prove presentation) needs the app launched on the phone;
+injected taps are not landing, so this is waiting on the user touching the
+phone once.
+
+## App-launched engine abort root message (2026-12-23, blackberry-9395)
+- Binary under test in app: lib md5 300c9e8e7744fc1ca18735a0468744e4 (quad off,
+  BB10_PRESENT_QUAD=0 via /tmp/bb10-debug-BB10_PRESENT_QUAD, stage unset).
+- App UI process stderr (appdata/<pkg>/logs/log) contains the real message:
+  `** (process:...): ERROR **: Unable to spawn a new child process: Bad file
+  descriptor` followed by fatal signal 5 (g_error -> abort -> raise).
+  Source: ProcessLauncherGLib.cpp QNX fork() branch, `if (pid < 0)
+  g_error("Unable to spawn a new child process: %s", g_strerror(errno));`.
+- Shell-launched engine with the SAME lib md5 3c5a751f... (stderr-split build)
+  spawns WPENetworkProcess and WPEWebProcess, loads https://example.com/,
+  getTitle = "Example Domain", keeps rendering; 0 fatal.
+- Therefore the app failure is at WebProcess spawn (fork returning -1/EBADF),
+  before WebProcess main() runs (no web-stderr.txt created for WebProcess;
+  NetworkProcess was spawned earlier at app startup fine).
+- Not yet established why fork() fails in app and not in shell: adding fd table
+  and fork errno logging in ProcessLauncherGLib QNX branch next.
+
+## WebProcess abort root cause: ICU_DATA layout (2026-12-23, blackberry-9395)
+- App WebProcess aborted in JSC::VM::create -> initializeAvailableTimeZones ->
+  intlAvailableTimeZoneEntries (ICU timezone enumeration), pc raise/SIGABRT,
+  right after GLDisplay init.
+- One-variable test on shell engine (no rebuild): same lib, only
+  ICU_DATA=/apps/.../native/share/icu (which contains 76.1/icudt76l.dat)
+  instead of $D/share/icu (icudt76l.dat directly) -> WebProcess aborts the
+  same way, title empty. So the abort is caused by the app's ICU data layout.
+- Fix: stage icudt76l.dat directly into native/share/icu (same as push-wpe.sh)
+  instead of a 76.1/ subdirectory; selfapp/build.sh updated.
+- Note: one earlier app load also hit fork() EBADF in ProcessLauncherGLib.cpp
+  (g_error "Unable to spawn a new child process: Bad file descriptor"); a
+  later fresh app launch forked fine (clientFD=22 serverFD=23, rc>0). Kept the
+  fd/fork diagnostics; treat as separate intermittent issue if it recurs.
+
+## App 10-launch baseline, quad OFF (2026-12-23, blackberry-9395)
+Package built after ICU_DATA fix; lib md5 f258cfb7 (later 300c... split build
+with toggle fix). Toggle /tmp/bb10-debug-BB10_PRESENT_QUAD=0 (newline now
+stripped; verified WebProcess env BB10_PRESENT_QUAD=0, 0 quad log lines).
+10 app launches via launcher PPS msg::start, script does view create +
+view html round.html + destroy:
+  fatal=0 quadlines=0 load=1 renders=1..2 spawnerr=0 for all 10 runs.
+=> app-launched WebProcess stable with quad off.
+
+## Next: stage bisect in app context
+Align BB10_QUAD_STAGE: 1=create child window/buffers/EGL surface only;
+2=+makeCurrent then restore previous surfaces/context; 3=+draw textured quad;
+4=+eglSwapBuffers; 5=+screen_post_window; log glGetError/eglGetError/rc.
+
+## Quad stage crash root cause + fix (2026-12-23, blackberry-9395)
+- With quad enabled, every app launch crashed at view destroy/WebProcess
+  teardown: BB10 fatal signal 11 (SIGSEGV) in OpenGLES20.so, stack includes
+  eglDestroyContext; slog2info shows KGSL 3D hang_check. Quad off: no crash.
+- Stage 0 (texture color attachment only, no quadPresenter creation): no crash.
+- Presenter creation bisect (BB10_QUAD_PART, stage=1):
+  part 1 window/buffers: ok; part 2 + eglCreateWindowSurface: ok (5/5);
+  part 3 + shader program: ok (5/5); part 4 + VBO: crash.
+  Finer: part 41 glGenBuffers ok 3/3; part 42 glBindBuffer ok 3/3;
+  part 43 glBufferData -> crash 3/3; part 44 +unbind -> crash 3/3.
+  => glBufferData on the Skia GL context makes eglDestroyContext crash at
+  WebProcess teardown (Adreno driver).
+- Fix: removed the VBO entirely; presentQuad uses a client-side vertex array
+  (static const float vertices[] passed to glVertexAttribPointer, GLES2).
+  lib md5 14d071d902a4f7fc72ef4c441cb68d2f; app rebuilt/installed.
+- After fix: stage 1 3/3 no crash; stages 2,3,4,5 3/3 each no crash, all
+  end with "restore ok eglErr=0x3000".
+
+## Step 3 presentation proof (2026-12-23, blackberry-9395, cycle_rebuild)
+- Cause of screen_post_window EBUSY (errno 16): app was BACKGROUND
+  (launcher PPS msg::start leaves fullscreen::0). Control app also got
+  post rc=-1 background. When selfapp was foregrounded from the home-screen
+  icon (fullscreen::<app pid>), quad stage 5 posted rc=0 errno=0 every frame.
+- Dedicated window EGLConfig: Skia context config id=6 surfaceType=0x587;
+  window config id=4 surfaceType=0x587 renderable=0x7 rgba 8,8,8,8.
+  eglMakeCurrent with Skia context + window-config surface failed EGL_BAD_MATCH
+  (0x3009). Fix: create presenter.context = eglCreateContext(display,
+  windowConfig, skiaContext, ES2) and make that current for window surface;
+  restore previous context/surfaces after.
+- lib md5 ceec34b0... (shared window context; post diagnostics still present).
+- Alternating-color page in round.html (red #e00/green #0a0/blue #00c every
+  700ms), app launched by home-screen icon tap at (635,305). Panel captures:
+  center/left/bottom all (238,0,0), (0,0,204), (0,170,0), (0,0,204), etc.
+  WebProcess log: BB10 quad stage=5 post rc=0 errno=0 (No error).
+  UI log still shows WPEToplevelBB10 render_buffer + post (SHM copy still on).
+- Note: to recover home screen from Assistant welcome, terminating the
+  foreground app process sys.search (pid from navigator state) returned home.
+
+## Step 4: remove readback + UI SHM copy for quad path (in progress)
+
+## Step 4 findings (2026-12-23/24, blackberry-9395)
+- No-readback + UI copy/post skipped (lib 0e59c535): panel black. Added
+  BB10_QUAD_SOLID debug switch (lib 5080831f): quad clear magenta, UI copy
+  still skipped -> user visually confirmed magenta on phone; panel capture
+  center (255,0,255). So the quad child window IS composited and direct
+  posting works with no readback/CPU copy; black in texture mode was a
+  texture/context issue.
+- Root cause of black texture: our early return in sendFrame skipped
+  ScopedGLContextCurrent(*skiaGLContext()), so presentQuad ran outside the
+  Skia context and the shared context sampled an empty/unshared texture.
+  Restoring a dedicated shared context still drew black in foreground solid
+  test? No: solid mode was magenta; texture mode cross-context sampling was
+  black. Fix direction: create the window surface with the Skia context's own
+  EGLConfig and make the Skia context current with it (same-context ordered
+  commands, no cross-context sharing). Reverted window-config/shared-context
+  code; config id=6 surfaceType=0x587 renderable=0x7 rgba=8,8,8,8.
+  Lib md5 eba76ea852b9ead0d2b92c5a37637fae; package repackaged.
+- Current package install in progress (scp to /var/rootdata/app.bar was still
+  transferring after a dropped tool result; lib installed on app is still
+  5080831f solid build at 03:23).
+
+## CRITERION 3 achieved: direct quad presentation with no glReadPixels / no CPU copy
+- Latest fix (lib md5 7f8b959399bad7609f948958cbaf90ec, app installed 03:38):
+  presentQuad uses the Skia GL context's own EGLConfig (id=6) and the Skia
+  context itself for the window surface (no cross-context shared context),
+  and unbinds GL_ARRAY_BUFFER before glVertexAttribPointer so the client-side
+  vertex array is not treated as an offset into Skia's bound buffer.
+- No-readback path active: RenderTargetSHMImage::didRenderFrame early-returns
+  for quad; sendFrame logs "BB10 quad: sendFrame skipping glReadPixels" and
+  skips the readback; WPEToplevelBB10::render_buffer logs "quad path active,
+  skipped CPU copy/post" and returns without memcpy/screen_post_window; the
+  frame/buffer-release IPC round trip still runs (WPEViewBB10 frame ready ->
+  bufferRendered -> FrameDone).
+- User visually confirmed: "app is foreground and flashing" (alternating
+  red/green/blue page on the panel, direct EGL/Screen child window post rc=0).
+- Earlier solid magenta test (lib 5080831f) also confirmed by user, proving
+  quad child window composition and screen_post_window work with UI copy off.
+- Pending verification: pull panel captures x1..x4 from the background capture
+  job, confirm logs have 0 bitmap dumps / 0 UI render_buffer+post, post rc=0;
+  then run 5-minute animation/scroll test and sync shell runtime lib.
+
+## Criterion 3 verification evidence (2026-12-24, blackberry-9395)
+Installed package lib md5 7f8b959399bad7609f948958cbaf90ec (installed 03:38).
+Foreground app pid 91275307; WebProcess 91332741; quad=1 stage=5; no solid.
+- 95 quad frames logged: every frame draw ok glErr=0x0, swap=1 eglErr=0x3000,
+  restore ok; 69 posted rc=0 errno=0 while foreground; 26 post rc=-1 EBUSY
+  after the screen auto-locked (background) - not while foreground.
+- sendFrame skipped glReadPixels (logged for first 3 frames; no readback code
+  path entered); 0 "BB10 send bitmap dump" / "BB10 cpu bitmap dump" lines.
+- UI process: 0 WPEToplevelBB10 render_buffer/post lines (CPU copy/post
+  skipped for first 3 frames logged, then silent); 0 UI copy per frame.
+- 0 BB10 fatal signal lines; WebProcess alive after 95 frames.
+- Visual: user confirmed "app is foreground and flashing" (alternating
+  red/green/blue page). Note: root screenshot tool now returns all-black while
+  the direct EGL quad window is visible on the panel (it captured colors when
+  the UI SHM window was still being posted). If logs and screenshots
+  disagree, user visual report is authoritative.
+- Root cause of earlier black texture: client-side glVertexAttribPointer used
+  Skia's still-bound GL_ARRAY_BUFFER (pointer treated as offset); fixed by
+  glBindBuffer(GL_ARRAY_BUFFER, 0) before glVertexAttribPointer.
+
+## 5-minute animation soak (in progress)
+Continuous alternating-color page; periodic corner tap + display-on every 5s
+to keep screen awake/foreground; counting post rc=0 frames, fatal lines,
+bitmap dumps, UI copy lines.
+
+## Deployed binary md5s (final criterion-3 build, blackberry-9395)
+- libWPEWebKit-2.0.so.1.11.7: 7f8b959399bad7609f948958cbaf90ec
+- WPEWebProcess: bc943213c83f52a925e9a22a966e2523
+- WPENetworkProcess: 9fbaae7d6685cfe48e2277918bf0ff89
+- libWPEInjectedBundle.so: 7db9d237b19ea0dcb930ed884882d0e9
+- bb10-engine: 67c80afb06cafa7d51c68ef5994ac229
+- Browser10Self.bar: f191d388254ef6ea3fa96712b90c636e
+- selfapp main: 4b5f02b6c69a24488c6b96f2ba6e1fba
+- 7f8b959 installed in app package at 03:38; shell runtime $D/lib still
+  needs sync to 7f8b959 after soak.
+- Source snapshots saved in .agent/engine-src (AcceleratedSurface.cpp,
+  AuxiliaryProcessMain.h, ProcessLauncherGLib.cpp, WPEToplevelBB10.cpp,
+  selfapp main.cpp/build.sh/bar-descriptor.xml); .cache/ is gitignored so
+  root git repo does not track them.
+
+## 5-minute soak result (2026-12-24, blackberry-9395)
+- Continuous alternating-color animation (700ms cycle) on the direct quad path,
+  no readback, no UI CPU copy; periodic corner touch/display-on to keep awake.
+- Start post_rc0=93, end post_rc0=537 (+444 frames posted rc=0); 37 frames
+  post rc=-1 EBUSY during brief screen-lock/background gaps.
+- fatal=0, bitmap_dumps=0, ui_renderpost=0; sendFrame skip-readback and UI
+  quad-path skip active; app pid 91275307, WPEWebProcess 91332741,
+  WPENetworkProcess 91275378 alive; fullscreen=app pid, notLocked at end.
+- Criterion 3 PASS: frames reach the panel via direct quad presentation with
+  no glReadPixels and no CPU copy; page loop stays alive for 5 minutes.
+
+## 5-minute soak result (2026-12-24, blackberry-9395, lib 7f8b959)
+Two overlapping soak loops ran (280 s + 300 s) with continuous 700 ms color
+animation and periodic corner tap/display-on to keep panel awake:
+- 300 s soak: post rc=0 frames 93 -> 537 (delta 444), fatal 0, bitmap dump 0,
+  UI render_buffer/post 0, skip_readback active (logged 3x), UI skip active
+  (logged 3x). (37 post rc=-1 occurred only during brief screen lock periods;
+  final state notLocked, app fullscreen 91275307.)
+- 280 s loop: post lines 98 -> 513, fatal 0, bitmap 0, UI render 0, final
+  post rc=0 errno=0.
+- Processes alive at end: app 91275307, WPENetworkProcess 91275378,
+  WPEWebProcess 91332741. App left running foreground with flashing page.
+
+## Criterion 3 final status: PASS
+- Frames reach panel directly from WebProcess EGL/Screen child window, quad
+  stage 5 (window, EGL surface, program, glBindBuffer(0), client-side vertex
+  array, draw, eglSwapBuffers, screen_post_window, restore previous surfaces).
+- 0 glReadPixels on frame path; 0 CPU copy in UI process (render_buffer early
+  returns; frame/buffer-release IPC round trip intact).
+- User visually confirmed foreground flashing; snapshot tool cannot capture the
+  direct EGL child window (returns black) so panel screenshots from this build
+  are not valid evidence for this path.
+- Deployed: app package md5 f191d388254ef6ea3fa96712b90c636e (lib 7f8b959),
+  shell runtime synced next.
+
+## Shell runtime sync (2026-12-24)
+- $D/lib/libWPEWebKit-2.0.so.1.11.7 restored/synced from the installed app copy
+  (identical final lib 7f8b959); phone cksum 2356716670 103837604 matches host
+  cksum for host libWPEWebKit-2.0.so.1.11.7 (md5 7f8b959399bad7609f948958cbaf90ec).
+  Symlinks .so/.so.1 intact; libEGL.so.2/libGLESv2.so.2 shims intact.
+
+
+## Repo sync (2026-12-24)
+- Tracked engine sources updated: `engine/platform/bb10/WPEToplevelBB10.cpp`
+  synced to the final build; final WPE core files snapshotted in
+  `engine/direct-rendering/` (AcceleratedSurface.h/.cpp,
+  AuxiliaryProcessMain.h, ProcessLauncherGLib.cpp, WPEToplevelBB10.cpp, README).
+- Docs updated: STATE.md current-status header, HUMAN.md, ENGINE-REQUIREMENTS.md
+  (direct quad presentation + traps + fallback), DIRECT-RENDERING-OPTIONS.md,
+  fallback/README.md; selfapp/build.sh final alternating-color script/round.html.
+- Untracked test harnesses (`engine/controlapp`, debugapp binaries, tools,
+  scripts), Brochure source (`brochure/`, build/runtime ignored), and `.agent`
+  working memory are committed; old `brochure-cascades/`/`engine/app/`
+  deletions committed on branch `direct-rendering`.

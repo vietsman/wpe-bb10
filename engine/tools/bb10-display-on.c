@@ -28,7 +28,12 @@ int main(int argc, char** argv)
     int rc = screen_set_display_property_iv(displays[0], SCREEN_PROPERTY_POWER_MODE, &mode);
     int readback = -1;
     screen_get_display_property_iv(displays[0], SCREEN_PROPERTY_POWER_MODE, &readback);
-    printf("display power set rc=%d mode=0x%x readback=0x%x\n", rc, mode, readback);
+    int idleTimeout = 3600;
+    int idleRc = screen_set_display_property_iv(displays[0], SCREEN_PROPERTY_IDLE_TIMEOUT, &idleTimeout);
+    int idleReadback = -1;
+    screen_get_display_property_iv(displays[0], SCREEN_PROPERTY_IDLE_TIMEOUT, &idleReadback);
+    printf("display power set rc=%d mode=0x%x readback=0x%x idle rc=%d timeout=%d\n",
+        rc, mode, readback, idleRc, idleReadback);
     free(displays);
     screen_destroy_context(context);
     return rc;

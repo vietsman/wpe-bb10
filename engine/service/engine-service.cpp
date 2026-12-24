@@ -3520,7 +3520,7 @@ static void create_host_ui_view(void)
     g_string_free(fullUrl, TRUE);
 }
 
-int main(int argc, char** argv)
+extern "C" int main(int argc, char** argv)
 {
     UNUSED_PARAM(argc);
     UNUSED_PARAM(argv);

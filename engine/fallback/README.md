@@ -1,5 +1,10 @@
 # Verified fallback configuration
 
+> **Update 2026-12-24:** direct quad presentation now works (criterion 3 PASS)
+> with no `glReadPixels` and no CPU copy; see `../direct-rendering/README.md`.
+> The shared-memory configuration described here remains the verified
+> fallback when direct presentation is disabled.
+
 The configuration that displayed whatismybrowser.com on the Classic panel
 (capture: `docs/evidence/whatismybrowser-rendered.png`). Use it whenever a
 newer change does not present on screen.

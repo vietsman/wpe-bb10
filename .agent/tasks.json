@@ -1,0 +1,52 @@
+{
+  "tasks": [
+    {
+      "id": "fresh-deploy-9395",
+      "description": "Fresh runtime and app deploy on blackberry-9395 with libEGL/GLES shim symlinks",
+      "status": "done",
+      "notes": "Final lib 7f8b959 synced to shell runtime and app package"
+    },
+    {
+      "id": "diagnose-app-abort",
+      "description": "Find app WebProcess abort cause with diagnostics and symbolized pc/lr",
+      "status": "done",
+      "notes": "ICU_DATA layout 76.1 subdir; fixed build.sh"
+    },
+    {
+      "id": "quad-stage-crash",
+      "description": "Find quad teardown SIGSEGV cause via presenter part bisect",
+      "status": "done",
+      "notes": "glBufferData on Skia context -> eglDestroyContext crash; removed VBO; client-side array + unbind GL_ARRAY_BUFFER"
+    },
+    {
+      "id": "prove-presentation",
+      "description": "Panel presentation of alternating colors",
+      "status": "done",
+      "notes": "User visually confirmed app foreground flashing; root screenshot tool black for direct EGL window; logs post rc=0"
+    },
+    {
+      "id": "remove-readback",
+      "description": "No glReadPixels and no UI CPU copy for quad path; frame/buffer-release IPC kept",
+      "status": "done",
+      "notes": "sendFrame skips readback; WPEToplevelBB10::render_buffer early-returns"
+    },
+    {
+      "id": "soak-5min",
+      "description": "5-minute continuous animation soak",
+      "status": "done",
+      "notes": "+444 post rc=0 frames in 300s; fatal=0 bitmap=0 ui_renderpost=0; app/WPE alive"
+    },
+    {
+      "id": "deploy-sync",
+      "description": "Sync final lib to shell runtime and record md5s",
+      "status": "done",
+      "notes": "Shell cksum 2356716670 103837604 matches host; md5 7f8b959399bad7609f948958cbaf90ec"
+    },
+    {
+      "id": "repo-sync",
+      "description": "Sync tracked sources/docs and commit working tree",
+      "status": "done",
+      "notes": "Branch direct-rendering; engine/direct-rendering snapshots; docs updated; working tree clean"
+    }
+  ]
+}

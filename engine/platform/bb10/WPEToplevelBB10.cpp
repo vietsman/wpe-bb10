@@ -136,18 +136,49 @@ static gboolean wpeToplevelBB10EnsureWindow(WPEToplevelBB10* toplevel)
         return FALSE;
     priv->context = wpeDisplayBB10GetContext(display);
 
-    int windowType = priv->groupName.length() ? SCREEN_CHILD_WINDOW : SCREEN_APPLICATION_WINDOW;
-    if (screen_create_window_type(&priv->window, priv->context, windowType) != 0) {
-        g_warning("WPEToplevelBB10: failed to create the Screen window");
-        priv->window = nullptr;
-        return FALSE;
+    bool adopted = false;
+    // The embedder can hand the engine an existing application window (the
+    // app's own Screen window in the same process and context) instead of the
+    // engine creating a child window: the navigator only presents app windows.
+    if (priv->groupName.length() && g_getenv("BROCHURE_ADOPT_APP_WINDOW")) {
+        int windowCount = 0;
+        screen_get_context_property_iv(priv->context, SCREEN_PROPERTY_WINDOW_COUNT, &windowCount);
+        if (windowCount > 0) {
+            screen_window_t* windows = new screen_window_t[windowCount];
+            screen_get_context_property_pv(priv->context, SCREEN_PROPERTY_WINDOWS, reinterpret_cast<void**>(windows));
+            for (int i = 0; i < windowCount; ++i) {
+                char group[256] = { 0 };
+                if (screen_get_window_property_cv(windows[i], SCREEN_PROPERTY_GROUP, sizeof(group) - 1, group) != 0)
+                    continue;
+                if (strcmp(priv->groupName.data(), group) == 0) {
+                    priv->window = windows[i];
+                    adopted = true;
+                    int adoptedSize[2] = { 0, 0 }, adoptedVisible = 0;
+                    screen_get_window_property_iv(priv->window, SCREEN_PROPERTY_SIZE, adoptedSize);
+                    screen_get_window_property_iv(priv->window, SCREEN_PROPERTY_VISIBLE, &adoptedVisible);
+                    g_message("WPEToplevelBB10: adopted the application window size=%dx%d visible=%d",
+                        adoptedSize[0], adoptedSize[1], adoptedVisible);
+                    break;
+                }
+            }
+            delete[] windows;
+        }
     }
 
-    if (priv->windowId.length())
+    if (!priv->window) {
+        int windowType = priv->groupName.length() ? SCREEN_CHILD_WINDOW : SCREEN_APPLICATION_WINDOW;
+        if (screen_create_window_type(&priv->window, priv->context, windowType) != 0) {
+            g_warning("WPEToplevelBB10: failed to create the Screen window");
+            priv->window = nullptr;
+            return FALSE;
+        }
+    }
+
+    if (!adopted && priv->windowId.length())
         screen_set_window_property_cv(priv->window, SCREEN_PROPERTY_ID_STRING,
             priv->windowId.length(), priv->windowId.data());
 
-    if (priv->groupName.length()) {
+    if (!adopted && priv->groupName.length()) {
         if (screen_join_window_group(priv->window, priv->groupName.data()) != 0)
             g_warning("WPEToplevelBB10: failed to join window group '%s'", priv->groupName.data());
     }
@@ -349,10 +380,23 @@ void wpe_toplevel_bb10_set_visible(WPEToplevel* toplevel, gboolean visible)
     screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_VISIBLE, &value);
 }
 
+static gboolean wpeToplevelBB10QuadEnabled()
+{
+    const char* value = g_getenv("BB10_PRESENT_QUAD");
+    return value && *value && g_strcmp0(value, "0") != 0;
+}
+
 void wpe_toplevel_bb10_render_buffer(WPEToplevel* toplevel, WPEBufferSHM* buffer,
     const WPERectangle*, guint)
 {
     auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
+    if (wpeToplevelBB10QuadEnabled()) {
+        ++priv->renderCount;
+        static int skipped = 0;
+        if (++skipped <= 3)
+            g_printerr("WPEToplevelBB10: quad path active, skipped CPU copy/post (frame %d)\n", skipped);
+        return;
+    }
     if (!wpeToplevelBB10EnsureWindow(WPE_TOPLEVEL_BB10(toplevel)))
         return;
     if (!priv->buffersCreated || !priv->buffers[0])
@@ -377,6 +421,25 @@ void wpe_toplevel_bb10_render_buffer(WPEToplevel* toplevel, WPEBufferSHM* buffer
     for (int y = 0; y < height; ++y)
         memcpy(destination + static_cast<size_t>(y) * destinationStride,
             source + static_cast<size_t>(y) * sourceStride, rowBytes);
+    static int frames = 0;
+    ++frames;
+    if (frames <= 3 || frames == 10 || frames % 200 == 0) {
+        const uint8_t* c = source + (size_t)(height / 2) * (size_t)sourceStride + (size_t)(width / 2) * 4;
+        g_printerr("WPEToplevelBB10: render_buffer %d %dx%d idx=%d src_center=%d,%d,%d\n",
+            frames, width, height, index, c[0], c[1], c[2]);
+    }
+    if (frames == 10) {
+        FILE* f = fopen("/tmp/ui-frame-10.ppm", "w");
+        if (f) {
+            fprintf(f, "P6\n%d %d\n255\n", width, height);
+            for (int y = 0; y < height; ++y) {
+                const uint8_t* row = source + (size_t)y * (size_t)sourceStride;
+                for (int x = 0; x < width; ++x)
+                    fwrite(row + (size_t)x * 4, 1, 3, f);
+            }
+            fclose(f);
+        }
+    }
 
     int dirty[4] = { 0, 0, width, height };
     if (!g_getenv("BB10_NO_POST")) {

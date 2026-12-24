@@ -43,8 +43,11 @@
 #define ENGINE_PORT 8765
 #define ENGINE_TOKEN "gate0token"
 #define INPUT_PORT 8766
-#define SCRIPT_PATH "/accounts/1000/shared/misc/bb10-wpe/debug-script.txt"
-#define LOG_PATH "/accounts/1000/shared/misc/bb10-wpe/debug-log.txt"
+#define DEFAULT_SCRIPT_PATH "/accounts/1000/shared/misc/bb10-wpe/debug-script.txt"
+#define DEFAULT_LOG_PATH "/accounts/1000/shared/misc/bb10-wpe/debug-log.txt"
+
+static const char* scriptPath = DEFAULT_SCRIPT_PATH;
+static const char* logPath = DEFAULT_LOG_PATH;
 
 static FILE* logFile;
 static screen_window_t window;
@@ -55,7 +58,7 @@ static int viewId = -1;
 static void logf_(const char* format, ...)
 {
     if (!logFile)
-        logFile = fopen(LOG_PATH, "a");
+        logFile = fopen(logPath, "a");
     if (!logFile)
         return;
     time_t now = time(NULL);
@@ -263,7 +266,7 @@ static void execute(const char* line, screen_context_t context)
         else
             logf_("http %s failed", rest ? rest : "");
     } else if (!strcmp(verb, "sleep")) {
-        int ms = rest ? atoi(rest) : 100;
+        int ms = rest && *rest ? atoi(rest) : (what ? atoi(what) : 100);
         logf_("sleep %d", ms);
         usleep((useconds_t)ms * 1000);
     } else
@@ -275,6 +278,10 @@ int main(void)
 {
     screen_context_t context = NULL;
     screen_session_t touchSession = NULL;
+    if (getenv("BB10_TEST_SCRIPT"))
+        scriptPath = getenv("BB10_TEST_SCRIPT");
+    if (getenv("BB10_TEST_LOG"))
+        logPath = getenv("BB10_TEST_LOG");
 
     logf_("== debug app start");
     if (screen_create_context(&context, SCREEN_APPLICATION_CONTEXT) != 0)
@@ -314,18 +321,14 @@ int main(void)
     inputAddress.sin_port = htons(INPUT_PORT);
     inputAddress.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 
-    /* Process only lines appended after the last run. */
-    FILE* script = fopen(SCRIPT_PATH, "r");
+    /* Execute the whole script file at startup so a prepared script runs as
+     * soon as the app opens (manual testing); truncate it between runs. */
+    FILE* script = NULL;
     long scriptOffset = 0;
-    if (script) {
-        fseek(script, 0, SEEK_END);
-        scriptOffset = ftell(script);
-        fclose(script);
-    }
 
     for (;;) {
         /* New script lines? */
-        script = fopen(SCRIPT_PATH, "r");
+        script = fopen(scriptPath, "r");
         if (script) {
             fseek(script, scriptOffset, SEEK_SET);
             char line[1024];

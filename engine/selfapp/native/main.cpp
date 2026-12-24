@@ -92,13 +92,29 @@ int main(int argc, char** argv)
     // The app's writable data dir mirrors the package name under /apps.
     char dataDir[512];
     const char* apps = strstr(dir, "/apps/");
-    if (apps) {
+    const char* appNative = strstr(dir, "/app/native");
+    if (appNative) {
+        // Installed layout: /accounts/1000/appdata/<pkg>/app/native
+        size_t prefix = (size_t)(appNative - dir);
+        snprintf(dataDir, sizeof dataDir, "%.*s/data", (int)prefix, dir);
+        char tmpDir[600];
+        snprintf(tmpDir, sizeof tmpDir, "%s/tmp", dataDir);
+        mkdir(tmpDir, 0755);
+        setenv("HOME", dataDir, 1);
+        setenv("TMPDIR", tmpDir, 1);
+        char stderrPath[600];
+        snprintf(stderrPath, sizeof stderrPath, "%s/web-stderr.txt", dataDir);
+        setenv("BB10_WEB_STDERR", stderrPath, 1);
+    } else if (apps) {
         snprintf(dataDir, sizeof dataDir, "/accounts/1000/appdata/%s", apps + 6);
         char tmpDir[600];
         snprintf(tmpDir, sizeof tmpDir, "%s/tmp", dataDir);
         mkdir(tmpDir, 0755);
         setenv("HOME", dataDir, 1);
         setenv("TMPDIR", tmpDir, 1);
+        char stderrPath[600];
+        snprintf(stderrPath, sizeof stderrPath, "%s/web-stderr.txt", dataDir);
+        setenv("BB10_WEB_STDERR", stderrPath, 1);
     } else
         setEnv("TMPDIR", "%s/tmp", dir);
     setEnv("BB10_TEST_SCRIPT", "%s/script.txt", dir);
@@ -120,7 +136,77 @@ int main(int argc, char** argv)
     if (!getenv("BB10_ENGINE_AUTO_RESTART"))
         setenv("BB10_ENGINE_AUTO_RESTART", "1", 1);
     // Single-process engine: the WebProcess runs in this app process.
-    setenv("BB10_INPROCESS_WEB", "1", 1);
+    // Live quad toggle: /tmp/bb10-debug-BB10_PRESENT_QUAD overrides the
+    // default, so one installed package tests both modes.
+    {
+        char value[8] = { 0 };
+        FILE* toggle = fopen("/tmp/bb10-debug-BB10_PRESENT_QUAD", "r");
+        if (toggle) {
+            if (fgets(value, sizeof value, toggle)) { }
+            fclose(toggle);
+        }
+        for (size_t i = 0; value[i]; ++i) {
+            if (value[i] == '\n' || value[i] == '\r' || value[i] == ' ' || value[i] == '\t') {
+                value[i] = 0;
+                break;
+            }
+        }
+        setenv("BB10_PRESENT_QUAD", value[0] ? value : "1", 1);
+    }
+    {
+        char stage[16] = { 0 };
+        FILE* toggle = fopen("/tmp/bb10-debug-BB10_QUAD_STAGE", "r");
+        if (toggle) {
+            if (fgets(stage, sizeof stage, toggle)) { }
+            fclose(toggle);
+        }
+        for (size_t i = 0; stage[i]; ++i) {
+            if (stage[i] == '\n' || stage[i] == '\r' || stage[i] == ' ' || stage[i] == '\t') {
+                stage[i] = 0;
+                break;
+            }
+        }
+        if (stage[0])
+            setenv("BB10_QUAD_STAGE", stage, 1);
+        else
+            unsetenv("BB10_QUAD_STAGE");
+    }
+    {
+        char part[16] = { 0 };
+        FILE* toggle = fopen("/tmp/bb10-debug-BB10_QUAD_PART", "r");
+        if (toggle) {
+            if (fgets(part, sizeof part, toggle)) { }
+            fclose(toggle);
+        }
+        for (size_t i = 0; part[i]; ++i) {
+            if (part[i] == '\n' || part[i] == '\r' || part[i] == ' ' || part[i] == '\t') {
+                part[i] = 0;
+                break;
+            }
+        }
+        if (part[0])
+            setenv("BB10_QUAD_PART", part, 1);
+        else
+            unsetenv("BB10_QUAD_PART");
+    }
+    {
+        char solid[8] = { 0 };
+        FILE* toggle = fopen("/tmp/bb10-debug-BB10_QUAD_SOLID", "r");
+        if (toggle) {
+            if (fgets(solid, sizeof solid, toggle)) { }
+            fclose(toggle);
+        }
+        for (size_t i = 0; solid[i]; ++i) {
+            if (solid[i] == '\n' || solid[i] == '\r' || solid[i] == ' ' || solid[i] == '\t') {
+                solid[i] = 0;
+                break;
+            }
+        }
+        if (solid[0])
+            setenv("BB10_QUAD_SOLID", solid, 1);
+        else
+            unsetenv("BB10_QUAD_SOLID");
+    }
     if (!getenv("BB10_ENGINE_PORT"))
         setenv("BB10_ENGINE_PORT", "8765", 1);
     if (!getenv("BB10_ENGINE_TOKEN"))

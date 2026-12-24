@@ -55,17 +55,24 @@ ln -sf libsoup-3.0.so.0.7.1 "$N/lib/libsoup-3.0.so.0"
 cp "$P"/lib/gio/modules/*.so "$N/lib/gio/modules/"
 cp "$ROOT/.cache/build/wpe-dfg/lib/libWPEInjectedBundle.so" "$N/lib/wpe-webkit-2.0/injected-bundle/"
 cp "$ROOT/.cache/build/wpe-dfg/bin/WPEWebProcess" "$ROOT/.cache/build/wpe-dfg/bin/WPENetworkProcess" "$N/libexec/wpe-webkit-2.0/"
-cp -RL "$P/share/icu/76.1" "$N/share/icu/"
+cp "$P/share/icu/76.1/icudt76l.dat" "$N/share/icu/icudt76l.dat"
 cp -RL "$P/etc/fonts/." "$N/etc/fonts/"
 cp "$ROOT/selfapp/support/ca-certificates.crt" "$N/etc/ssl/certs/ca-certificates.crt"
+cat > "$N/round.html" <<'HTML'
+<html><head><title>COLOR</title></head><body style="margin:0;background:#e00;color:#fff;font-size:48px"><script>
+var c = ['#e00', '#0a0', '#00c'];
+var i = 0;
+setInterval(function() { document.body.style.background = c[i++ % 3]; }, 700);
+</script>COLOR</body></html>
+HTML
 cp "$ROOT/selfapp/native/app_icon.png" "$N/"
 cp "$ROOT/selfapp/native/bar-descriptor.xml" "$N/"
 cat > "$N/script.txt" <<'SCRIPT'
-sleep 3000
+sleep 1500
 view create
 sleep 500
-view load https://www.reddit.com/
-sleep 2500
+view html /apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/round.html
+sleep 600000
 SCRIPT
 
 echo "== packaging"

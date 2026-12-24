@@ -40,29 +40,7 @@ Anything marked **MUST** has broken the engine at least once when missing.
   `/opt/bb10-wpe`.
 - FTL JIT is not available on 32-bit ARM; baseline JIT + DFG is the maximum.
 
-## 3. Artifact locations
-
-Development tree on this Mac (`/Users/alex/Documents/Browser10/engine`):
-
-| Path | Contents |
-|---|---|
-| `service/`, `platform/bb10/`, `debugapp/`, `tools/` | engine and helper sources |
-| `patches/` | the BB10 patch series (0041-0051) |
-| `.cache/src/wpewebkit-dfg` | WPEWebKit 2.54.4 source tree, patched (2.0G) |
-| `.cache/build/wpe-dfg` | CMake/Ninja build tree (6.4G) |
-| `.cache/prefix` | install prefix counterpart of `/opt/bb10-wpe` (207M) |
-| `build/` | built binaries: `bb10-engine`, the device tools, `wpe-loadcheck`, `WPEWebProcess-dfg`, `WPENetworkProcess-dfg`, `stock-*` reference libraries |
-| `docs/` | design notes, this document, `docs/evidence/` verified captures |
-| `shim/` | deploy and start scripts (run inside the build container) |
-
-Build machine (`alex@192.168.0.20`): the same tree is synced to
-`~/wpe-bb10/engine`. Container `bb10-wpe-dev` mounts it at `/engine`, and the
-cache at `/cache/src`, `/cache/build`, `/opt/bb10-wpe`.
-
-Published copies: repo `wpe-bb10` (docs, patches, tools, shim), and the
-runtime on the phone (`$D`, see the next section).
-
-## 4. Phone runtime layout
+## 3. Phone runtime layout
 
 Runtime root `$D = /accounts/1000/shared/misc/bb10-wpe`:
 
@@ -89,7 +67,7 @@ Runtime root `$D = /accounts/1000/shared/misc/bb10-wpe`:
   over USB SSH to `bb10root`). It swaps files via `.tmp` + `mv` so a partial
   copy cannot leave a truncated library (this happened once).
 
-## 5. Required environment (start-engine-usb.sh)
+## 4. Required environment (start-engine-usb.sh)
 
 ```
 LD_LIBRARY_PATH=$D/lib:/base/usr/lib:/lib
@@ -113,7 +91,10 @@ Optional knobs (read by the code):
 |---|---|---|
 | `BB10_ENGINE_AUTO_RESTART` | restart WebProcess after crashes | off |
 | `BB10_PAGE_CACHE` | WebKit page cache | on (stock) |
-| `BB10_NO_DIRECT` | opt out of direct rendering | direct on |
+| `BB10_DIRECT` | opt in to the legacy direct-target experiment | off |
+| `BB10_PRESENT_QUAD` | enable the direct quad presenter (WebProcess Screen child window + EGL quad) | off in engine; selfapp defaults on |
+| `BB10_QUAD_STAGE` | bisect direct presenter stages 1-5 (create, makeCurrent, draw, swap, post) | 5 when enabled |
+| `BB10_QUAD_PART` / `BB10_QUAD_SOLID` | creation bisect / solid-magenta diagnostic | - |
 | `BB10_WEBVIEW_GROUP` / `BB10_WEBVIEW_ID` | attach to an existing view | - |
 | `BB10_INPUT_PORT` | UDP touch port | 8766 |
 | `BB10_START_URL` | load a URL at startup | - |
@@ -123,24 +104,45 @@ Optional knobs (read by the code):
 | `BB10_ENGINE_TRACE_CALLS` | log every API call | off |
 | `JSC_gcMaxHeapSize` / `JSC_maxHeapSizeAsRAMSizeMultiple` | JSC heap caps | default (a 64 MB cap was measured as no win) |
 
-## 6. GPU requirements
+## 5. GPU requirements
 
 - Adreno GPU on QNX: `GRAPHICS_ROOT=/base/usr/lib/graphics/msm8960` and
-  `ADRENO=A225` **MUST** be set, otherwise EGL fails.
+  `ADRENO=A225` **MUST** be set, otherwise EGL fails and the WebProcess aborts
+  (`Could not create default EGL display: EGL_NOT_INITIALIZED`).
 - EGL 1.4 display via `PlatformDisplayDefault` (patch 0049).
 - Skia's GPU context is created from an assembled GLES interface
   (eglGetProcAddress + dlsym, patch 0050).
-- Direct rendering (default for grouped views): the **WebProcess owns a
-  Screen window** in the app's window group, creates an EGL window surface
-  directly on it, renders with the GPU and presents with
-  `eglSwapBuffers` / `eglPostSubBufferNV` (damage). No cross-process buffer
-  transport and no CPU copy is involved - this is the zero-copy path.
+- **Direct quad presentation (verified 2026-12-24, criterion 3 PASS):** the
+  WebProcess renders into an FBO-backed texture with Skia, creates a Screen
+  child window in the app's window group and an EGL window surface on the
+  Skia context's own EGL config/context, draws the texture with a full-screen
+  quad (`presentQuad()` in `AcceleratedSurface.cpp`), then calls
+  `eglSwapBuffers` + `screen_post_window` and restores the previous
+  surfaces/context. In this mode `didRenderFrame()`/`sendFrame()` skip
+  `glReadPixels`, and `WPEToplevelBB10::render_buffer()` skips the CPU copy
+  and UI post (the IPC frame-done / buffer-release cycle still runs).
+  - **Foreground only:** `screen_post_window` returns `rc=0` only while the
+    app is the foreground window group; background/locked gives `-1/EBUSY`.
+  - **Adreno traps:** do not create a VBO with `glBufferData` on the Skia
+    context (it makes `eglDestroyContext` crash with SIGSEGV in
+    `OpenGLES20.so`); use a client-side vertex array and call
+    `glBindBuffer(GL_ARRAY_BUFFER, 0)` first because Skia leaves a buffer
+    bound. Use the Skia context's own EGLConfig/surface.
+  - The root `screen_read_display` capture returns black for the direct EGL
+    child window; verify with logs + human look.
+  - Sources: `engine/direct-rendering/` and
+    `engine/platform/bb10/WPEToplevelBB10.cpp`.
+- Fallback shared-memory path remains available (`BB10_PRESENT_QUAD` off):
+  the WebProcess reads the FBO back with `glReadPixels` (`GL_RGBA` only;
+  `GL_BGRA` returns black), swizzles into the BGRA `ShareableBitmap`, and the
+  UI process copies it into its Screen window and posts it. The readback must
+  happen in `sendFrame`, not `didRenderFrame`.
 - The first frame **MUST** be presented even with an empty damage set
   (`m_presentedOnce`); otherwise the window stays black.
 - Cross-process `eglShareImageQNX` handles do not work; there is no DMA-BUF
-  in this stack. Direct rendering is the supported design.
+  in this stack.
 
-## 7. Screen / window model
+## 6. Screen / window model
 
 - A Screen window group must be owned by an app process that creates it. The
   engine joins that group by name when a view is created (`group=...`).
@@ -157,7 +159,7 @@ Optional knobs (read by the code):
   shell (`Operation not permitted` even after `pathtrust`); they are launched
   through the navigator (drive the UI with `bb10-swipe` if needed).
 
-## 8. Processes and ports
+## 7. Processes and ports
 
 | Process | Role | Ports |
 |---|---|---|
@@ -172,7 +174,7 @@ Optional knobs (read by the code):
   setVisible, touch, key, executeJavaScript, ...), `GET /health`,
   `GET /state`.
 
-## 9. App integration requirements
+## 8. App integration requirements
 
 - The app process owns the Screen group and the touch session
   (`SCREEN_EVENT_MTOUCH_TOUCH`); it forwards touches to UDP 8766 and key
@@ -187,7 +189,7 @@ Optional knobs (read by the code):
 - Animations run continuously through the compositor (a CSS-animated box
   advanced between captures 1 s apart).
 
-## 10. Deployment and verification
+## 9. Deployment and verification
 
 Working commands (from the build container):
 
@@ -212,10 +214,13 @@ Acceptance checks, in order:
 7. `didRenderFrame` / `sendFrame` alone prove nothing visible - only a
    panel capture or a human look does.
 
-## 11. Known limits and decisions
+## 10. Known limits and decisions
 
 - No FTL JIT (32-bit ARM).
-- Cross-process GPU buffer sharing unavailable; direct rendering instead.
+- Cross-process GPU buffer sharing unavailable. Direct presentation works
+  through a WebProcess-owned Screen child window + EGL quad post (criterion 3
+  PASS, see 5); the shared-memory path remains the fallback. The presenter is
+  currently a single 720x720 static window (per-view generalization pending).
 - Page cache: stock default kept (a controlled re-measure showed no memory
   difference); `BB10_PAGE_CACHE=0` opts out.
 - ICU data trim reverted (instability); JSC heap cap rejected (no win).

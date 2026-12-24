@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#282828">
+<title>Brochure</title>
+<script>
+(function () {
+    var m = /[?&]du=([0-9.]+)/.exec(location.search);
+    var d = m ? parseFloat(m[1]) : 0;
+    if (!(d >= 4 && d <= 32)) {
+        var w = window.innerWidth || 720, h = window.innerHeight || 720;
+        if (w >= 1300) d = 12;
+        else if (w >= 760) d = 10;
+        else if (w >= 520 && w < 600) d = 6;
+        else d = 8;
+    }
+    window.__brochureDu = d;
+    document.documentElement.style.fontSize = d + 'px';
+})();
+</script>
+<style>
+/*
+ * Brochure chrome — clean-room reconstruction of the BlackBerry 10 stock
+ * browser chrome from its observed layout and behaviour: the 80 px bottom
+ * action bar (tabs, back, address, overflow), the 30 px collapsed mini-bar,
+ * the address/search editing overlay, the start-page grid, the right-side
+ * overflow menu, the tabs panel and Settings. All markup, styles and logic
+ * here are original; no stock browser code is used.
+ */
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+html {
+    /* 1rem = one BlackBerry 10 design unit (du): ~0.7 mm, 8 px on the
+     * 720x720 Classic, 9 on the Q10, 10 on the Z10, 12 on the Passport.
+     * The inline script in <head> sets the exact px-per-du from the shell
+     * (window.__brochureDu); calc(100vw / 90) is only the no-script
+     * fallback for a 90 du wide phone. */
+    font-size: calc(100vw / 90);
+}
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000000;
+    color: #F0F0F0;
+    font-family: "Slate Pro", "SlatePro", "DejaVu Sans", sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+body {
+    font-size: 3.625rem;
+}
+button {
+    font-family: inherit;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    outline: none;
+    touch-action: manipulation;
+}
+svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.hidden {
+    display: none !important;
+}
+
+/* ---------------------------------------------------------- start page */
+#startPage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 10rem;
+    display: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #000000;
+    z-index: 10;
+}
+body.home #startPage {
+    display: block;
+}
+.start-grid {
+    display: grid;
+    /* 3 columns on 80-90 du phone screens, 4 on a 120 du Passport;
+     * every tile is square (aspect-ratio) and fills its track. */
+    grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+    gap: 1.125rem;
+    align-content: start;
+    width: 100%;
+    padding: 0;
+}
+.tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #141414;
+    color: #F0F0F0;
+    text-align: left;
+}
+.tile-preview {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 10.25rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.tile-reddit .tile-preview {
+    background: radial-gradient(circle at 50% 40%, #B33A20 0%, #3A1812 52%, #141414 100%);
+}
+.tile-wiki .tile-preview {
+    background: radial-gradient(circle at 50% 40%, #6B7075 0%, #2E3134 52%, #141414 100%);
+    font-family: Georgia, "DejaVu Serif", serif;
+    font-size: 11.25rem;
+}
+.tile-hn .tile-preview {
+    background: radial-gradient(circle at 50% 40%, #C55B17 0%, #42230F 52%, #141414 100%);
+    font-size: 10.5rem;
+}
+.tile-example .tile-preview {
+    background: radial-gradient(circle at 50% 40%, #0B83B8 0%, #12384C 52%, #141414 100%);
+    font-size: 10.5rem;
+}
+.tile-scrim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 40%;
+    bottom: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.82) 100%);
+    pointer-events: none;
+}
+.tile-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 1.25rem 1.75rem 1.5rem 1.75rem;
+    pointer-events: none;
+}
+.tile-title {
+    display: block;
+    color: #FFFFFF;
+    font-size: 3.125rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tile-host {
+    display: block;
+    margin-top: 0.25rem;
+    color: #B8B8B8;
+    font-size: 2.25rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------- address edit screen */
+#editLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 10rem;
+    display: none;
+    background: #000000;
+    z-index: 12;
+}
+body.editing #editLayer {
+    display: block;
+}
+.edit-row {
+    position: relative;
+    height: 10rem;
+    display: flex;
+    align-items: center;
+    padding: 0 17.625rem 0 3.5rem;
+    background: #000000;
+    border-bottom: 0.25rem solid #303030;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.5);
+}
+.edit-search-icon {
+    width: 5.5rem;
+    height: 5.5rem;
+    flex: none;
+    margin-right: 5.5rem;
+    color: #F0F0F0;
+}
+.edit-search-icon svg {
+    width: 5.5rem;
+    height: 5.5rem;
+    stroke-width: 2.4;
+}
+.edit-query {
+    flex: 1;
+    min-width: 0;
+    color: #0092CC;
+    font-size: 3.625rem;
+    line-height: 5.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.edit-query .quote {
+    color: #F0F0F0;
+}
+.edit-query.placeholder {
+    color: #7D7D7D;
+    font-style: italic;
+    font-size: 3.125rem;
+}
+.edit-query.placeholder .quote {
+    display: none;
+}
+.edit-provider-btn {
+    position: absolute;
+    top: 1rem;
+    right: 2.5rem;
+    width: 14.75rem;
+    height: 8rem;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 0.625rem;
+    background: linear-gradient(#323232, #282828);
+    color: #F0F0F0;
+}
+.edit-provider-btn:active {
+    background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), linear-gradient(#323232, #282828);
+}
+.provider-badge {
+    width: 5rem;
+    height: 5rem;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background: #FFB800;
+    color: #FFFFFF;
+    font-size: 3.375rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.edit-provider-btn .chevron {
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    stroke-width: 2.8;
+}
+.provider-list {
+    background: #1C1C1C;
+}
+.provider-row {
+    position: relative;
+    width: 100%;
+    height: 11rem;
+    display: flex;
+    align-items: center;
+    padding: 0 3rem 0 2rem;
+    background: #1C1C1C;
+    color: #F0F0F0;
+    font-size: 3.625rem;
+    text-align: left;
+    border-bottom: 0.25rem solid #454545;
+}
+.provider-row.selected,
+.provider-row:active {
+    background: #313131;
+}
+.provider-row .provider-badge {
+    width: 8rem;
+    height: 8rem;
+    margin-right: 2rem;
+    font-size: 5rem;
+}
+.provider-row .provider-name {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.provider-row .provider-check {
+    width: 4rem;
+    height: 3rem;
+    flex: none;
+    color: #F0F0F0;
+}
+.provider-row .provider-check svg {
+    width: 4rem;
+    height: 3rem;
+}
+.suggestion-row {
+    width: 100%;
+    height: 11rem;
+    display: flex;
+    align-items: center;
+    padding: 0 3rem;
+    background: #04384D;
+    color: #F0F0F0;
+    text-align: left;
+    border-bottom: 0.25rem solid #191919;
+}
+.suggestion-row:active {
+    background: #0A4A63;
+}
+.suggestion-arrow {
+    width: 5.5rem;
+    height: 5.5rem;
+    flex: none;
+    margin-right: 5.5rem;
+    color: #F0F0F0;
+}
+.suggestion-arrow svg {
+    width: 5.5rem;
+    height: 5.5rem;
+    stroke-width: 2.6;
+}
+.suggestion-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 3.625rem;
+    line-height: 4.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* -------------------------------------------------------------- tabs */
+#tabsScreen,
+#settingsScreen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    background: #000000;
+    z-index: 45;
+}
+body.tabs-open #tabsScreen {
+    display: block;
+}
+body.settings-open #settingsScreen {
+    display: block;
+}
+.tabs-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(74rem, 84vw);
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #1E1E1E;
+    box-shadow: inset -1.5rem 0 3.125rem -0.875rem rgba(0, 0, 0, 0.6), 1.5rem 0 3rem rgba(0, 0, 0, 0.6);
+}
+.tabs-close-area {
+    position: absolute;
+    top: 0;
+    left: min(74rem, 84vw);
+    right: 0;
+    bottom: 0;
+    background: #000000;
+}
+.tab-row {
+    width: 100%;
+    min-height: 13.5rem;
+    display: flex;
+    align-items: center;
+    background: #1E1E1E;
+    border-bottom: 0.25rem solid #414141;
+    color: #F0F0F0;
+    text-align: left;
+}
+.tab-row.selected {
+    background: #0092CC;
+    color: #FAFAFA;
+}
+.tab-row-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 13.5rem;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+}
+.tab-row-main:active {
+    background: rgba(0, 0, 0, 0.12);
+}
+.tab-preview {
+    width: 13.5rem;
+    height: 13.5rem;
+    flex: none;
+    margin-right: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2B2B2B 0%, #171717 100%);
+    color: #F0F0F0;
+}
+.tab-row.selected .tab-preview {
+    background: linear-gradient(135deg, #2AA3D6 0%, #007DAF 100%);
+}
+.tab-preview svg {
+    width: 7rem;
+    height: 7rem;
+    stroke-width: 1.8;
+}
+.tab-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 1rem;
+}
+.tab-title {
+    font-size: 3.625rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tab-url {
+    margin-top: 0.25rem;
+    color: #909090;
+    font-size: 2.5rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tab-row.selected .tab-url {
+    color: #FAFAFA;
+}
+.tab-close {
+    width: 9.5rem;
+    min-height: 13.5rem;
+    flex: none;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: inherit;
+}
+.tab-close:active {
+    background: rgba(0, 0, 0, 0.2);
+}
+.tab-close svg {
+    width: 3rem;
+    height: 3rem;
+    stroke-width: 2.4;
+}
+.tab-new-row {
+    width: 100%;
+    min-height: 13.5rem;
+    display: flex;
+    align-items: center;
+    background: #1E1E1E;
+    border-bottom: 0.25rem solid #414141;
+    color: #F0F0F0;
+    text-align: left;
+}
+.tab-new-row:active {
+    background: #2A2A2A;
+}
+.tab-new-row.disabled {
+    color: #6F6F6F;
+}
+
+/* ---------------------------------------------------------- settings */
+.settings-titlebar {
+    height: 10rem;
+    display: flex;
+    align-items: center;
+    background: #282828;
+    border-bottom: 0.125rem solid #3A3A3A;
+}
+.settings-back {
+    width: 11rem;
+    height: 10rem;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #F0F0F0;
+}
+.settings-back svg {
+    width: 2.25rem;
+    height: 4rem;
+    stroke-width: 4;
+}
+.settings-back:active {
+    background: #3A3A3A;
+}
+.settings-title {
+    font-size: 3.625rem;
+    color: #F0F0F0;
+}
+.settings-body {
+    position: absolute;
+    top: 10rem;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+    background: #000000;
+}
+.settings-group-header {
+    padding: 2rem 2rem 1rem 2rem;
+    color: #96ABAB;
+    font-size: 2.5rem;
+    letter-spacing: 0.125rem;
+    text-transform: uppercase;
+}
+.settings-row {
+    width: 100%;
+    height: 10rem;
+    display: flex;
+    align-items: center;
+    padding: 0 3rem;
+    background: #000000;
+    color: #F0F0F0;
+    font-size: 3.25rem;
+    text-align: left;
+    border-bottom: 0.125rem solid #3A3A3A;
+}
+.settings-row:active {
+    background: #1A1A1A;
+}
+.settings-row .provider-badge {
+    width: 5rem;
+    height: 5rem;
+    margin-right: 2.25rem;
+    font-size: 3.25rem;
+}
+.settings-row .settings-label {
+    flex: 1;
+    min-width: 0;
+}
+.settings-row .settings-check {
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: none;
+    color: #0092CC;
+}
+.settings-row .settings-check svg {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+.settings-row .settings-value {
+    color: #96ABAB;
+    font-size: 2.75rem;
+}
+.settings-note {
+    padding: 2.25rem 3rem;
+    color: #909090;
+    font-size: 2.5rem;
+    line-height: 1.35;
+}
+
+/* ----------------------------------------------------- overflow menu */
+#overflowOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    z-index: 50;
+}
+body.menu-open #overflowOverlay {
+    display: block;
+}
+.overflow-close-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: min(56rem, 84vw);
+    background: rgba(0, 0, 0, 0.45);
+}
+.overflow-menu {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(56rem, 84vw);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #000000;
+    box-shadow: -0.125rem 0 3rem rgba(0, 0, 0, 0.65);
+    -webkit-animation: slideIn 300ms ease-out;
+    animation: slideIn 300ms ease-out;
+}
+@-webkit-keyframes slideIn {
+    from { -webkit-transform: translateX(100%); }
+    to { -webkit-transform: translateX(0); }
+}
+@keyframes slideIn {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+}
+.menu-item {
+    width: 100%;
+    height: 10rem;
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 0 3rem;
+    background: #000000;
+    color: #F0F0F0;
+    font-size: 3.375rem;
+    text-align: left;
+    border-bottom: 0.125rem solid #1E1E1E;
+}
+.menu-item:active {
+    background: #087099;
+}
+.menu-item:disabled {
+    color: #6F6F6F;
+}
+.menu-icon {
+    width: 5.5rem;
+    height: 5.5rem;
+    flex: none;
+    margin-right: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.menu-icon svg {
+    width: 5.5rem;
+    height: 5.5rem;
+}
+
+/* --------------------------------------------------------- mini-bar */
+#miniBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3.75rem;
+    display: none;
+    align-items: center;
+    background: #282828;
+    color: #F0F0F0;
+    z-index: 20;
+    overflow: hidden;
+}
+body.contracted #miniBar {
+    display: flex;
+}
+.mini-cert {
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: none;
+    margin: 0.25rem 0 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0092CC;
+}
+.mini-cert svg {
+    width: 3rem;
+    height: 3.5rem;
+}
+.mini-url {
+    flex: 1;
+    min-width: 0;
+    margin-left: 1rem;
+    padding-right: 1rem;
+    font-size: 3.125rem;
+    line-height: 3.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    direction: ltr;
+}
+
+/* -------------------------------------------------------- action bar */
+#actionBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 10rem;
+    display: flex;
+    align-items: stretch;
+    background: #282828;
+    z-index: 20;
+    transition: -webkit-transform 220ms ease-out, transform 220ms ease-out;
+}
+body.contracted #actionBar {
+    -webkit-transform: translateY(100%);
+    transform: translateY(100%);
+    pointer-events: none;
+}
+.bar-button {
+    position: relative;
+    width: 12rem;
+    flex: 0 0 12rem;
+    height: 10rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #F0F0F0;
+    overflow: hidden;
+    transition: width 220ms ease-out, flex-basis 220ms ease-out, opacity 180ms ease-out;
+}
+.bar-button:active {
+    background: rgba(255, 255, 255, 0.1);
+}
+.tabs-button .tabs-icon {
+    width: 5.25rem;
+    height: 5.25rem;
+}
+.tabs-button .tabs-icon svg {
+    width: 5.25rem;
+    height: 5.25rem;
+    stroke-width: 3;
+}
+.tabs-button .pipe {
+    position: absolute;
+    top: 1.5rem;
+    right: 0;
+    width: 0.25rem;
+    height: 7rem;
+    background: rgba(255, 255, 255, 0.15);
+    pointer-events: none;
+}
+.tab-count {
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 0.5rem;
+    border-radius: 1.375rem;
+    background: #0092CC;
+    color: #FFFFFF;
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 2.75rem;
+    text-align: center;
+}
+.back-button.contracted {
+    width: 2rem;
+    flex-basis: 2rem;
+    opacity: 0;
+    pointer-events: none;
+}
+.back-button .back-icon {
+    width: 2.25rem;
+    height: 4rem;
+}
+.back-button .back-icon svg {
+    width: 2.25rem;
+    height: 4rem;
+    stroke-width: 4;
+}
+body.editing .tabs-button {
+    width: 0;
+    flex-basis: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+body.editing .tabs-button .pipe {
+    display: none;
+}
+body.editing .back-button {
+    width: 0;
+    flex-basis: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+.url-bar {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 10rem;
+    display: flex;
+    align-items: center;
+    padding-right: 2rem;
+}
+body.editing .url-bar {
+    padding-left: 2rem;
+}
+.url-field {
+    width: 100%;
+    height: 8rem;
+    display: block;
+    margin: 0;
+    padding: 0 2rem;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: #191919;
+    color: #F0F0F0;
+    font-family: inherit;
+    font-size: 3.625rem;
+    line-height: 8rem;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.url-field::-webkit-input-placeholder {
+    color: #7D7D7D;
+    font-size: 0.889em;
+    font-style: italic;
+    font-weight: 300;
+}
+.url-bar.has-cert .url-field {
+    padding-left: 5.5rem;
+}
+.url-bar.has-stop .url-field {
+    padding-right: 8.75rem;
+}
+.url-bar.has-clear .url-field {
+    padding-right: 8rem;
+}
+body.editing .url-field {
+    outline: 0.375rem solid #0092CC;
+    outline-offset: 0;
+    padding-left: 2rem;
+    padding-right: 8rem;
+}
+.cert-icon {
+    position: absolute;
+    left: 1.25rem;
+    top: 50%;
+    width: 4.25rem;
+    height: 4.75rem;
+    margin-top: -2.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0092CC;
+    pointer-events: none;
+    z-index: 2;
+}
+.cert-icon svg {
+    width: 3.75rem;
+    height: 4.25rem;
+    stroke-width: 2.2;
+}
+.field-button {
+    position: absolute;
+    top: 50%;
+    width: 6rem;
+    height: 6rem;
+    margin-top: -3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #F0F0F0;
+    z-index: 3;
+}
+.clear-button {
+    right: 3.5rem;
+}
+.clear-button .clear-circle {
+    width: 5.75rem;
+    height: 5.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0.375rem solid #D8D8D8;
+    border-radius: 50%;
+    color: #F0F0F0;
+}
+.clear-circle svg {
+    width: 3rem;
+    height: 3rem;
+    stroke-width: 2.4;
+}
+.clear-button:active .clear-circle {
+    background: rgba(255, 255, 255, 0.15);
+}
+.stop-button {
+    right: 0.75rem;
+    width: 9.75rem;
+    height: 10rem;
+    margin-top: -5rem;
+}
+.stop-button svg {
+    width: 4rem;
+    height: 4rem;
+    stroke-width: 2.6;
+}
+.right-buttons {
+    position: relative;
+    width: 12rem;
+    flex: 0 0 12rem;
+    height: 10rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.right-buttons .pipe {
+    position: absolute;
+    top: 1.5rem;
+    left: 0;
+    width: 0.25rem;
+    height: 7rem;
+    background: rgba(255, 255, 255, 0.15);
+    pointer-events: none;
+}
+.overflow-button,
+.cancel-edit-button {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12rem;
+    height: 10rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #F0F0F0;
+}
+.overflow-button:active,
+.cancel-edit-button:active {
+    background: rgba(255, 255, 255, 0.1);
+}
+.overflow-dots {
+    width: 0.875rem;
+    height: 3.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+.overflow-dots i {
+    display: block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: #F0F0F0;
+}
+.cancel-edit-button {
+    display: none;
+}
+.cancel-edit-button svg {
+    width: 4.25rem;
+    height: 4.25rem;
+    stroke-width: 2.2;
+}
+body.editing .overflow-button {
+    display: none;
+}
+body.editing .cancel-edit-button {
+    display: flex;
+}
+
+/* --------------------------------------------------------- progress */
+#progressBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10rem;
+    height: 0.5rem;
+    display: none;
+    background: transparent;
+    pointer-events: none;
+    z-index: 18;
+}
+#progressFill {
+    height: 0.5rem;
+    width: 0;
+    background: #0092CC;
+}
+
+/* ----------------------------------------------------------- toaster */
+#toaster {
+    position: absolute;
+    left: 50%;
+    bottom: 12.5rem;
+    max-width: min(82.5rem, calc(100vw - 4rem));
+    min-height: 6.5rem;
+    padding: 1.25rem 2.75rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.625rem;
+    background: rgba(32, 32, 32, 0.96);
+    border: 0.125rem solid #4A4A4A;
+    box-shadow: 0 0.5rem 2.25rem rgba(0, 0, 0, 0.6);
+    color: #F0F0F0;
+    font-size: 2.75rem;
+    line-height: 3.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -webkit-transform: translateX(-50%);
+    transform: translateX(-50%);
+    z-index: 90;
+}
+#toaster.visible {
+    display: flex;
+}
+</style>
+</head>
+<body class="home">
+
+<div id="startPage">
+    <div id="startGrid" class="start-grid"></div>
+</div>
+
+<div id="editLayer">
+    <div class="edit-row">
+        <span class="edit-search-icon" aria-hidden="true">
+            <svg viewBox="0 0 44 44"><circle cx="19" cy="19" r="13"/><path d="M29 29L39 39"/></svg>
+        </span>
+        <span id="editQuery" class="edit-query placeholder"><span class="quote">"</span><span id="editQueryText">Type search or address</span><span class="quote">"</span></span>
+        <button id="editProviderBtn" class="edit-provider-btn" type="button" aria-label="Search provider">
+            <span id="editProviderBadge" class="provider-badge">b</span>
+            <svg class="chevron" viewBox="0 0 24 24"><path d="M5 8l7 8 7-8"/></svg>
+        </button>
+    </div>
+    <div id="providerList" class="provider-list hidden"></div>
+    <button id="suggestionRow" class="suggestion-row hidden" type="button">
+        <span class="suggestion-arrow" aria-hidden="true">
+            <svg viewBox="0 0 44 44"><path d="M5 22h32"/><path d="M25 10l12 12-12 12"/></svg>
+        </span>
+        <span id="suggestionText" class="suggestion-text"></span>
+    </button>
+</div>
+
+<div id="tabsScreen">
+    <div class="tabs-panel">
+        <div id="tabList"></div>
+    </div>
+    <div id="tabsScreenClose" class="tabs-close-area"></div>
+</div>
+
+<div id="settingsScreen">
+    <div class="settings-titlebar">
+        <button id="settingsBack" class="settings-back" type="button" aria-label="Back">
+            <svg viewBox="0 0 18 32"><path d="M16 2L3 16l13 14"/></svg>
+        </button>
+        <div class="settings-title">Settings</div>
+    </div>
+    <div class="settings-body">
+        <div class="settings-group-header">Search engine</div>
+        <div id="providerChoices"></div>
+        <div class="settings-group-header">About</div>
+        <div class="settings-row">
+            <span class="settings-label">Brochure</span>
+            <span class="settings-value">0.1 &middot; WPE WebKit</span>
+        </div>
+        <div class="settings-note">Brochure for BlackBerry 10. The page view is rendered by WPE WebKit; this browser chrome is an original clean-room HTML/CSS/JS reconstruction.</div>
+    </div>
+</div>
+
+<div id="overflowOverlay">
+    <div id="overflowClose" class="overflow-close-area"></div>
+    <div id="overflowMenu" class="overflow-menu" role="menu">
+        <button id="menuSettings" class="menu-item" type="button" role="menuitem">
+            <span class="menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/></svg>
+            </span>
+            <span class="menu-text">Settings</span>
+        </button>
+        <button id="menuForward" class="menu-item" type="button" role="menuitem">
+            <span class="menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" stroke-width="2.4"><path d="M5 5l7 7-7 7"/><path d="M13 5l7 7-7 7"/></svg>
+            </span>
+            <span class="menu-text">Forward</span>
+        </button>
+        <button id="menuReload" class="menu-item" type="button" role="menuitem">
+            <span class="menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-2.35-5.65"/><path d="M20 4v5h-5"/></svg>
+            </span>
+            <span class="menu-text">Reload</span>
+        </button>
+    </div>
+</div>
+
+<div id="miniBar">
+    <span id="miniCert" class="mini-cert hidden" aria-hidden="true">
+        <svg viewBox="0 0 24 24" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor" stroke="none"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor"/></svg>
+    </span>
+    <span id="miniUrl" class="mini-url"></span>
+</div>
+
+<div id="actionBar">
+    <button id="tabsBtn" class="bar-button tabs-button" type="button" aria-label="Tabs">
+        <span class="tabs-icon" aria-hidden="true">
+            <svg viewBox="0 0 42 42"><rect x="1.5" y="14" width="25" height="26.5" rx="1.5" stroke-width="3"/><path d="M10 7.5h28.5a2 2 0 0 1 2 2V38" stroke-width="3"/></svg>
+        </span>
+        <span id="tabCount" class="tab-count hidden">2</span>
+        <span class="pipe"></span>
+    </button>
+    <button id="backBtn" class="bar-button back-button contracted" type="button" aria-label="Back">
+        <span class="back-icon" aria-hidden="true">
+            <svg viewBox="0 0 18 32"><path d="M16 2L3 16l13 14"/></svg>
+        </span>
+    </button>
+    <div id="urlBar" class="url-bar">
+        <span id="certIcon" class="cert-icon hidden" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.2" fill="currentColor" stroke="none"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        </span>
+        <input id="urlField" class="url-field" type="text" value="" placeholder="Type search or address"
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+               aria-label="Type search or address">
+        <button id="clearBtn" class="field-button clear-button hidden" type="button" aria-label="Clear">
+            <span class="clear-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </span>
+        </button>
+        <button id="stopBtn" class="field-button stop-button hidden" type="button" aria-label="Stop">
+            <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+    </div>
+    <div class="right-buttons">
+        <span class="pipe" aria-hidden="true"></span>
+        <button id="overflowBtn" class="overflow-button" type="button" aria-label="Menu">
+            <span class="overflow-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <button id="cancelEditBtn" class="cancel-edit-button" type="button" aria-label="Cancel">
+            <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><path d="M10 10l28 28"/></svg>
+        </button>
+    </div>
+</div>
+
+<div id="progressBar"><div id="progressFill"></div></div>
+<div id="toaster" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+    'use strict';
+
+    var PROVIDERS = [
+        { id: 'bing',   name: 'Bing',   badge: 'b', color: '#FFB800', fg: '#FFFFFF', search: 'https://www.bing.com/search?q=' },
+        { id: 'google', name: 'Google', badge: 'G', color: '#4285F4', fg: '#FFFFFF', search: 'https://www.google.com/search?q=' },
+        { id: 'yahoo',  name: 'Yahoo',  badge: 'Y', color: '#8000FF', fg: '#FFFFFF', search: 'https://search.yahoo.com/search?p=' }
+    ];
+
+    var QUICK_LINKS = [
+        { url: 'https://www.reddit.com/', title: 'Reddit', host: 'reddit.com', glyph: 'r/', cls: 'tile-reddit' },
+        { url: 'https://en.wikipedia.org/', title: 'Wikipedia', host: 'en.wikipedia.org', glyph: 'W', cls: 'tile-wiki' },
+        { url: 'https://news.ycombinator.com/', title: 'Hacker News', host: 'news.ycombinator.com', glyph: 'Y', cls: 'tile-hn' },
+        { url: 'https://example.com/', title: 'Example', host: 'example.com', glyph: 'E', cls: 'tile-example' }
+    ];
+
+    var params = {};
+    var search = location.search.replace(/^\?/, '');
+    var parts = search.split('&');
+    for (var i = 0; i < parts.length; i++) {
+        var pair = parts[i].split('=');
+        if (pair[0])
+            params[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
+    }
+    var token = params.token || '';
+    var group = params.group || '';
+    var startUrl = params.start || '';
+
+    var duPx = parseFloat(window.__brochureDu || params.du);
+    if (!(duPx >= 4 && duPx <= 32)) {
+        // Fallback for the chrome opened outside the shell: BB10 screen classes.
+        var vw = window.innerWidth || 720;
+        var vh = window.innerHeight || 720;
+        if (vw >= 1400) duPx = 12;
+        else if (vw >= 760) duPx = 10;
+        else if (vw >= 700) duPx = 8;
+        else if (vw >= 500) duPx = 6;
+        else duPx = Math.max(4, Math.round(Math.min(vw, vh) / 90));
+    }
+    document.documentElement.style.fontSize = duPx + 'px';
+
+    var providerId = 'bing';
+    try {
+        var savedProvider = localStorage.getItem('brochure.searchProvider');
+        if (providerById(savedProvider))
+            providerId = savedProvider;
+    } catch (error) {
+    }
+
+    var els = {
+        startGrid: document.getElementById('startGrid'),
+        editLayer: document.getElementById('editLayer'),
+        editQuery: document.getElementById('editQuery'),
+        editQueryText: document.getElementById('editQueryText'),
+        editProviderBtn: document.getElementById('editProviderBtn'),
+        editProviderBadge: document.getElementById('editProviderBadge'),
+        providerList: document.getElementById('providerList'),
+        suggestionRow: document.getElementById('suggestionRow'),
+        suggestionText: document.getElementById('suggestionText'),
+        tabsScreen: document.getElementById('tabsScreen'),
+        tabList: document.getElementById('tabList'),
+        tabsScreenClose: document.getElementById('tabsScreenClose'),
+        settingsScreen: document.getElementById('settingsScreen'),
+        settingsBack: document.getElementById('settingsBack'),
+        providerChoices: document.getElementById('providerChoices'),
+        overflowOverlay: document.getElementById('overflowOverlay'),
+        overflowClose: document.getElementById('overflowClose'),
+        overflowMenu: document.getElementById('overflowMenu'),
+        menuSettings: document.getElementById('menuSettings'),
+        menuForward: document.getElementById('menuForward'),
+        menuReload: document.getElementById('menuReload'),
+        miniBar: document.getElementById('miniBar'),
+        miniCert: document.getElementById('miniCert'),
+        miniUrl: document.getElementById('miniUrl'),
+        actionBar: document.getElementById('actionBar'),
+        tabsBtn: document.getElementById('tabsBtn'),
+        tabCount: document.getElementById('tabCount'),
+        backBtn: document.getElementById('backBtn'),
+        urlBar: document.getElementById('urlBar'),
+        certIcon: document.getElementById('certIcon'),
+        urlField: document.getElementById('urlField'),
+        clearBtn: document.getElementById('clearBtn'),
+        stopBtn: document.getElementById('stopBtn'),
+        overflowBtn: document.getElementById('overflowBtn'),
+        cancelEditBtn: document.getElementById('cancelEditBtn'),
+        progressBar: document.getElementById('progressBar'),
+        progressFill: document.getElementById('progressFill'),
+        toaster: document.getElementById('toaster')
+    };
+
+    var tabs = [];
+    var nextTabKey = 1;
+    var activeKey = 0;
+    var editing = false;
+    var providerListOpen = false;
+    var menuOpen = false;
+    var tabsOpen = false;
+    var settingsOpen = false;
+    var contracted = false;
+    var pollTimer = 0;
+    var contractTimer = 0;
+    var toastTimer = 0;
+    var sawLoadFinish = false;
+
+    function noop() {
+    }
+
+    function providerById(id) {
+        for (var p = 0; p < PROVIDERS.length; p++) {
+            if (PROVIDERS[p].id === id)
+                return PROVIDERS[p];
+        }
+        return null;
+    }
+
+    function provider() {
+        return providerById(providerId) || PROVIDERS[0];
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+            return ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '"' ? '&quot;' : '&#39;';
+        });
+    }
+
+    function closestEl(node, selector) {
+        while (node && node !== document) {
+            if (node.matches && node.matches(selector))
+                return node;
+            node = node.parentNode;
+        }
+        return null;
+    }
+
+    function call(method, args) {
+        var body = 'method=' + encodeURIComponent(method)
+            + '&token=' + encodeURIComponent(token);
+        args = args || {};
+        for (var key in args) {
+            if (args.hasOwnProperty(key) && args[key] !== undefined && args[key] !== null)
+                body += '&' + encodeURIComponent(key) + '=' + encodeURIComponent(args[key]);
+        }
+        return fetch('/call', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body
+        }).then(function (response) {
+            if (!response.ok)
+                throw new Error('engine HTTP ' + response.status);
+            return response.text();
+        });
+    }
+
+    function fire(method, args) {
+        return call(method, args).catch(noop);
+    }
+
+    /* ----------------------------------------------------------- utils */
+
+    function showToast(message) {
+        els.toaster.textContent = message;
+        els.toaster.classList.add('visible');
+        if (toastTimer)
+            clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            toastTimer = 0;
+            els.toaster.classList.remove('visible');
+        }, 3200);
+    }
+
+    function isIPv4(host) {
+        return /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    }
+
+    function isDomain(host) {
+        return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(host);
+    }
+
+    function normalizeInput(value) {
+        var text = String(value == null ? '' : value).replace(/^\s+|\s+$/g, '');
+        if (!text)
+            return '';
+        if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(text))
+            return text;
+        if (/\s/.test(text))
+            return provider().search + encodeURIComponent(text);
+        var first = text.split(/[\/?#]/)[0];
+        var colon = first.indexOf(':');
+        var host = (colon >= 0 ? first.slice(0, colon) : first).toLowerCase();
+        if (!(host === 'localhost' || isIPv4(host) || isDomain(host)))
+            return provider().search + encodeURIComponent(text);
+        var local = host === 'localhost' || isIPv4(host) || /^192\.168\./.test(host) || /^10\./.test(host);
+        return (local ? 'http://' : 'https://') + text;
+    }
+
+    function displayUrl(url) {
+        if (!url)
+            return '';
+        if (/^about:blank$/i.test(url))
+            return '';
+        return String(url).replace(/^(?:https?|ftp):\/\//i, '');
+    }
+
+    function hostOf(url) {
+        var match = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/([^\/?#]+)/.exec(url || '');
+        return match ? match[1] : '';
+    }
+
+    function isSecure(url) {
+        return /^https:/i.test(url || '');
+    }
+
+    /* ---------------------------------------------------------- tabs */
+
+    function addTab() {
+        var tab = {
+            key: nextTabKey++,
+            viewId: 0,
+            creating: null,
+            shown: false,
+            url: '',
+            pendingUrl: '',
+            title: '',
+            loading: false,
+            progress: 0,
+            canGoBack: false,
+            canGoForward: false,
+            navTime: 0
+        };
+        tabs.push(tab);
+        return tab;
+    }
+
+    function findTab(key) {
+        for (var t = 0; t < tabs.length; t++) {
+            if (tabs[t].key === key)
+                return tabs[t];
+        }
+        return null;
+    }
+
+    function activeTab() {
+        return findTab(activeKey) || tabs[0] || null;
+    }
+
+    function overlaysOpen() {
+        return menuOpen || tabsOpen || settingsOpen;
+    }
+
+    function homeVisible() {
+        var tab = activeTab();
+        return !editing && !overlaysOpen() && (!tab || (!tab.url && !tab.pendingUrl));
+    }
+
+    function barHeight() {
+        // 10 du action bar / 3.75 du mini bar, scaled to the device's px-per-du.
+        return Math.round((contracted ? 3.75 : 10) * duPx);
+    }
+
+    function geometryFor(viewId) {
+        var height = Math.max(1, window.innerHeight - barHeight());
+        return call('setGeometry', { id: viewId, arg1: 0, arg2: 0, arg3: window.innerWidth, arg4: height })
+            .catch(noop)
+            .then(function () { return call('setZOrder', { id: viewId, arg1: 2 }).catch(noop); });
+    }
+
+    function layoutActive() {
+        var tab = activeTab();
+        if (tab && tab.viewId)
+            geometryFor(tab.viewId);
+        els.progressBar.style.bottom = barHeight() + 'px';
+    }
+
+    function updateViewVisibility(tab, show) {
+        if (!tab || !tab.viewId || tab.shown === show)
+            return;
+        tab.shown = show;
+        if (show) {
+            geometryFor(tab.viewId);
+            fire('setZOrder', { id: tab.viewId, arg1: 2 });
+        }
+        fire('setVisible', { id: tab.viewId, arg1: show ? 'true' : 'false' });
+    }
+
+    function clearContractTimer() {
+        if (contractTimer) {
+            clearTimeout(contractTimer);
+            contractTimer = 0;
+        }
+    }
+
+    function scheduleContract(delay) {
+        clearContractTimer();
+        var tab = activeTab();
+        if (!tab || tab.url === '' && tab.pendingUrl === '')
+            return;
+        if (contracted || editing || tab.loading || overlaysOpen())
+            return;
+        contractTimer = setTimeout(function () {
+            contractTimer = 0;
+            var t = activeTab();
+            if (!t || (!t.url && !t.pendingUrl) || editing || t.loading || overlaysOpen() || contracted)
+                return;
+            setContracted(true);
+        }, delay || 3000);
+    }
+
+    function setContracted(value) {
+        value = !!value;
+        if (contracted === value)
+            return;
+        contracted = value;
+        layoutActive();
+        syncChrome();
+    }
+
+    /* ----------------------------------------------------- provider UI */
+
+    function renderProviderUi() {
+        var p = provider();
+        els.editProviderBadge.textContent = p.badge;
+        els.editProviderBadge.style.background = p.color;
+        els.editProviderBadge.style.color = p.fg;
+
+        var listHtml = '';
+        var settingsHtml = '';
+        for (var i = 0; i < PROVIDERS.length; i++) {
+            var item = PROVIDERS[i];
+            var selected = item.id === providerId;
+            var check = '<span class="provider-check" aria-hidden="true"><svg viewBox="0 0 32 24"><path d="M4 12l8 8L28 4"/></svg></span>';
+            listHtml += '<button class="provider-row' + (selected ? ' selected' : '') + '" type="button" data-provider="' + item.id + '">'
+                + '<span class="provider-badge" style="background:' + item.color + ';color:' + item.fg + '">' + escapeHtml(item.badge) + '</span>'
+                + '<span class="provider-name">' + escapeHtml(item.name) + '</span>'
+                + (selected ? check : '')
+                + '</button>';
+            settingsHtml += '<button class="settings-row" type="button" data-provider="' + item.id + '">'
+                + '<span class="provider-badge" style="background:' + item.color + ';color:' + item.fg + '">' + escapeHtml(item.badge) + '</span>'
+                + '<span class="settings-label">' + escapeHtml(item.name) + '</span>'
+                + (selected ? '<span class="settings-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 5"/></svg></span>' : '')
+                + '</button>';
+        }
+        els.providerList.innerHTML = listHtml;
+        els.providerChoices.innerHTML = settingsHtml;
+    }
+
+    function setProvider(id) {
+        if (!providerById(id))
+            return;
+        providerId = id;
+        try {
+            localStorage.setItem('brochure.searchProvider', providerId);
+        } catch (error) {
+        }
+        renderProviderUi();
+        if (editing)
+            updateEditOverlay();
+    }
+
+    /* ------------------------------------------------------- edit overlay */
+
+    function updateEditOverlay() {
+        if (!editing)
+            return;
+        var raw = els.urlField.value;
+        var empty = raw.replace(/^\s+|\s+$/g, '').length === 0;
+        els.editQueryText.textContent = empty ? 'Type search or address' : raw;
+        els.editQuery.className = empty ? 'edit-query placeholder' : 'edit-query';
+        els.providerList.classList.toggle('hidden', !providerListOpen);
+        if (providerListOpen) {
+            els.suggestionRow.classList.add('hidden');
+        } else if (!empty) {
+            els.suggestionRow.classList.remove('hidden');
+            els.suggestionText.textContent = normalizeInput(raw);
+        } else {
+            els.suggestionRow.classList.add('hidden');
+        }
+        els.clearBtn.classList.toggle('hidden', raw.length === 0);
+        els.urlBar.classList.toggle('has-clear', raw.length > 0);
+    }
+
+    function beginEdit() {
+        if (editing || overlaysOpen())
+            return;
+        clearContractTimer();
+        if (contracted) {
+            contracted = false;
+            layoutActive();
+        }
+        editing = true;
+        providerListOpen = false;
+        if (document.activeElement !== els.urlField)
+            els.urlField.focus();
+        syncChrome();
+        setTimeout(function () {
+            if (document.activeElement === els.urlField) {
+                try {
+                    els.urlField.select();
+                } catch (error) {
+                }
+            }
+        }, 20);
+    }
+
+    function cancelEdit() {
+        if (!editing)
+            return;
+        editing = false;
+        providerListOpen = false;
+        if (document.activeElement === els.urlField)
+            els.urlField.blur();
+        syncChrome();
+        var tab = activeTab();
+        if (tab && (tab.url || tab.pendingUrl) && !tab.loading)
+            scheduleContract(3000);
+    }
+
+    /* ------------------------------------------------------- navigation */
+
+    function ensureView(tab) {
+        if (tab.viewId)
+            return Promise.resolve(tab.viewId);
+        if (tab.creating)
+            return tab.creating;
+        tab.creating = call('create', { group: group }).then(function (text) {
+            tab.creating = null;
+            var id = parseInt(text, 10) || 0;
+            if (!id) {
+                showToast('Engine: ' + (text || 'cannot open view'));
+                return 0;
+            }
+            tab.viewId = id;
+            tab.shown = false;
+            var height = Math.max(1, window.innerHeight - barHeight());
+            return call('setGeometry', { id: id, arg1: 0, arg2: 0, arg3: window.innerWidth, arg4: height })
+                .catch(noop)
+                .then(function () { return call('setZOrder', { id: id, arg1: 2 }).catch(noop); })
+                .then(function () { return id; });
+        }).catch(function () {
+            tab.creating = null;
+            showToast('Engine unreachable');
+            return 0;
+        });
+        return tab.creating;
+    }
+
+    function navigateActive(raw) {
+        var url = normalizeInput(raw);
+        if (!url)
+            return;
+        var tab = activeTab();
+        if (!tab)
+            return;
+        clearContractTimer();
+        if (contracted) {
+            contracted = false;
+            syncChrome();
+        }
+        editing = false;
+        providerListOpen = false;
+        menuOpen = false;
+        tabsOpen = false;
+        settingsOpen = false;
+        if (document.activeElement === els.urlField)
+            els.urlField.blur();
+        var prevUrl = tab.url;
+        var prevTitle = tab.title;
+        tab.url = url;
+        tab.pendingUrl = url;
+        tab.title = '';
+        tab.loading = true;
+        tab.progress = 0.04;
+        tab.navTime = Date.now();
+        syncChrome();
+        ensureView(tab).then(function (id) {
+            if (!id) {
+                tab.url = prevUrl || '';
+                tab.pendingUrl = '';
+                tab.title = prevTitle || '';
+                tab.loading = false;
+                tab.progress = 0;
+                syncChrome();
+                return;
+            }
+            if (tab !== activeTab())
+                return;
+            layoutActive();
+            syncChrome();
+            return call('loadURL', { id: id, arg1: url }).then(function (answer) {
+                if (answer && answer.indexOf('ERR') === 0) {
+                    tab.url = prevUrl || '';
+                    tab.pendingUrl = '';
+                    tab.title = prevTitle || '';
+                    tab.loading = false;
+                    tab.progress = 0;
+                    showToast('Cannot load: ' + answer);
+                    syncChrome();
+                    schedulePoll(200);
+                    return;
+                }
+                schedulePoll(140);
+            });
+        }).catch(function () {
+            tab.url = prevUrl || '';
+            tab.pendingUrl = '';
+            tab.title = prevTitle || '';
+            tab.loading = false;
+            tab.progress = 0;
+            showToast('Engine unreachable');
+            syncChrome();
+        });
+    }
+
+    function doReload() {
+        var tab = activeTab();
+        if (!tab || !tab.viewId || !tab.url || tab.loading || homeVisible())
+            return;
+        clearContractTimer();
+        if (contracted)
+            setContracted(false);
+        tab.loading = true;
+        tab.progress = 0.04;
+        tab.pendingUrl = tab.url;
+        tab.navTime = Date.now();
+        fire('reload', { id: tab.viewId });
+        syncChrome();
+        schedulePoll(180);
+    }
+
+    function doStop() {
+        var tab = activeTab();
+        if (!tab || !tab.viewId || !tab.loading)
+            return;
+        tab.loading = false;
+        tab.pendingUrl = '';
+        tab.progress = 0;
+        syncChrome();
+        fire('stop', { id: tab.viewId });
+        schedulePoll(200);
+        scheduleContract(2000);
+    }
+
+    function doBack() {
+        var tab = activeTab();
+        if (!tab || !tab.viewId || !tab.canGoBack || homeVisible() || editing || overlaysOpen())
+            return;
+        clearContractTimer();
+        fire('goBack', { id: tab.viewId });
+        schedulePoll(150);
+        setTimeout(function () { scheduleContract(3000); }, 3200);
+    }
+
+    function doForward() {
+        var tab = activeTab();
+        if (!tab || !tab.viewId || !tab.canGoForward || homeVisible() || editing || overlaysOpen())
+            return;
+        clearContractTimer();
+        fire('goForward', { id: tab.viewId });
+        schedulePoll(150);
+        setTimeout(function () { scheduleContract(3000); }, 3200);
+    }
+
+    /* ------------------------------------------------ tab/menu/settings */
+
+    function openTabs() {
+        if (tabsOpen)
+            return;
+        if (editing)
+            cancelEdit();
+        clearContractTimer();
+        menuOpen = false;
+        settingsOpen = false;
+        contracted = false;
+        tabsOpen = true;
+        renderTabs();
+        syncChrome();
+        schedulePoll(120);
+    }
+
+    function closeTabs() {
+        if (!tabsOpen)
+            return;
+        tabsOpen = false;
+        syncChrome();
+        schedulePoll(120);
+        scheduleContract(3000);
+    }
+
+    function selectTab(key) {
+        var tab = findTab(key);
+        if (!tab)
+            return;
+        if (key === activeKey) {
+            closeTabs();
+            return;
+        }
+        activeKey = key;
+        contracted = false;
+        tabsOpen = false;
+        syncChrome();
+        schedulePoll(120);
+        scheduleContract(3000);
+    }
+
+    function closeTab(key) {
+        var index = -1;
+        for (var t = 0; t < tabs.length; t++) {
+            if (tabs[t].key === key)
+                index = t;
+        }
+        if (index < 0)
+            return;
+        var tab = tabs[index];
+        if (tab.viewId) {
+            tab.shown = false;
+            fire('setVisible', { id: tab.viewId, arg1: 'false' });
+            fire('destroy', { id: tab.viewId });
+            tab.viewId = 0;
+        }
+        tabs.splice(index, 1);
+        clearContractTimer();
+        if (!tabs.length) {
+            var fresh = addTab();
+            activeKey = fresh.key;
+            tabsOpen = false;
+            contracted = false;
+            syncChrome();
+            return;
+        }
+        if (activeKey === key) {
+            activeKey = tabs[Math.min(index, tabs.length - 1)].key;
+            contracted = false;
+        }
+        renderTabs();
+        syncChrome();
+        schedulePoll(120);
+    }
+
+    function createNewTab() {
+        if (tabs.length >= 2) {
+            showToast('Maximum 2 tabs');
+            return;
+        }
+        var tab = addTab();
+        activeKey = tab.key;
+        tabsOpen = false;
+        clearContractTimer();
+        contracted = false;
+        editing = false;
+        syncChrome();
+        schedulePoll(100);
+    }
+
+    function renderTabs() {
+        var html = '';
+        for (var t = 0; t < tabs.length; t++) {
+            var tab = tabs[t];
+            var selected = tab.key === activeKey;
+            var title = tab.title || (tab.url ? hostOf(tab.url) : 'New Tab');
+            var url = displayUrl(tab.url || tab.pendingUrl || '');
+            html += '<div class="tab-row' + (selected ? ' selected' : '') + '" data-key="' + tab.key + '">'
+                + '<button class="tab-row-main" type="button" data-select="' + tab.key + '">'
+                + '<span class="tab-preview" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg></span>'
+                + '<span class="tab-text"><span class="tab-title">' + escapeHtml(title || 'New Tab') + '</span>'
+                + '<span class="tab-url">' + escapeHtml(url || 'New Tab') + '</span></span>'
+                + '</button>'
+                + '<button class="tab-close" type="button" data-close="' + tab.key + '" aria-label="Close tab">'
+                + '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
+                + '</div>';
+        }
+        html += '<button class="tab-new-row' + (tabs.length >= 2 ? ' disabled' : '') + '" type="button" id="newTabRow">'
+            + '<span class="tab-preview" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>'
+            + '<span class="tab-text"><span class="tab-title">New Tab</span></span>'
+            + '</button>';
+        els.tabList.innerHTML = html;
+    }
+
+    function openMenu() {
+        if (menuOpen)
+            return;
+        clearContractTimer();
+        if (editing)
+            cancelEdit();
+        tabsOpen = false;
+        settingsOpen = false;
+        contracted = false;
+        menuOpen = true;
+        syncChrome();
+        schedulePoll(120);
+    }
+
+    function closeMenu() {
+        if (!menuOpen)
+            return;
+        menuOpen = false;
+        syncChrome();
+        schedulePoll(120);
+        scheduleContract(3000);
+    }
+
+    function openSettings() {
+        if (settingsOpen)
+            return;
+        clearContractTimer();
+        menuOpen = false;
+        tabsOpen = false;
+        editing = false;
+        contracted = false;
+        settingsOpen = true;
+        renderProviderUi();
+        syncChrome();
+    }
+
+    function closeSettings() {
+        if (!settingsOpen)
+            return;
+        settingsOpen = false;
+        syncChrome();
+        schedulePoll(120);
+        scheduleContract(3000);
+    }
+
+    function renderStartTiles() {
+        var html = '';
+        for (var q = 0; q < QUICK_LINKS.length; q++) {
+            var link = QUICK_LINKS[q];
+            html += '<button class="tile ' + link.cls + '" type="button" data-url="' + escapeHtml(link.url) + '">'
+                + '<span class="tile-preview" aria-hidden="true">' + escapeHtml(link.glyph) + '</span>'
+                + '<span class="tile-scrim" aria-hidden="true"></span>'
+                + '<span class="tile-text"><span class="tile-title">' + escapeHtml(link.title) + '</span>'
+                + '<span class="tile-host">' + escapeHtml(link.host) + '</span></span>'
+                + '</button>';
+        }
+        els.startGrid.innerHTML = html;
+    }
+
+    /* ------------------------------------------------- poll / state */
+
+    function applyState(tab, st) {
+        var wasLoading = tab.loading;
+        var stUrl = st.url || '';
+        if (tab.pendingUrl) {
+            if (stUrl === tab.pendingUrl) {
+                tab.url = stUrl;
+                tab.pendingUrl = '';
+            } else if (st.loading && stUrl) {
+                tab.url = stUrl;
+                tab.pendingUrl = '';
+            } else if (!st.loading && (Date.now() - tab.navTime > 1200)) {
+                tab.url = stUrl || tab.pendingUrl;
+                tab.pendingUrl = '';
+            }
+        } else {
+            tab.url = stUrl;
+        }
+        tab.title = st.title || tab.title || '';
+        if (!tab.url)
+            tab.title = '';
+        tab.loading = !!st.loading || (!!tab.pendingUrl && (Date.now() - tab.navTime) < 1500);
+        tab.progress = typeof st.progress === 'number' ? st.progress : 0;
+        tab.canGoBack = !!st.canGoBack;
+        tab.canGoForward = !!st.canGoForward;
+        if (wasLoading && !tab.loading && tab === activeTab())
+            sawLoadFinish = true;
+    }
+
+    function schedulePoll(delay) {
+        if (pollTimer)
+            clearTimeout(pollTimer);
+        pollTimer = setTimeout(pollOnce, delay || 450);
+    }
+
+    function pollOnce() {
+        pollTimer = 0;
+        var tasks = [];
+        for (var t = 0; t < tabs.length; t++) {
+            if (tabs[t].viewId)
+                tasks.push(tabs[t]);
+        }
+        if (!tasks.length)
+            return;
+        var remaining = tasks.length;
+        tasks.forEach(function (tab) {
+            call('getState', { id: tab.viewId }).then(function (text) {
+                var st = null;
+                try {
+                    st = JSON.parse(text);
+                } catch (error) {
+                }
+                if (st && st.id)
+                    applyState(tab, st);
+            }).catch(noop).then(function () {
+                remaining--;
+                if (remaining)
+                    return;
+                syncChrome();
+                if (sawLoadFinish) {
+                    sawLoadFinish = false;
+                    scheduleContract(3000);
+                }
+                var anyLoading = false;
+                for (var i = 0; i < tabs.length; i++) {
+                    if (tabs[i].loading)
+                        anyLoading = true;
+                }
+                schedulePoll(anyLoading ? 220 : 600);
+            });
+        });
+    }
+
+    /* ------------------------------------------------------ chrome sync */
+
+    function syncChrome() {
+        var tab = activeTab();
+        var home = homeVisible();
+        var overlay = overlaysOpen();
+
+        var classes = [];
+        if (home)
+            classes.push('home');
+        if (editing)
+            classes.push('editing');
+        if (contracted && !home)
+            classes.push('contracted');
+        if (menuOpen)
+            classes.push('menu-open');
+        if (tabsOpen)
+            classes.push('tabs-open');
+        if (settingsOpen)
+            classes.push('settings-open');
+        document.body.className = classes.join(' ');
+
+        var showPage = !!tab && !!tab.viewId && !home && !editing && !overlay;
+        for (var i = 0; i < tabs.length; i++)
+            updateViewVisibility(tabs[i], tabs[i] === tab && showPage);
+
+        var display = home || !tab ? '' : displayUrl(tab.pendingUrl || tab.url || '');
+        if (!editing && els.urlField.value !== display)
+            els.urlField.value = display;
+
+        var secureUrl = editing || home || !tab ? '' : (tab.pendingUrl || tab.url || '');
+        var secure = isSecure(secureUrl);
+        els.certIcon.classList.toggle('hidden', !secure || editing);
+        els.urlBar.classList.toggle('has-cert', secure && !editing);
+
+        var showStop = !!tab && tab.loading && !home && !editing && !overlay;
+        els.stopBtn.classList.toggle('hidden', !showStop);
+        els.urlBar.classList.toggle('has-stop', showStop);
+
+        var canBack = !!tab && tab.canGoBack && !home && !editing && !overlay;
+        els.backBtn.classList.toggle('contracted', !canBack);
+        els.backBtn.disabled = !canBack;
+
+        els.tabCount.textContent = String(tabs.length);
+        els.tabCount.classList.toggle('hidden', tabs.length <= 1);
+
+        els.menuReload.disabled = !showPage || tab.loading;
+        els.menuForward.disabled = !showPage || !tab.canGoForward;
+
+        updateEditOverlay();
+
+        var miniDisplay = home || !tab ? '' : displayUrl(tab.pendingUrl || tab.url || '');
+        els.miniUrl.textContent = miniDisplay;
+        els.miniCert.classList.toggle('hidden', !(miniDisplay && isSecure(secureUrl)));
+
+        var showProgress = !!tab && tab.loading && !home && !editing && !overlay;
+        els.progressBar.style.display = showProgress ? 'block' : 'none';
+        els.progressBar.style.bottom = barHeight() + 'px';
+        if (showProgress) {
+            var pct = tab.progress || 0;
+            if (pct < 0.04)
+                pct = 0.04;
+            if (pct > 1)
+                pct = 1;
+            els.progressFill.style.width = Math.round(pct * 100) + '%';
+        } else {
+            els.progressFill.style.width = '0%';
+        }
+
+        if (tabsOpen)
+            renderTabs();
+
+        document.title = tab && tab.title ? tab.title + ' - Brochure' : 'Brochure';
+    }
+
+    /* --------------------------------------------------------- events */
+
+    els.startGrid.addEventListener('click', function (event) {
+        var tile = closestEl(event.target, '.tile');
+        if (!tile)
+            return;
+        var url = tile.getAttribute('data-url');
+        if (url) {
+            clearContractTimer();
+            navigateActive(url);
+        }
+    });
+
+    els.urlField.addEventListener('focus', function () {
+        if (!editing)
+            beginEdit();
+    });
+    els.urlField.addEventListener('click', function () {
+        if (!editing)
+            beginEdit();
+    });
+    els.urlField.addEventListener('input', function () {
+        if (!editing) {
+            beginEdit();
+            return;
+        }
+        providerListOpen = false;
+        updateEditOverlay();
+        syncChrome();
+    });
+    els.urlField.addEventListener('keydown', function (event) {
+        if (event.keyCode === 13 || event.key === 'Enter') {
+            event.preventDefault();
+            var raw = els.urlField.value.replace(/^\s+|\s+$/g, '');
+            if (!raw)
+                return;
+            var tab = activeTab();
+            var target;
+            if (tab && tab.url && raw === displayUrl(tab.url))
+                target = tab.url;
+            else
+                target = normalizeInput(raw);
+            if (target) {
+                editing = false;
+                providerListOpen = false;
+                navigateActive(target);
+            }
+        } else if (event.keyCode === 27 || event.key === 'Escape') {
+            event.preventDefault();
+            cancelEdit();
+        }
+    });
+
+    els.clearBtn.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+    });
+    els.clearBtn.addEventListener('click', function () {
+        els.urlField.value = '';
+        els.urlField.focus();
+        editing = true;
+        providerListOpen = false;
+        updateEditOverlay();
+        syncChrome();
+    });
+
+    els.stopBtn.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+    });
+    els.stopBtn.addEventListener('click', function () {
+        doStop();
+    });
+
+    els.backBtn.addEventListener('click', function () {
+        doBack();
+    });
+
+    els.cancelEditBtn.addEventListener('click', function () {
+        cancelEdit();
+    });
+
+    els.editProviderBtn.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+    });
+    els.editProviderBtn.addEventListener('click', function () {
+        providerListOpen = !providerListOpen;
+        updateEditOverlay();
+    });
+
+    els.providerList.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+    });
+    els.providerList.addEventListener('click', function (event) {
+        var item = closestEl(event.target, '.provider-row');
+        if (!item)
+            return;
+        setProvider(item.getAttribute('data-provider'));
+        providerListOpen = false;
+        updateEditOverlay();
+        try {
+            els.urlField.focus();
+        } catch (error) {
+        }
+    });
+
+    els.suggestionRow.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+    });
+    els.suggestionRow.addEventListener('click', function () {
+        var raw = els.urlField.value.replace(/^\s+|\s+$/g, '');
+        if (!raw)
+            return;
+        editing = false;
+        providerListOpen = false;
+        navigateActive(normalizeInput(raw));
+    });
+
+    els.tabsBtn.addEventListener('click', function () {
+        openTabs();
+    });
+    els.tabsScreenClose.addEventListener('click', function () {
+        closeTabs();
+    });
+    els.tabList.addEventListener('click', function (event) {
+        var close = closestEl(event.target, '.tab-close');
+        if (close) {
+            event.stopPropagation();
+            closeTab(parseInt(close.getAttribute('data-close'), 10));
+            return;
+        }
+        var select = closestEl(event.target, '.tab-row-main');
+        if (select) {
+            selectTab(parseInt(select.getAttribute('data-select'), 10));
+            return;
+        }
+        if (closestEl(event.target, '.tab-new-row'))
+            createNewTab();
+    });
+
+    els.settingsBack.addEventListener('click', function () {
+        closeSettings();
+    });
+    els.providerChoices.addEventListener('click', function (event) {
+        var item = closestEl(event.target, '[data-provider]');
+        if (!item)
+            return;
+        setProvider(item.getAttribute('data-provider'));
+        syncChrome();
+    });
+
+    els.overflowBtn.addEventListener('click', function () {
+        openMenu();
+    });
+    els.overflowClose.addEventListener('click', function () {
+        closeMenu();
+    });
+    els.menuReload.addEventListener('click', function () {
+        menuOpen = false;
+        doReload();
+    });
+    els.menuForward.addEventListener('click', function () {
+        menuOpen = false;
+        doForward();
+    });
+    els.menuSettings.addEventListener('click', function () {
+        menuOpen = false;
+        openSettings();
+    });
+
+    els.miniBar.addEventListener('click', function () {
+        if (!contracted || editing || overlaysOpen())
+            return;
+        setContracted(false);
+        scheduleContract(3000);
+    });
+
+    window.addEventListener('resize', function () {
+        layoutActive();
+        syncChrome();
+    });
+
+    window.onerror = function (message) {
+        showToast('Chrome error: ' + message);
+        return false;
+    };
+
+    /* ----------------------------------------------------------- init */
+
+    document.documentElement.style.fontSize = duPx + 'px';
+    renderStartTiles();
+    renderProviderUi();
+    var first = addTab();
+    activeKey = first.key;
+    syncChrome();
+    if (startUrl)
+        navigateActive(startUrl);
+})();
+</script>
+</body>
+</html>

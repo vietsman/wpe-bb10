@@ -1,5 +1,20 @@
 # Direct rendering on BB10 - options
 
+> **Update 2026-12-24: criterion 3 PASS.** Direct presentation works with a
+> WebProcess-owned Screen child window in the app's group: the WebProcess
+> draws the FBO texture as a full-screen quad on an EGL window surface (Skia
+> context/config), calls `eglSwapBuffers` + `screen_post_window` (rc=0 in
+> foreground), and the UI process skips the SHM copy/post. No `glReadPixels`
+> and no CPU copy on the frame path; user visually confirmed the foreground
+> alternating-color page and a 5-minute soak passed (+444 `post rc=0` frames,
+> 0 fatal, 0 bitmap/UI-copy lines). This is a variant of Option C built on the
+> existing SHM frame loop for IPC flow control. Details:
+> `engine/direct-rendering/README.md` and `PROGRESS.md`.
+> The earlier "posting that EGL buffer corrupts the driver heap / never
+> presents" result was caused by driver-trap combinations (notably a VBO made
+> with `glBufferData` on the Skia context, which crashes `eglDestroyContext`,
+> and a mismatched EGL config/context); see PROGRESS.md for the stage bisect.
+>
 Goal: show WebKit-rendered page frames on the panel with **no extra
 copies whatsoever** ("direct rendering" = the WebProcess presents its own content).
 
@@ -9,10 +24,12 @@ copies whatsoever** ("direct rendering" = the WebProcess presents its own conten
    cannot render into one window.
 2. Cross-process GPU buffer sharing is unavailable: `eglShareImageQNX`
    handles do not cross processes; there is no DMA-BUF in this stack.
-3. The Adreno EGL driver does not present a WebProcess-owned Screen window:
-   `eglSwapBuffers` and `eglPostSubBufferNV` return success but the panel
-   never updates. Posting that EGL buffer with `screen_post_window` corrupts
-   the driver heap (SIGABRT in QNX malloc).
+3. The Adreno EGL driver does not present a WebProcess-owned Screen window
+   with `eglSwapBuffers` alone; the working sequence is `eglSwapBuffers` +
+   `screen_post_window` on the EGL buffer in foreground (post returns `EBUSY`
+   when background/locked). Earlier heap-corruption/SIGABRT results were
+   traced to a VBO created via `glBufferData` on the Skia context and to
+   config/context mismatch, both fixed in the final build.
 4. The compositor's frame loop needs the UI-process round trip
    (`AcceleratedSurface::FrameDone` / `wpe_view_buffer_released`); without
    it exactly one (unpainted) frame is produced.
@@ -54,8 +71,11 @@ message (with the untouched buffer) so the UI process releases it and the
 loop continues; the UI post is suppressed (`BB10_NO_POST`).
 
 - Pros: one process does the display, loop is driven by the existing protocol.
-- Cons: same copy count as B; the UI must be told not to display garbage.
-- Status: not built; B is the working variant of this idea.
+- Status: **implemented and verified (criterion 3 PASS, 2026-12-24)**. The
+  WebProcess renders into an FBO texture and draws it on its own Screen child
+  window with an EGL quad post; the UI process skips the SHM copy/post while
+  the frame-done / buffer-release IPC loop still runs. No `glReadPixels`, no
+  CPU copy. See `engine/direct-rendering/README.md`.
 
 ## Option D - Driver research: make eglSwapBuffers present
 
@@ -71,5 +91,9 @@ with no WebKit changes.
 
 ## Recommendation
 
-Pursue **A** (the user's direction; the only zero-copy path), with **D** as a
-cheap parallel probe, and keep **B** as the currently working fallback.
+Criterion 3 is satisfied by the built **Option C variant** (WebProcess-owned
+EGL quad + `screen_post_window`, SHM IPC loop retained, UI copy suppressed).
+Remaining engine work is per-view generalization, presenter lifecycle cleanup,
+removing diagnostics, and scroll/high-FPS/resolution validation; see
+`engine/direct-rendering/README.md`. The in-process Option A work is archived
+in `engine/inprocess/` and is not used.

@@ -1,0 +1,24 @@
+<qnx>
+    <id>io.github.browser10.selfapp</id>
+    <name><text xml:lang="en">Browser10 Self</text></name>
+    <icon><image>app_icon.png</image></icon>
+    <versionNumber>0.0.1</versionNumber>
+    <buildId>1</buildId>
+    <description>Self-contained Browser10 engine test app</description>
+    <author>Browser10</author>
+    <asset type="Qnx/Elf" entry="true">main</asset>
+    <asset path="app_icon.png">app_icon.png</asset>
+    <asset path="script.txt">script.txt</asset>
+    <asset path="round.html">round.html</asset>
+    <asset path="lib">lib</asset>
+    <asset path="libexec">libexec</asset>
+    <asset path="share">share</asset>
+    <asset path="etc">etc</asset>
+    <asset path="tmp">tmp</asset>
+    <entryPointType>Qnx/Elf</entryPointType>
+    <initialWindow><autoOrients>true</autoOrients><systemChrome>none</systemChrome><transparent>true</transparent></initialWindow>
+    <permission system="true">run_native</permission>
+    <permission>run_when_backgrounded</permission>
+    <permission>access_shared</permission>
+    <permission>access_internet</permission>
+</qnx>

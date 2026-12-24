@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<qnx xmlns="http://www.qnx.com/schemas/application/1.0">
+    <id>ca.brewberry.brochure</id>
+    <name>Brochure</name>
+    <versionNumber>0.1.0</versionNumber>
+    <buildId>1</buildId>
+    <description>A lightweight browser with a web-technology UI on the WPE engine.</description>
+    <author>Brochure</author>
+    <icon>
+        <image>assets/icon.png</image>
+    </icon>
+
+    <initialWindow>
+        <autoOrients>false</autoOrients>
+        <aspectRatio>portrait</aspectRatio>
+        <systemChrome>none</systemChrome>
+    </initialWindow>
+
+    <configuration name="Device-Release">
+        <platformArchitecture>armle-v7</platformArchitecture>
+        <asset path="build/app/brochure" entry="true" type="Qnx/Elf">brochure</asset>
+    </configuration>
+
+    <asset path="assets">assets</asset>
+    <!-- The WPE engine runtime, staged by stage-engine.sh. -->
+    <asset path="stage/native/engine">engine</asset>
+
+    <permission system="true">run_native</permission>
+    <permission>access_internet</permission>
+</qnx>

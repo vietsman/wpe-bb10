@@ -2,6 +2,38 @@
 
 Sole developer: autonomous loop. Update after every result.
 
+## Current status (2026-12-24) - supersedes older sections below
+
+**Criterion 3 PASS on `blackberry-9395` (Classic, 720x720):** WebKit renders
+in a separate `WPEWebProcess` and presents directly to the panel through its
+own Screen child window + EGL window surface, with **no `glReadPixels` and no
+CPU copy** in the frame path. The UI process skips the shared-memory copy/post;
+the existing frame-done / buffer-release IPC round trip still drives the
+compositor.
+
+- Visual proof: user confirmed "app is foreground and flashing" with the
+  alternating red/green/blue test page.
+- Log proof (foreground): `BB10 quad stage=5 post rc=0 errno=0`,
+  `sendFrame skipping glReadPixels`, `WPEToplevelBB10: quad path active,
+  skipped CPU copy/post`, 0 bitmap dumps, 0 UI render_buffer/post lines,
+  0 fatal signals.
+- 5-minute animation soak: +444 `post rc=0` frames over 300 s (537 total),
+  0 fatal, 0 bitmap dumps, 0 UI copy/post; app and WebProcess alive.
+- Final deployed lib md5 `7f8b959399bad7609f948958cbaf90ec` (app package and
+  shell runtime `$D/lib`); `Browser10Self.bar` md5
+  `f191d388254ef6ea3fa96712b90c636e`.
+- Engine source snapshot: `engine/direct-rendering/` +
+  `engine/platform/bb10/WPEToplevelBB10.cpp`; detailed log in `PROGRESS.md`.
+- Remaining engine work (generalization/cleanup/validation) is listed in
+  `engine/direct-rendering/README.md`.
+
+Historical sections below are retained for context. Where they say
+zero-copy/direct rendering is impossible, blocked by the driver, cannot
+present, or stays opt-in, they are **superseded** by the status above and
+`PROGRESS.md`.
+
+## Historical phase notes
+
 ## Current phase
 Phase 2 - core chrome: functionally verified on device via the self-test
 (visual parity unverified - the panel capture is black, see HUMAN.md).
@@ -417,10 +449,13 @@ one working direct-era build; its direct target code matches the current one.
   WPEWebProcess alive.
 - Phones deployed: bb10old, bb10webkit, bb10wireless.
 
-### Research: stock BB10 WebKit presentation (2026-12-22)
-- work/WebKit-BB10 (stock port): accelerated presentation is plain
-  eglSwapBuffers (Source/WebCore/platform/graphics/surfaces/egl/EGLSurface.cpp
-  line 99); no screen_post_window, no frame-display handshake.
+### Research: stock BB10 WebKit presentation (2026-12-22, corrected 2026-12-23)
+- CORRECTION: EGLSurface.cpp is built only for EFL (PlatformEfl.cmake).
+  LayerRenderer calls GLContextEGL::swapBuffers() -> eglSwapBuffers, but
+  BB10's GLES2Context::swapBuffers() is a no-op (the class lives in a
+  platform library not in this repo) and posting goes through that library.
+  The earlier claim that the stock port presents with eglSwapBuffers was
+  wrong.
 - Why the stock approach does not transfer: the stock browser is
   WebKit1-style - rendering happens in the app process, so the EGL window
   surface belongs to the app's own Screen window. Our WebKit2 split has the
@@ -444,8 +479,9 @@ one working direct-era build; its direct target code matches the current one.
   is the correct design here; it visibly renders pages (reddit capture).
 
 ### Direct rendering: final design conclusion (2026-12-22)
-Three independent platform limits make zero-copy direct rendering impossible
-on BB10:
+Three independent platform limits were found for zero-copy direct rendering
+(not established as impossible - the child-of-app presentation result
+contradicts a blanket conclusion):
 1. A Screen window is a process-local handle - the app and the WebProcess
    cannot share one window.
 2. Cross-process GPU buffer sharing is unavailable (eglShareImageQNX handles
