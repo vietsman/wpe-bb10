@@ -1,0 +1,50 @@
+==DATE
+Thu Dec 24 06:28:02 GMT 2026
+==UPTIME
+sh: uptime: cannot execute - No such file or directory
+==PROCS
+19456208 io.github.browser10.selfapp.testDev_r10_selfapp5387222b
+19456214 /accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/app/native/libexec/wpe-webkit-2.0/WPENetworkProcess
+19460323 /accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/app/native/libexec/wpe-webkit-2.0/WPEWebProcess
+==MEM
+sh: showmem: cannot execute - No such file or directory
+==DF
+/dev/emmc/user0              13G      3.3G      9.9G      26%  /               
+/dev/emmc/user0              13G      3.3G      9.9G      26%  /               
+/dev/emmc/user0              13G      3.3G      9.9G      26%  /               
+/dev/emmc/cal_work0          36M       10M       26M      29%  /efs/           
+/apps/sys.data.wall          27M       27M         0     100%  /accounts/1000/s
+/dev/emmc/sd0t12            254M      1.0M      253M       1%  /accounts/1000/r
+/var/pps                       0         0         0     100%  /pps            
+/dev/emmc/radio0t17          52M       52M         0     100%  /radio/         
+/dev/emmc/os0t179           384M      384M         0     100%  /base/          
+/apps/sys.data.getr          20K       20K         0     100%  /base/sbin/     
+/apps/sys.data.getr          28K       28K         0     100%  /base/bin/      
+/apps/sys.data.nuan         924K      924K         0     100%  /base/usr/tts/nu
+/apps/sys.data.nuan         138M      138M         0     100%  /base/usr/tts/nu
+/apps/sys.data.blue         1.1M      1.1M         0     100%  /base/usr/blueto
+/apps/sys.data.asr.          32K       32K         0     100%  /base/usr/asr/pr
+/apps/sys.data.asr.         728K      728K         0     100%  /base/usr/asr/co
+/apps/sys.data.asr.          56K       56K         0     100%  /base/usr/asr/re
+/apps/sys.data.carr         128K      128K         0     100%  /base/usr/carrie
+/apps/sys.data.zone         780K      780K         0     100%  /base/usr/share/
+/apps/sys.data.zone         124K      124K         0     100%  /base/usr/share/
+==CACHEFILES
+/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/tmp/bb10-engine-snapshot-1.png
+/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/tmp/bb10-direct-geometry-bbdebugapp.txt
+/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/tmp/shot.ppm
+/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/tmp/shot2.ppm
+/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/debug-log.txt
+/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/.cache/wpe/HSTS/hsts-storage.sqlite
+/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/.cache/wpe/CacheStorage/salt
+==LOGDIR
+total 1740
+drwxrwx---   2 apps      dev0           4096 Dec 24 06:21 .
+drwxr-x---   6 apps      dev0           4096 Dec 23 23:17 ..
+-rw-------   1 devuser   dev0         442368 Dec 24 01:46 WPEWebProcess.core
+-rw-rw-rw-   1 root      nto            1872 Dec 24 06:22 log
+-rw-------   1 devuser   dev0         438272 Dec 24 00:03 main.core
+==TOOLS
+/proc/boot/pidin
+/proc/boot/slog2info
+/usr/bin/hogs

@@ -47,3 +47,35 @@ This repeats the same QNX kernel page-I/O assertion on the second reddit load.
 The local alternating-color page ran for a 5-minute soak without a reset on
 this device; the failure correlates with a page/network load touching runtime
 pages mapped from eMMC while the SDMMC driver is doing page I/O.
+
+## Third reset: controlled local Wikipedia trigger (baseline)
+
+On 2026-12-24 06:30:20 GMT, with the app foreground on the local
+alternating-color page and host telemetry polling once per second, I called
+`loadURL(id=1, http://192.168.0.100:8123/wiki.html)` (local 363 KB stripped
+Wikipedia page served from the Mac). `loadURL` returned OK; the phone dropped
+off the network by 06:30:24 and returned after reboot.
+
+Evidence (`baseline/reset3-*`):
+- Reset 12 at 06:30:26 GMT: `Reset Cause = 0x00000100 kernel`, initiator
+  `procnto-smp-instr`; Reset 13 at 06:30:27 GMT: hard reset (`0x505`).
+- `reset3-kringbuffer.tmp`: same `Shutdown[0,0] S/C/F=5/4/3`, faulting
+  instruction `fe17609c (vm_pageio@301)`, active aspace
+  `proc/boot/devb-sdmmc-rim-msmsdcc`. Faulting thread `[0]PID-TID=1-14`
+  (`proc/boot/procnto-smp-instr`); `[1]PID-TID=1-9` kernel thread; a `pidin`
+  telemetry process was also present in the ring.
+- `reset3-telemetry.log` (1 s samples): MemFree ~1.17 GB, Active(file)
+  ~695 MB, Active(anon) ~232 MB, Dirty/Writeback 0 throughout. Last sample at
+  06:30:20: app flt_read 5508->5515, flt_write 711->714; NetworkProcess
+  flt_read 1595->1630, flt_write 595->699, map_size 85.9->86.9 MB;
+  WebProcess flt_read 2445->2553, flt_write 4714->4717, map_size
+  146.0->148.1 MB. (QNX vmstat `flt_read`/`flt_write` are page faults, not
+  disk I/O counters.)
+- App log ends normally at `BB10 quad: presenter ready ...`; no fatal lines.
+- Baseline inventory (`baseline/inventory.txt`, `mappings.txt`,
+  `cache-and-mem.txt`, `fonts.txt`, `tools.txt`): app/WebProcess/NetworkProcess
+  map app-package libs, ICU data, injected bundle and `/base` graphics/system
+  libs from eMMC; writable state under appdata `data/` includes
+  `.cache/wpe/HSTS/hsts-storage.sqlite`, `.cache/wpe/WebKitCache`,
+  `.cache/wpe/CacheStorage`, `.local/share/wpe`, `tmp/`, `debug-log.txt` and
+  `logs/log`.

@@ -1,0 +1,47 @@
+[1798092110] == debug app start
+[1798092110] touch session created
+[1798092110] sleep 1500
+[1798092111] view create id=1
+[1798092111] sleep 500
+[1798092112] view html ok=1 file=/apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/round.html
+[1798092112] sleep 600000
+[1798092177] == debug app start
+[1798092177] touch session created
+[1798092177] sleep 1500
+[1798092275] == debug app start
+[1798092275] touch session created
+[1798092327] == debug app start
+[1798092327] touch session created
+[1798092327] sleep 1500
+[1798092328] view create id=1
+[1798092328] sleep 500
+[1798092329] view html ok=1 file=/apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/round.html
+[1798092329] sleep 600000
+[1798092636] == debug app start
+[1798092636] touch session created
+[1798092636] sleep 1500
+[1798092637] view create id=1
+[1798092637] sleep 500
+[1798092638] view html ok=1 file=/apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/round.html
+[1798092638] sleep 600000
+[1798092789] == debug app start
+[1798092789] touch session created
+[1798092789] sleep 1500
+[1798092791] view create id=1
+[1798092791] sleep 500
+[1798092792] view html ok=1 file=/apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/round.html
+[1798092792] sleep 600000
+[1798093026] == debug app start
+[1798093026] touch session created
+[1798093026] sleep 1500
+[1798093028] view create id=1
+[1798093028] sleep 500
+[1798093028] view html ok=1 file=/apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/round.html
+[1798093028] sleep 600000
+[1798093294] == debug app start
+[1798093294] touch session created
+[1798093294] sleep 1500
+[1798093296] view create id=1
+[1798093296] sleep 500
+[1798093296] view html ok=1 file=/apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/round.html
+[1798093296] sleep 600000

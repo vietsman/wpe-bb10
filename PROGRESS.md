@@ -436,3 +436,21 @@ animation and periodic corner tap/display-on to keep panel awake:
   bf8d0f5b32bd10f5f0981fd784827c57) with final lib 495b7096; staged main
   f03d1d790981ffcc5dcca1e8cab3254f and libbb10engine.so
   14fd8cefb0ed936a97dcf9c9a018a7da match the installed app package cksums.
+
+## Reboot investigation: baseline trigger (2026-12-24, blackberry-9395)
+- Approved plan started. Baseline inventory saved under
+  analysis/incidents/2026-12-24-9395/baseline/ (mappings, cache tree,
+  meminfo, fonts, tools). App/WPE/Network map app-package libs, ICU,
+  injected bundle and /base graphics/system libs from eMMC; writable state
+  under appdata data/ includes HSTS sqlite, WebKitCache, CacheStorage,
+  .local/share/wpe, tmp, debug-log.txt, logs/log.
+- Controlled trigger: foreground app on local round.html, host telemetry
+  polling 1/s, `loadURL id=1 http://192.168.0.100:8123/wiki.html` at
+  06:30:20 GMT returned OK; phone dropped by 06:30:24; Reset 12 kernel
+  0x100 at 06:30:26 GMT (vm_pageio@301, active aspace devb-sdmmc,
+  faulting thread procnto-smp-instr 1-14), hard reset 06:30:27.
+- Telemetry last sample 06:30:20: MemFree ~1.17 GB, Active(file) ~695 MB,
+  Active(anon) ~232 MB, Dirty/Writeback 0; page-fault counters rose in app
+  (+7 read/+3 write), NetworkProcess (+35/+104, map_size +1 MB) and
+  WebProcess (+108/+3, map_size +2.1 MB). No OOM/memory pressure signal.
+- Evidence archived as baseline/reset3-*; README updated.
