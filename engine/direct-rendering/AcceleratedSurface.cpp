@@ -813,6 +813,35 @@ AcceleratedSurface::RenderTargetSHMImage::RenderTargetSHMImage(AcceleratedSurfac
 
 AcceleratedSurface::RenderTargetSHMImage::~RenderTargetSHMImage() = default;
 
+bool AcceleratedSurface::RenderTargetSHMImage::readbackForSnapshot()
+{
+    if (!m_fbo)
+        return false;
+    GLContext::ScopedGLContextCurrent scopedCurrent(*PlatformDisplay::sharedDisplay().skiaGLContext());
+    glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
+    int width = m_bitmap->size().width();
+    int height = m_bitmap->size().height();
+    static Vector<unsigned char> rgba;
+    size_t needed = (size_t)width * (size_t)height * 4;
+    if (rgba.size() < needed)
+        rgba.grow(needed);
+    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, rgba.mutableSpan().data());
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    unsigned char* dst = m_bitmap->mutableSpan().data();
+    int dstStride = m_bitmap->bytesPerRow();
+    for (int y = 0; y < height; ++y) {
+        const unsigned char* srcRow = rgba.span().data() + (size_t)y * (size_t)width * 4;
+        unsigned char* dstRow = dst + (size_t)y * (size_t)dstStride;
+        for (int x = 0; x < width; ++x) {
+            dstRow[x * 4 + 0] = srcRow[x * 4 + 2];
+            dstRow[x * 4 + 1] = srcRow[x * 4 + 1];
+            dstRow[x * 4 + 2] = srcRow[x * 4 + 0];
+            dstRow[x * 4 + 3] = srcRow[x * 4 + 3];
+        }
+    }
+    return true;
+}
+
 void AcceleratedSurface::RenderTargetSHMImage::didRenderFrame()
 {
     // Direct quad mode presents the FBO texture through the WebProcess Screen
@@ -1269,6 +1298,19 @@ AcceleratedSurface::RenderTarget* AcceleratedSurface::SwapChain::nextTarget()
     return m_lockedTargets[0].get();
 }
 
+AcceleratedSurface::RenderTarget* AcceleratedSurface::SwapChain::findTarget(RendererBufferIdentifier targetID)
+{
+    for (auto& target : m_freeTargets) {
+        if (target->id() == targetID)
+            return target.get();
+    }
+    for (auto& target : m_lockedTargets) {
+        if (target->id() == targetID)
+            return target.get();
+    }
+    return nullptr;
+}
+
 void AcceleratedSurface::SwapChain::releaseTarget(RendererBufferIdentifier targetID, UnixFileDescriptor&& releaseFence)
 {
 #if USE(WPE_RENDERER)
@@ -1641,6 +1683,14 @@ void AcceleratedSurface::releaseBuffer(RendererBufferIdentifier targetID, UnixFi
     ASSERT(m_swapChain.type() != SwapChain::Type::WPEBackend);
 #endif
     m_swapChain.releaseTarget(targetID, WTF::move(releaseFence));
+}
+
+void AcceleratedSurface::takeSnapshot(RendererBufferIdentifier targetID, CompletionHandler<void(bool)>&& completionHandler)
+{
+    bool ok = false;
+    if (auto* target = m_swapChain.findTarget(targetID))
+        ok = target->readbackForSnapshot();
+    completionHandler(ok);
 }
 #endif
 

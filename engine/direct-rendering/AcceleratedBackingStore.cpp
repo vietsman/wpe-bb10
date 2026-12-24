@@ -284,10 +284,35 @@ static Expected<Ref<ViewSnapshot>, String> saveBufferSnapshot(const GRefPtr<WPEB
 
 Expected<Ref<ViewSnapshot>, String> AcceleratedBackingStore::takeSnapshot(std::optional<WebCore::IntRect>&& clipRect)
 {
-    if (!m_committedBuffer && !m_pendingBuffer) [[unlikely]]
+    GRefPtr<WPEBuffer> buffer = m_committedBuffer ? m_committedBuffer : m_pendingBuffer;
+    if (!buffer) [[unlikely]]
         return makeUnexpected("No buffer to create snapshot from"_s);
 
-    return saveBufferSnapshot(m_committedBuffer ? m_committedBuffer : m_pendingBuffer, WTF::move(clipRect));
+#if OS(QNX)
+    // In direct-quad mode the SHM buffer is not updated by the WebProcess
+    // frame path. Ask the compositor to read the rendered target's FBO back
+    // into this buffer's shared bitmap on demand.
+    const char* quadValue = g_getenv("BB10_PRESENT_QUAD");
+    bool quadEnabled = !quadValue || !*quadValue || g_strcmp0(quadValue, "0") != 0;
+    WPEToplevel* toplevel = wpe_view_get_toplevel(m_wpeView.get());
+    if (m_surfaceID && quadEnabled && toplevel && WPE_IS_TOPLEVEL_BB10(toplevel)) {
+        const char* group = wpe_toplevel_bb10_get_group_name(toplevel);
+        if (group && *group) {
+            auto bufferID = m_bufferIDs.getOptional(buffer.get());
+            RefPtr process = m_legacyMainFrameProcess.get();
+            if (!bufferID || !process)
+                return makeUnexpected("No shared-memory buffer for snapshot"_s);
+            auto syncResult = process->sendSync(Messages::AcceleratedSurface::TakeSnapshot(*bufferID), m_surfaceID);
+            if (!syncResult.succeeded())
+                return makeUnexpected("Snapshot readback request failed"_s);
+            auto [ok] = syncResult.takeReply();
+            if (!ok)
+                return makeUnexpected("Snapshot readback failed"_s);
+        }
+    }
+#endif
+
+    return saveBufferSnapshot(buffer, WTF::move(clipRect));
 }
 
 void AcceleratedBackingStore::renderPendingBuffer()

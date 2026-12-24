@@ -2,7 +2,7 @@
 
 Current BB10 direct-rendering source snapshot for WPE WebKit 2.54.4.
 These files are the exact sources of the verified `libWPEWebKit` build
-(md5 `c405bb7b27a67f10986de553c36e223d`) and are tracked here because the
+(md5 `495b7096db5e6b8d7caed563c5241ed2`, 103,813,964 bytes) and are tracked here because the
 build tree under `engine/.cache/` is gitignored.
 
 ## What it does
@@ -20,10 +20,20 @@ build tree under `engine/.cache/` is gitignored.
   geometry/visibility/z-order/group changes. The presenter resizes/recreates
   its EGL surface when geometry changes and destroys its Screen context/window
   and EGL surface when the page/compositor goes away.
-- **No readback / no CPU copy:** in quad mode `didRenderFrame()`/`sendFrame()`
-  skip `glReadPixels`; `WPEToplevelBB10::render_buffer()` returns early without
-  copying to UI Screen buffers or posting a UI window. The existing IPC
-  frame-done / buffer-release loop still drives the compositor.
+- **No readback / no CPU copy on the frame path:** in quad mode
+  `didRenderFrame()`/`sendFrame()` skip `glReadPixels`;
+  `WPEToplevelBB10::render_buffer()` returns early without copying to UI Screen
+  buffers or posting a UI window. The existing IPC frame-done / buffer-release
+  loop still drives the compositor.
+- **On-demand GL snapshot:** `AcceleratedBackingStore::takeSnapshot()` (used by
+  `ViewSnapshot`/navigation/automation paths) sends the synchronous
+  `AcceleratedSurface::TakeSnapshot` IPC when quad presentation is active. The
+  message is handled on the compositing run loop, finds the target by buffer
+  id, and reads the current FBO back into the SHM bitmap (RGBA -> BGRA swizzle)
+  before `saveBufferSnapshot()` creates the `ViewSnapshot`. Without this the
+  SHM buffer is stale in quad mode because the frame path performs no readback.
+  The GLib `webkit_web_view_get_snapshot()` API still uses the DOM
+  `WebPage::takeSnapshot` path and was already fresh.
 - **Foreground requirement:** `screen_post_window` succeeds (`rc=0`) only
   while the app is the foreground window group. In background/locked state it
   returns `-1` with `errno=16` (`EBUSY`), which is benign; frames resume on
@@ -66,13 +76,27 @@ cd /cache/build/wpe-dfg && ninja -j4 WebKit WebProcess
   alternating colors; 5-minute animation soak (+444 `post rc=0` frames, 0
   fatal, 0 bitmap dumps, 0 UI copy/post).
 
+## Quad-mode snapshot verification (lib 495b7096)
+
+- Engine `snapshot` API on `round.html` (local alternating-color page) returns
+  fresh 720x720 PNGs across calls: center pixels changed red `238,0,0` ->
+  blue `0,0,204` -> green `0,170,0`.
+- Direct `AcceleratedBackingStore::takeSnapshot` self-test (temporary hook,
+  removed from the final lib) drove `TakeSnapshot` over IPC on live frames:
+  frame 1 (pre-paint) `0,0,0,0`, then frames 2-5 returned the live FBO center
+  colors `238,0,0,255` (red), `0,170,0,255` (green), `0,0,204,255` (blue),
+  `238,0,0,255` (red); size 720x720. 0 fatal lines, WebProcess/NetworkProcess
+  alive.
+- Deployment trap: the installed app package stores `libWPEWebKit-2.0.so` and
+  `libWPEWebKit-2.0.so.1` as regular files (not symlinks) in addition to
+  `.so.1.11.7`; all three must be updated (and pathtrusted) or the app/loader
+  keeps the old library. The shell runtime `$D/lib` keeps symlinks, so only
+  `.so.1.11.7` is replaced there.
+
 ## Known remaining engine work
 
 - Add scroll/high-FPS/video soak and tests on other resolutions/devices
   (Classic 720x720 only so far).
-- Snapshot API (`takeSnapshot`) uses the SHM buffer, which is stale in quad
-  mode (no readback); needs a separate GL readback/snapshot path if required by
-  the browser chrome.
 - Root `screen_read_display` captures black for the direct EGL child window;
   use logs and visual checks.
 - Optional: monitor the rare `fork()` `EBADF` seen once in app startup, and

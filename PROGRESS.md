@@ -395,3 +395,44 @@ animation and periodic corner tap/display-on to keep panel awake:
   - shell runtime $D/lib synced to c405bb7b (cksum 2664364255 103806872 matches host).
 - Remaining engine tasks: scroll/high-FPS/video soak, other resolutions,
   GL snapshot path for quad mode, optional rare fork EBADF investigation.
+
+## Quad-mode snapshot path (2026-12-24, blackberry-9395)
+- Added synchronous `AcceleratedSurface::TakeSnapshot(RendererBufferIdentifier)`
+  IPC (messages.in, didReceiveSyncMessage in AcceleratedSurface.h/.cpp). In
+  quad mode the frame path still does no readback; on demand
+  `AcceleratedBackingStore::takeSnapshot()` sends TakeSnapshot for the
+  committed/pending buffer's id. The handler runs on the compositing run loop,
+  finds the target in SwapChain (free or locked), binds its FBO, reads RGBA
+  with glReadPixels, swizzles into the target's SHM bitmap, then returns ok;
+  UI then runs saveBufferSnapshot as before. Non-owner targets return false.
+- Build: `ninja -j4 WebKit WebProcess` succeeded. Final clean lib
+  libWPEWebKit-2.0.so.1.11.7 md5 495b7096db5e6b8d7caed563c5241ed2,
+  cksum 3233939323 103813964; WPEWebProcess md5 unchanged
+  bc943213c83f52a925e9a22a966e2523, WPENetworkProcess unchanged
+  9fbaae7d6685cfe48e2277918bf0ff89. No debug/self-test strings remain.
+- Deployment note: installed app package has regular files for
+  libWPEWebKit-2.0.so and libWPEWebKit-2.0.so.1 (not symlinks) plus
+  .so.1.11.7; loader mapped .so.1, so updating only .so.1.11.7 left old code
+  loaded. Updated all three package files (fresh inode + pathtrust) and shell
+  runtime $D/lib/libWPEWebKit-2.0.so.1.11.7 to final 495b7096; verified
+  cksum on phone matches host (3233939323 103813964) and /proc/<app>/mappings
+  inode matches the deployed .so.1 file.
+- Verification on blackberry-9395 (app foreground local round.html):
+  - Engine snapshot API returned fresh alternating frames: 720x720 center
+    pixels 238,0,0 -> 0,0,204 -> 0,170,0 across calls (engine uses DOM
+    WebPage::takeSnapshot path).
+  - Temporary self-test hook (now removed) exercised the new
+    AcceleratedBackingStore::takeSnapshot/TakeSnapshot IPC on live quad
+    frames: frame 1 pre-paint 0,0,0,0; frames 2-5 OK size=720x720 center
+    238,0,0,255 (red), 0,170,0,255 (green), 0,0,204,255 (blue), 238,0,0,255
+    (red), matching page colors. 0 fatal lines; app/WPEWebProcess/
+    WPENetworkProcess alive.
+  - Final clean lib relaunched: presenter ready group=bbdebugapp
+    geometry=0,0 720x720 z=1 visible=1; 0 selftest/fatal lines; snapshot API
+    response verified.
+- Tracked snapshots updated in engine/direct-rendering/ (AcceleratedSurface
+  .h/.cpp/.messages.in, AcceleratedBackingStore.cpp, README).
+- Rebuilt host package selfapp/Browser10Self.bar (md5
+  bf8d0f5b32bd10f5f0981fd784827c57) with final lib 495b7096; staged main
+  f03d1d790981ffcc5dcca1e8cab3254f and libbb10engine.so
+  14fd8cefb0ed936a97dcf9c9a018a7da match the installed app package cksums.

@@ -29,4 +29,5 @@ messages -> AcceleratedSurface {
     ReleaseBuffer(WebKit::RendererBufferIdentifier id, UnixFileDescriptor releaseFence)
     FrameDone()
     SetQuadState(String groupName, int x, int y, int width, int height, int zorder, bool visible)
+    TakeSnapshot(WebKit::RendererBufferIdentifier id) -> (bool ok) Synchronous
 }

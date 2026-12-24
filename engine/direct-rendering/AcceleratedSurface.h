@@ -178,8 +178,10 @@ private:
 #if PLATFORM(GTK) || ENABLE(WPE_PLATFORM)
     // IPC::MessageReceiver.
     void didReceiveMessage(IPC::Connection&, IPC::Decoder&) override;
+    void didReceiveSyncMessage(IPC::Connection&, IPC::Decoder&, UniqueRef<IPC::Encoder>&) override;
 
     void releaseBuffer(RendererBufferIdentifier, WTF::UnixFileDescriptor&&);
+    void takeSnapshot(RendererBufferIdentifier, CompletionHandler<void(bool)>&&);
 #endif
 #if OS(QNX)
     bool usesQuadPresentation() const;
@@ -206,6 +208,7 @@ private:
         virtual void willRenderFrame() { }
         virtual void didRenderFrame() { }
         virtual void sendFrame(Vector<WebCore::IntRect, 1>&&) { };
+        virtual bool readbackForSnapshot() { return false; }
 
         virtual void sync(bool) { }
         virtual void setReleaseFenceFD(UnixFileDescriptor&&) { }
@@ -339,6 +342,7 @@ private:
         bool supportsExplicitSync() const override { return false; }
         void didRenderFrame() override;
         void sendFrame(Vector<WebCore::IntRect, 1>&&) final;
+        bool readbackForSnapshot() override;
 
         const Ref<WebCore::ShareableBitmap> m_bitmap;
     };
@@ -400,6 +404,7 @@ private:
         const WebCore::IntSize& size() const LIFETIME_BOUND { return m_size; }
         bool isEmpty() const { return m_freeTargets.isEmpty() && m_lockedTargets.isEmpty(); }
         RenderTarget* nextTarget();
+        RenderTarget* findTarget(RendererBufferIdentifier);
         void releaseTarget(RendererBufferIdentifier, UnixFileDescriptor&& releaseFence);
         void reset();
         void releaseUnusedBuffers();
