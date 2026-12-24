@@ -120,3 +120,9 @@ Evidence (`baseline/reset3-*`):
   browser loaded the same local wiki page, wrote SQLite/cookie/cache files to
   eMMC, mapped fonts/ICU/runtime, and went through locked/background and
   foreground resume with no reset. See `stock-baseline/README.md`.
+
+- Stock-aligned follow-up (2026-12-24 ~07:51 GMT): after deploying fontconfig
+  mapped to /base fonts + /var/fontconfig caches and normal eMMC writable
+  state, loading the local wiki page in WPE (GET /wiki.html + /dot.gif logged
+  at 07:51:48) again made the phone unreachable. Reset record not yet
+  collected; phone was still unreachable at 08:02 GMT.
