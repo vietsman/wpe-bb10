@@ -36,8 +36,6 @@
 #include <fcntl.h>
 #include <glib.h>
 #include <sys/socket.h>
-#include <sys/stat.h>
-#include <string.h>
 #include <wtf/FileSystem.h>
 #include <wtf/RunLoop.h>
 #include <wtf/UniStdExtras.h>
@@ -270,23 +268,7 @@ void ProcessLauncher::launchProcess()
     {
         int clientFD = webkitSocketPair.client.release();
         int serverFD = webkitSocketPair.server.value();
-        {
-            fprintf(stderr, "BB10 spawn: pid=%d clientFD=%d serverFD=%d\n", (int)getpid(), clientFD, serverFD);
-            for (int fd = 0; fd < 64; ++fd) {
-                int flags = fcntl(fd, F_GETFD);
-                if (flags != -1) {
-                    struct stat st;
-                    memset(&st, 0, sizeof st);
-                    fstat(fd, &st);
-                    fprintf(stderr, "BB10 spawn: fd %d flags=0x%x mode=0%o\n", fd, flags, (unsigned)st.st_mode);
-                }
-            }
-        }
-        errno = 0;
         pid_t pid = fork();
-        int forkErrno = errno;
-        if (pid != 0)
-            fprintf(stderr, "BB10 spawn: fork rc=%d errno=%d (%s)\n", (int)pid, forkErrno, g_strerror(forkErrno));
         if (pid == 0) {
             if (clientFD != qnxSocketFD) {
                 dup2(clientFD, qnxSocketFD);

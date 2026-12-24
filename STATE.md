@@ -23,9 +23,13 @@ compositor.
   shell runtime `$D/lib`); `Browser10Self.bar` md5
   `f191d388254ef6ea3fa96712b90c636e`.
 - Engine source snapshot: `engine/direct-rendering/` +
-  `engine/platform/bb10/WPEToplevelBB10.cpp`; detailed log in `PROGRESS.md`.
-- Remaining engine work (generalization/cleanup/validation) is listed in
-  `engine/direct-rendering/README.md`.
+  `engine/platform/bb10/WPEToplevelBB10.{h,cpp}`; detailed log in `PROGRESS.md`.
+- Next-phase preparation (2026-12-24): debug scaffolding removed; direct quad is
+  the default path; presenter is per-view with geometry/visibility/z-order/group
+  IPC from the UI toplevel and lifecycle cleanup; multi-view create/resize/
+  hide/show/destroy verified on device (lib md5 `c405bb7b27a67f10986de553c36e223d`).
+  Remaining items (scroll/high-FPS soak, other resolutions, snapshot path) are
+  listed in `engine/direct-rendering/README.md`.
 
 Historical sections below are retained for context. Where they say
 zero-copy/direct rendering is impossible, blocked by the driver, cannot

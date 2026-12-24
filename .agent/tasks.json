@@ -47,6 +47,12 @@
       "description": "Sync tracked sources/docs and commit working tree",
       "status": "done",
       "notes": "Branch direct-rendering; engine/direct-rendering snapshots; docs updated; working tree clean"
+    },
+    {
+      "id": "browser-integration-prep",
+      "description": "Clean debug scaffolding, default quad, per-view presenter with IPC geometry/visibility/z-order/group, lifecycle cleanup, multi-view test",
+      "status": "done",
+      "notes": "lib c405bb7b; single view + multi-view API test verified on 9395; docs/source snapshots updated"
     }
   ]
 }

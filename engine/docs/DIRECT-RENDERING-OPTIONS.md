@@ -75,7 +75,10 @@ loop continues; the UI post is suppressed (`BB10_NO_POST`).
   WebProcess renders into an FBO texture and draws it on its own Screen child
   window with an EGL quad post; the UI process skips the SHM copy/post while
   the frame-done / buffer-release IPC loop still runs. No `glReadPixels`, no
-  CPU copy. See `engine/direct-rendering/README.md`.
+  CPU copy. The presenter is per-view with geometry/visibility/z-order/group
+  forwarded from the UI toplevel over IPC (`SetQuadState`), resizes its EGL
+  surface, and cleans up on compositor teardown. See
+  `engine/direct-rendering/README.md`.
 
 ## Option D - Driver research: make eglSwapBuffers present
 

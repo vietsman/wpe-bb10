@@ -45,6 +45,8 @@ WPE_API void wpe_toplevel_bb10_get_position(WPEToplevel* toplevel, int* x, int* 
 WPE_API gpointer wpe_toplevel_bb10_get_window(WPEToplevel* toplevel);
 WPE_API void wpe_toplevel_bb10_set_zorder(WPEToplevel* toplevel, int zorder);
 WPE_API int wpe_toplevel_bb10_get_zorder(WPEToplevel* toplevel);
+WPE_API gboolean wpe_toplevel_bb10_get_visible(WPEToplevel* toplevel);
+WPE_API const char* wpe_toplevel_bb10_get_group_name(WPEToplevel* toplevel);
 WPE_API guint64 wpe_toplevel_bb10_get_render_count(WPEToplevel* toplevel);
 WPE_API void wpe_toplevel_bb10_set_sensitivity(WPEToplevel* toplevel, const char* mode);
 WPE_API void wpe_toplevel_bb10_set_visible(WPEToplevel* toplevel, gboolean visible);

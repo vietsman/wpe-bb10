@@ -44,6 +44,7 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 #include <wtf/TZoneMalloc.h>
 #include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/WeakRef.h>
+#include <wtf/text/WTFString.h>
 #include <wtf/unix/UnixFileDescriptor.h>
 
 #if USE(GBM) || OS(ANDROID)
@@ -81,6 +82,9 @@ class ShareableBitmapHandle;
 
 namespace WebKit {
 class AcceleratedSurface;
+#if OS(QNX)
+struct QuadPresenter;
+#endif
 }
 
 namespace WebKit {
@@ -176,6 +180,14 @@ private:
     void didReceiveMessage(IPC::Connection&, IPC::Decoder&) override;
 
     void releaseBuffer(RendererBufferIdentifier, WTF::UnixFileDescriptor&&);
+#endif
+#if OS(QNX)
+    bool usesQuadPresentation() const;
+    void setQuadState(const String& groupName, int x, int y, int width, int height, int zorder, bool visible);
+    void presentQuad(unsigned texture, const WebCore::IntSize& textureSize);
+    void destroyQuadPresenter();
+    void applyQuadWindowState();
+    QuadPresenter* m_quadPresenter { nullptr };
 #endif
     void frameDone();
     void releaseUnusedBuffersTimerFired();
@@ -362,32 +374,6 @@ private:
     };
 #endif
 
-#if OS(QNX)
-    class RenderTargetDirectBB10 final : public RenderTarget {
-    public:
-        static std::unique_ptr<RenderTarget> create(AcceleratedSurface&, const WebCore::IntSize&);
-        RenderTargetDirectBB10(AcceleratedSurface&, const WebCore::IntSize&);
-        ~RenderTargetDirectBB10();
-
-    private:
-        void willRenderFrame() override;
-        void didRenderFrame() override;
-        void sendFrame(Vector<WebCore::IntRect, 1>&&) override;
-        static gboolean updateGeometryCallback(gpointer);
-
-        void* m_screenContext { nullptr };
-        void* m_window { nullptr };
-        void* m_display { nullptr };
-        void* m_surface { nullptr };
-        guint m_geometryTimer { 0 };
-        int m_appliedGeometry[5] { -1, -1, -1, -1, -1 };
-        void* m_postSubBuffer { nullptr };
-        bool m_presentedOnce { false };
-        unsigned m_fbo { 0 };
-        unsigned m_colorBuffer { 0 };
-        int m_bufferIndex { 0 };
-    };
-#endif
 
     class SwapChain {
         WTF_MAKE_NONCOPYABLE(SwapChain);
@@ -405,9 +391,6 @@ private:
 #endif
 #if USE(WPE_RENDERER)
             WPEBackend
-#endif
-#if OS(QNX)
-            BB10Direct
 #endif
         };
 

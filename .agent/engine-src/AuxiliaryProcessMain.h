@@ -26,11 +26,8 @@
 
 #pragma once
 
-#include <string.h>
-
-#include <dlfcn.h>
-#include <sys/resource.h>
-#include <unistd.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #if !PLATFORM(COCOA)
 
@@ -65,47 +62,10 @@ public:
 
     int run(int argc, char** argv)
     {
-        // Diagnostics: optional stderr redirect plus startup facts (pid,
-        // rlimits, relevant env, library path) for app vs shell comparison.
-        {
-            const char* stderrPath = getenv("BB10_WEB_STDERR");
-            if (!stderrPath)
-                stderrPath = "/tmp/web-stderr.txt";
-            char actualPath[700];
-            if (argc > 0 && argv[0] && strstr(argv[0], "NetworkProcess"))
-                snprintf(actualPath, sizeof actualPath, "%s.network", stderrPath);
-            else
-                snprintf(actualPath, sizeof actualPath, "%s", stderrPath);
-            (void)freopen(actualPath, "a", stderr);
+        // Optional stderr redirection for app-side debugging.
+        if (const char* stderrPath = getenv("BB10_WEB_STDERR")) {
+            (void)freopen(stderrPath, "a", stderr);
             setvbuf(stderr, nullptr, _IONBF, 0);
-        }
-        fprintf(stderr, "web-start pid=%d ppid=%d\n", (int)getpid(), (int)getppid());
-        {
-            struct rlimit limit;
-            if (getrlimit(RLIMIT_AS, &limit) == 0)
-                fprintf(stderr, "web-start rlimit AS cur=%llu max=%llu\n", (unsigned long long)limit.rlim_cur, (unsigned long long)limit.rlim_max);
-            if (getrlimit(RLIMIT_DATA, &limit) == 0)
-                fprintf(stderr, "web-start rlimit DATA cur=%llu max=%llu\n", (unsigned long long)limit.rlim_cur, (unsigned long long)limit.rlim_max);
-            if (getrlimit(RLIMIT_STACK, &limit) == 0)
-                fprintf(stderr, "web-start rlimit STACK cur=%llu max=%llu\n", (unsigned long long)limit.rlim_cur, (unsigned long long)limit.rlim_max);
-            if (getrlimit(RLIMIT_NOFILE, &limit) == 0)
-                fprintf(stderr, "web-start rlimit NOFILE cur=%llu max=%llu\n", (unsigned long long)limit.rlim_cur, (unsigned long long)limit.rlim_max);
-        }
-        {
-            static const char* keys[] = { "LD_LIBRARY_PATH", "GRAPHICS_ROOT", "ADRENO", "HOME", "TMPDIR", "BB10_PRESENT_QUAD", "BB10_QUAD_STAGE", "JSC_useJIT", "WEBKIT_DISABLE_COMPOSITING_MODE" };
-            for (auto* key : keys) {
-                const char* value = getenv(key);
-                fprintf(stderr, "web-start env %s=%s\n", key, value ? value : "");
-            }
-        }
-
-        {
-            Dl_info info;
-            void* sym = dlsym(RTLD_DEFAULT, "webkit_web_context_new");
-            if (sym && dladdr(sym, &info) && info.dli_fname)
-                fprintf(stderr, "web-start libWPEWebKit=%s base=%p\n", info.dli_fname, info.dli_fbase);
-            else
-                fprintf(stderr, "web-start libWPEWebKit lookup failed\n");
         }
 
         // setAuxiliaryProcessType() should be called before we construct
@@ -114,22 +74,16 @@ public:
         m_parameters.processType = AuxiliaryProcessType::processType;
         setAuxiliaryProcessType(m_parameters.processType);
 
-        fprintf(stderr, "web-step before platformInitialize\n");
         if (!platformInitialize())
             return EXIT_FAILURE;
 
-        fprintf(stderr, "web-step before parseCommandLine argc=%d\n", argc);
         if (!parseCommandLine(argc, argv))
             return EXIT_FAILURE;
 
-        fprintf(stderr, "web-step before InitializeWebKit2\n");
         InitializeWebKit2();
 
-        fprintf(stderr, "web-step before initializeAuxiliaryProcess\n");
         initializeAuxiliaryProcess(WTF::move(m_parameters));
-        fprintf(stderr, "web-step before RunLoop::run\n");
         RunLoop::run();
-        fprintf(stderr, "web-step after RunLoop::run\n");
         platformFinalize();
 
         return EXIT_SUCCESS;

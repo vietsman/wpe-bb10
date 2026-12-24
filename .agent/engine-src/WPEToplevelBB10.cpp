@@ -47,6 +47,7 @@ struct _WPEToplevelBB10Private {
     int x { 0 };
     int y { 0 };
     gboolean visible { FALSE };
+    int zorder { 1 };
     gboolean buffersCreated { FALSE };
     guint64 renderCount { 0 };
     CString groupName;
@@ -54,6 +55,20 @@ struct _WPEToplevelBB10Private {
 };
 
 WEBKIT_DEFINE_FINAL_TYPE(WPEToplevelBB10, wpe_toplevel_bb10, WPE_TYPE_TOPLEVEL, WPEToplevel)
+
+static gboolean wpeToplevelBB10QuadEnabled(WPEToplevel* toplevel)
+{
+    const char* value = g_getenv("BB10_PRESENT_QUAD");
+    if (value && (!*value || !g_strcmp0(value, "0")))
+        return FALSE;
+    auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
+    return priv->groupName.length() > 0;
+}
+
+static void wpeToplevelBB10EmitStateChanged(WPEToplevel* toplevel)
+{
+    g_signal_emit_by_name(toplevel, "quad-state-changed");
+}
 
 static void wpeToplevelBB10DestroyBuffers(WPEToplevelBB10* toplevel)
 {
@@ -189,7 +204,7 @@ static gboolean wpeToplevelBB10EnsureWindow(WPEToplevelBB10* toplevel)
     screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_FORMAT, &format);
     int sensitivity = SCREEN_SENSITIVITY_TEST;
     screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_SENSITIVITY, &sensitivity);
-    int zorder = 1;
+    int zorder = priv->zorder;
     screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_ZORDER, &zorder);
 
     if (priv->x || priv->y) {
@@ -257,8 +272,10 @@ static gboolean wpeToplevelBB10Resize(WPEToplevel* toplevel, int width, int heig
 
     priv->width = width;
     priv->height = height;
-    if (wpeToplevelBB10EnsureWindow(WPE_TOPLEVEL_BB10(toplevel)))
-        wpeToplevelBB10CreateBuffers(WPE_TOPLEVEL_BB10(toplevel), width, height);
+    if (!wpeToplevelBB10QuadEnabled(toplevel)) {
+        if (wpeToplevelBB10EnsureWindow(WPE_TOPLEVEL_BB10(toplevel)))
+            wpeToplevelBB10CreateBuffers(WPE_TOPLEVEL_BB10(toplevel), width, height);
+    }
     wpe_toplevel_resized(toplevel, width, height);
     wpe_toplevel_foreach_view(toplevel, [](WPEToplevel* toplevel, WPEView* view, gpointer) -> gboolean {
         int w, h;
@@ -266,6 +283,7 @@ static gboolean wpeToplevelBB10Resize(WPEToplevel* toplevel, int width, int heig
         wpe_view_resized(view, w, h);
         return FALSE;
     }, nullptr);
+    wpeToplevelBB10EmitStateChanged(toplevel);
     return TRUE;
 }
 
@@ -290,14 +308,26 @@ static void wpe_toplevel_bb10_class_init(WPEToplevelBB10Class* toplevelClass)
     parentClass->get_screen = wpeToplevelBB10GetScreen;
     parentClass->resize = wpeToplevelBB10Resize;
     parentClass->set_fullscreen = wpeToplevelBB10SetFullscreen;
+
+    g_signal_new("quad-state-changed", G_TYPE_FROM_CLASS(toplevelClass), G_SIGNAL_RUN_LAST,
+        0, nullptr, nullptr, g_cclosure_marshal_VOID__VOID, G_TYPE_NONE, 0);
 }
 
 void wpe_toplevel_bb10_set_group_name(WPEToplevel* toplevel, const char* groupName)
 {
     auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
-    priv->groupName = CString(groupName ? groupName : "");
-    if (priv->window && priv->groupName.length())
-        screen_join_window_group(priv->window, priv->groupName.data());
+    CString newGroup(groupName ? groupName : "");
+    if (priv->groupName == newGroup)
+        return;
+    priv->groupName = newGroup;
+    if (priv->window) {
+        if (priv->groupName.length()) {
+            screen_leave_window_group(priv->window);
+            screen_join_window_group(priv->window, priv->groupName.data());
+        } else
+            screen_leave_window_group(priv->window);
+    }
+    wpeToplevelBB10EmitStateChanged(toplevel);
 }
 
 void wpe_toplevel_bb10_set_window_id(WPEToplevel* toplevel, const char* windowId)
@@ -314,10 +344,11 @@ void wpe_toplevel_bb10_set_position(WPEToplevel* toplevel, int x, int y)
     auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
     priv->x = x;
     priv->y = y;
-    if (!priv->window)
-        return;
-    int position[2] = { x, y };
-    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_POSITION, position);
+    if (priv->window) {
+        int position[2] = { x, y };
+        screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_POSITION, position);
+    }
+    wpeToplevelBB10EmitStateChanged(toplevel);
 }
 
 void wpe_toplevel_bb10_get_position(WPEToplevel* toplevel, int* x, int* y)
@@ -337,19 +368,26 @@ gpointer wpe_toplevel_bb10_get_window(WPEToplevel* toplevel)
 void wpe_toplevel_bb10_set_zorder(WPEToplevel* toplevel, int zorder)
 {
     auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
-    if (!wpeToplevelBB10EnsureWindow(WPE_TOPLEVEL_BB10(toplevel)) || !priv->window)
-        return;
-    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_ZORDER, &zorder);
+    priv->zorder = zorder;
+    if (priv->window)
+        screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_ZORDER, &zorder);
+    wpeToplevelBB10EmitStateChanged(toplevel);
 }
 
 int wpe_toplevel_bb10_get_zorder(WPEToplevel* toplevel)
 {
+    return WPE_TOPLEVEL_BB10(toplevel)->priv->zorder;
+}
+
+gboolean wpe_toplevel_bb10_get_visible(WPEToplevel* toplevel)
+{
+    return WPE_TOPLEVEL_BB10(toplevel)->priv->visible;
+}
+
+const char* wpe_toplevel_bb10_get_group_name(WPEToplevel* toplevel)
+{
     auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
-    if (!wpeToplevelBB10EnsureWindow(WPE_TOPLEVEL_BB10(toplevel)) || !priv->window)
-        return 0;
-    int zorder = 0;
-    screen_get_window_property_iv(priv->window, SCREEN_PROPERTY_ZORDER, &zorder);
-    return zorder;
+    return priv->groupName.length() ? priv->groupName.data() : "";
 }
 
 guint64 wpe_toplevel_bb10_get_render_count(WPEToplevel* toplevel)
@@ -360,7 +398,7 @@ guint64 wpe_toplevel_bb10_get_render_count(WPEToplevel* toplevel)
 void wpe_toplevel_bb10_set_sensitivity(WPEToplevel* toplevel, const char* mode)
 {
     auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
-    if (!wpeToplevelBB10EnsureWindow(WPE_TOPLEVEL_BB10(toplevel)) || !priv->window)
+    if (!priv->window)
         return;
     int value = SCREEN_SENSITIVITY_TEST;
     if (mode && strstr(mode, "Always"))
@@ -374,27 +412,19 @@ void wpe_toplevel_bb10_set_visible(WPEToplevel* toplevel, gboolean visible)
 {
     auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
     priv->visible = visible;
-    if (!priv->window)
-        return;
-    int value = visible ? 1 : 0;
-    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_VISIBLE, &value);
-}
-
-static gboolean wpeToplevelBB10QuadEnabled()
-{
-    const char* value = g_getenv("BB10_PRESENT_QUAD");
-    return value && *value && g_strcmp0(value, "0") != 0;
+    if (priv->window) {
+        int value = visible ? 1 : 0;
+        screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_VISIBLE, &value);
+    }
+    wpeToplevelBB10EmitStateChanged(toplevel);
 }
 
 void wpe_toplevel_bb10_render_buffer(WPEToplevel* toplevel, WPEBufferSHM* buffer,
     const WPERectangle*, guint)
 {
     auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
-    if (wpeToplevelBB10QuadEnabled()) {
+    if (wpeToplevelBB10QuadEnabled(toplevel)) {
         ++priv->renderCount;
-        static int skipped = 0;
-        if (++skipped <= 3)
-            g_printerr("WPEToplevelBB10: quad path active, skipped CPU copy/post (frame %d)\n", skipped);
         return;
     }
     if (!wpeToplevelBB10EnsureWindow(WPE_TOPLEVEL_BB10(toplevel)))
@@ -421,43 +451,11 @@ void wpe_toplevel_bb10_render_buffer(WPEToplevel* toplevel, WPEBufferSHM* buffer
     for (int y = 0; y < height; ++y)
         memcpy(destination + static_cast<size_t>(y) * destinationStride,
             source + static_cast<size_t>(y) * sourceStride, rowBytes);
-    static int frames = 0;
-    ++frames;
-    if (frames <= 3 || frames == 10 || frames % 200 == 0) {
-        const uint8_t* c = source + (size_t)(height / 2) * (size_t)sourceStride + (size_t)(width / 2) * 4;
-        g_printerr("WPEToplevelBB10: render_buffer %d %dx%d idx=%d src_center=%d,%d,%d\n",
-            frames, width, height, index, c[0], c[1], c[2]);
-    }
-    if (frames == 10) {
-        FILE* f = fopen("/tmp/ui-frame-10.ppm", "w");
-        if (f) {
-            fprintf(f, "P6\n%d %d\n255\n", width, height);
-            for (int y = 0; y < height; ++y) {
-                const uint8_t* row = source + (size_t)y * (size_t)sourceStride;
-                for (int x = 0; x < width; ++x)
-                    fwrite(row + (size_t)x * 4, 1, 3, f);
-            }
-            fclose(f);
-        }
-    }
 
     int dirty[4] = { 0, 0, width, height };
-    if (!g_getenv("BB10_NO_POST")) {
-        int rc = screen_post_window(priv->window, priv->buffers[index], 1, dirty, 0);
-        static int postLogCount = 0;
-        if (postLogCount < 8) {
-            ++postLogCount;
-            g_printerr("WPEToplevelBB10: post %dx%d rc=%d visible=%d z=%d\n",
-                width, height, rc, priv->visible, wpe_toplevel_bb10_get_zorder(toplevel));
-        }
-    }
+    screen_post_window(priv->window, priv->buffers[index], 1, dirty, 0);
     priv->bufferIndex = (index + 1) % 2;
-
-    /* Do not auto-show on paint: hidden background tabs keep rendering now
-     * (the WPE view stays mapped), and showing their Screen window here would
-     * make every tab visible at once. */
 }
-
 
 gboolean wpe_toplevel_bb10_dump_ppm(WPEToplevel* toplevel, const char* path)
 {

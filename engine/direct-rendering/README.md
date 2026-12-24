@@ -2,37 +2,49 @@
 
 Current BB10 direct-rendering source snapshot for WPE WebKit 2.54.4.
 These files are the exact sources of the verified `libWPEWebKit` build
-(md5 `7f8b959399bad7609f948958cbaf90ec`) and are tracked here because the
+(md5 `c405bb7b27a67f10986de553c36e223d`) and are tracked here because the
 build tree under `engine/.cache/` is gitignored.
 
 ## What it does
 
 - WebProcess renders the page with Skia into an FBO-backed texture.
-- `presentQuad()` creates one Screen child window in the view's window group
-  and an EGL window surface on the Skia context's EGL config, then blits the
-  FBO texture with a client-side vertex array (no VBO), calls
-  `eglSwapBuffers` and `screen_post_window`, and restores the previous
-  context/surfaces.
-- With `BB10_PRESENT_QUAD` enabled:
-  - `RenderTargetSHMImage::didRenderFrame()` and `sendFrame()` do **not**
-    call `glReadPixels`; `sendFrame()` still sends the frame message so the
-    existing IPC frame-done / buffer-release loop keeps the compositor running.
-  - `WPEToplevelBB10::render_buffer()` returns before allocating/copying into
-    UI Screen buffers and does not post a UI window (`quad path active,
-    skipped CPU copy/post`).
+- Each `AcceleratedSurface` owns one `QuadPresenter`: a Screen child window in
+  the app window group and an EGL window surface on the Skia context's EGL
+  config/context. `presentQuad()` blits the FBO texture with a client-side
+  vertex array (no VBO), calls `eglSwapBuffers` + `screen_post_window`, and
+  restores the previous surfaces/context.
+- **Per-view geometry/state:** the UI process (`AcceleratedBackingStore`)
+  reads position, size, z-order, visibility and group from the active
+  `WPEToplevelBB10` and sends `AcceleratedSurface::SetQuadState` IPC. The
+  `WPEToplevelBB10` `quad-state-changed` signal pushes updates immediately on
+  geometry/visibility/z-order/group changes. The presenter resizes/recreates
+  its EGL surface when geometry changes and destroys its Screen context/window
+  and EGL surface when the page/compositor goes away.
+- **No readback / no CPU copy:** in quad mode `didRenderFrame()`/`sendFrame()`
+  skip `glReadPixels`; `WPEToplevelBB10::render_buffer()` returns early without
+  copying to UI Screen buffers or posting a UI window. The existing IPC
+  frame-done / buffer-release loop still drives the compositor.
 - **Foreground requirement:** `screen_post_window` succeeds (`rc=0`) only
   while the app is the foreground window group. In background/locked state it
   returns `-1` with `errno=16` (`EBUSY`), which is benign; frames resume on
   foreground.
+- **Fallback:** disabling with `BB10_PRESENT_QUAD=0`, or a view with no window
+  group, uses the shared-memory `glReadPixels` + UI copy path unchanged.
+- `BB10_PRESENT_QUAD` defaults **on**; there are no stage/part/solid test
+  switches or per-frame debug logs in this build.
 
 ## Files (copy into `.cache/src/wpewebkit-dfg/` for rebuild)
 
-| File | Destination under `Source/WebKit/` |
+| File | Destination under `Source/` |
 |---|---|
-| `AcceleratedSurface.h/.cpp` | `WebProcess/WebPage/CoordinatedGraphics/` |
-| `AuxiliaryProcessMain.h` | `Shared/` |
-| `ProcessLauncherGLib.cpp` | `UIProcess/Launcher/glib/` |
-| `WPEToplevelBB10.cpp` | `WPEPlatform/wpe/bb10/` (also mirrored in `engine/platform/bb10/`) |
+| `AcceleratedSurface.h/.cpp`, `AcceleratedSurface.messages.in` | `WebKit/WebProcess/WebPage/CoordinatedGraphics/` |
+| `ThreadedCompositor.cpp`, `LayerTreeHost.cpp` | `WebKit/WebProcess/WebPage/CoordinatedGraphics/` |
+| `AuxiliaryProcessMain.h` | `WebKit/Shared/` |
+| `ProcessLauncherGLib.cpp` | `WebKit/UIProcess/Launcher/glib/` |
+| `AcceleratedBackingStore.h/.cpp` | `WebKit/UIProcess/wpe/` |
+| `WPEToplevelBB10.h/.cpp` | `WebKit/WPEPlatform/wpe/bb10/` (also mirrored in `engine/platform/bb10/`) |
+| `PlatformDisplaySkia.cpp` | `WebCore/platform/graphics/skia/` |
+| `GLDisplay.cpp` | `WebCore/platform/graphics/egl/` |
 
 Build (inside `bb10-wpe-build`):
 
@@ -40,36 +52,28 @@ Build (inside `bb10-wpe-build`):
 cd /cache/build/wpe-dfg && ninja -j4 WebKit WebProcess
 ```
 
-## Test/runtime switches
+## Verified evidence (blackberry-9395, lib c405bb7b)
 
-| Variable | Effect |
-|---|---|
-| `BB10_PRESENT_QUAD=1` | enable direct quad presentation (`0` = off; app toggle file `/tmp/bb10-debug-BB10_PRESENT_QUAD`) |
-| `BB10_QUAD_STAGE=1..5` | bisect: 1 create window/buffers/EGL, 2 +makeCurrent/restore, 3 +draw, 4 +swap, 5 +post/restore (app toggle `/tmp/bb10-debug-BB10_QUAD_STAGE`) |
-| `BB10_QUAD_PART=1..4` | creation bisect only (app toggle `/tmp/bb10-debug-BB10_QUAD_PART`) |
-| `BB10_QUAD_SOLID=1` | diagnostic: draw solid magenta instead of sampling texture |
-
-## Verified evidence (blackberry-9395)
-
-- libWPEWebKit md5 `7f8b959399bad7609f948958cbaf90ec`;
-  `Browser10Self.bar` md5 `f191d388254ef6ea3fa96712b90c636e`.
-- Foreground alternating red/green/blue page: user visually confirmed
-  "app is foreground and flashing"; logs show `BB10 quad stage=5 post rc=0
-  errno=0`, `sendFrame skipping glReadPixels`, `quad path active, skipped CPU
-  copy/post`, 0 bitmap dumps, 0 UI render/post lines, 0 fatal signals.
-- 5-minute animation soak: +444 `post rc=0` frames (537 total), 0 fatal,
-  0 bitmap dumps, 0 UI copy/post; app and WebProcess alive.
-- Root `screen_read_display` captures return black for the directly posted
-  EGL child window; use logs and visual confirmation for panel evidence.
+- Single view: `BB10 quad: presenter ready group=bbdebugapp geometry=0,0
+  720x720 z=1 visible=1`; WebProcess/app alive.
+- Multi-view live API test on the same shared WebProcess:
+  - second view created with `setGeometry 0,240 720x480` + `setZOrder 5`:
+    `presenter ready group=bbdebugapp geometry=0,240 720x480 z=5 visible=1`
+  - hidden/shown via `setVisible`, resized to `0,300 400x300`:
+    `resized geometry=0,300 400x300 z=5 visible=1`
+  - destroyed: no crash; WebProcess and first view stayed alive (`views=1`).
+- Earlier criterion-3 evidence: user visually confirmed foreground flashing
+  alternating colors; 5-minute animation soak (+444 `post rc=0` frames, 0
+  fatal, 0 bitmap dumps, 0 UI copy/post).
 
 ## Known remaining engine work
 
-- Per-view `QuadPresenter` (currently one static 720x720 window, zorder 6);
-  geometry/position/zorder/visibility per view for tabs and chrome+page.
-- Presenter lifecycle cleanup (destroy EGL surface/context/Screen window and
-  GL program on page/WebProcess teardown), group-change handling.
-- Remove/gate diagnostics (`web-start`, spawn fd logs, per-frame quad stage
-  logs, `/tmp` PPM dumps, `BB10_QUAD_SOLID/PART`, stack-scan fatal handler).
-- Make quad the default path with an explicit fallback; remove stale
-  `BB10_WEBKIT_SINGLE_PROCESS` env; monitor intermittent `fork()` EBADF.
-- Scroll/video/high-FPS soak and tests on other resolutions/devices.
+- Add scroll/high-FPS/video soak and tests on other resolutions/devices
+  (Classic 720x720 only so far).
+- Snapshot API (`takeSnapshot`) uses the SHM buffer, which is stale in quad
+  mode (no readback); needs a separate GL readback/snapshot path if required by
+  the browser chrome.
+- Root `screen_read_display` captures black for the direct EGL child window;
+  use logs and visual checks.
+- Optional: monitor the rare `fork()` `EBADF` seen once in app startup, and
+  remove the remaining one-line presenter-ready/resize logs if desired.

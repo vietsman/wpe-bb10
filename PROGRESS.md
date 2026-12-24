@@ -367,3 +367,31 @@ animation and periodic corner tap/display-on to keep panel awake:
   scripts), Brochure source (`brochure/`, build/runtime ignored), and `.agent`
   working memory are committed; old `brochure-cascades/`/`engine/app/`
   deletions committed on branch `direct-rendering`.
+
+## Next-phase cleanup and browser-integration prep (2026-12-24)
+- Removed debug scaffolding: web-start/step logs and forced default stderr
+  redirect (AuxiliaryProcessMain optional BB10_WEB_STDERR only), spawn fd/fork
+  diagnostics (ProcessLauncherGLib), BB10 quad stage/part/solid switches and
+  per-frame stage/post/readback logs, bitmap PPM dumps, zero-copy pixmap window
+  experiment, legacy RenderTargetDirectBB10 target, Skia/GLDisplay/ThreadedCompositor/
+  LayerTreeHost/WPEToplevelBB10 debug prints, selfapp toggle-file logic.
+- Direct quad path is now default (`BB10_PRESENT_QUAD=0` disables; default on)
+  and only active for grouped views; ungrouped/headless views keep the SHM path.
+- Per-view presenter: each AcceleratedSurface owns a QuadPresenter (Screen
+  child window/EGL surface/program) instead of one global 720x720 static window.
+  New IPC `AcceleratedSurface::SetQuadState(group, x, y, w, h, zorder, visible)`
+  sent by AcceleratedBackingStore from the active WPEToplevelBB10;
+  WPEToplevelBB10 emits `quad-state-changed` on geometry/position/zorder/visible/
+  group changes and exposes get_visible/get_group_name. Presenter resizes
+  (EGL surface + buffers) on size change, moves/z-orders/hides via Screen, and
+  destroys its surface/window/context in willDestroyGLContext.
+- Verified on blackberry-9395 with app package lib md5
+  c405bb7b27a67f10986de553c36e223d (bar md5 7a9de2a6b1c9eed402640223f464ba86,
+  main md5 f03d1d790981ffcc5dcca1e8cab3254f):
+  - single view: `BB10 quad: presenter ready group=bbdebugapp geometry=0,0 720x720 z=1 visible=1`
+  - second view live via API: `presenter ready ... geometry=0,240 720x480 z=5 visible=1`;
+    hidden/shown; resized -> `resized geometry=0,300 400x300 z=5 visible=1`;
+    destroyed -> no crash, WebProcess and first view stayed alive (views=1).
+  - shell runtime $D/lib synced to c405bb7b (cksum 2664364255 103806872 matches host).
+- Remaining engine tasks: scroll/high-FPS/video soak, other resolutions,
+  GL snapshot path for quad mode, optional rare fork EBADF investigation.

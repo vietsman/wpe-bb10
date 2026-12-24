@@ -96,321 +96,245 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 namespace WebKit {
 using namespace WebCore;
 
-namespace {
-// Presents the rendered FBO on the app's Screen window with EGL: the child
-// window surface is made current, the FBO color texture is blitted with a
-// full-screen quad, then eglSwapBuffers + screen_post_window. The normal IPC
-// frame flow is kept for compositor flow control.
+// One direct presenter per AcceleratedSurface/page: renders the FBO color
+// texture as a full-screen quad on a Screen child window owned by the
+// WebProcess. Geometry/visibility/z-order/group come from the UI process via
+// AcceleratedSurface::SetQuadState IPC.
 struct QuadPresenter {
     screen_context_t screenContext { nullptr };
     screen_window_t window { nullptr };
     EGLSurface surface { EGL_NO_SURFACE };
-    EGLContext context { EGL_NO_CONTEXT };
+    EGLDisplay display { EGL_NO_DISPLAY };
     EGLConfig config { nullptr };
     GLuint program { 0 };
-    GLuint vertexBuffer { 0 };
-    bool tried { false };
+    int x { 0 };
+    int y { 0 };
+    int width { 0 };
+    int height { 0 };
+    int windowWidth { 0 };
+    int windowHeight { 0 };
+    int zorder { 1 };
+    bool visible { true };
     bool ready { false };
+    bool errorLogged { false };
+    String groupName;
+    String appliedGroup;
 };
 
-QuadPresenter& quadPresenter()
+namespace {
+
+static bool bb10QuadEnabled()
 {
-    static QuadPresenter presenter;
-    if (presenter.tried)
-        return presenter;
-    presenter.tried = true;
-    const char* group = getenv("BB10_DIRECT_GROUP");
-    if (!group || !*group)
-        return presenter;
-    const char* partValue = getenv("BB10_QUAD_PART");
-    int part = partValue ? atoi(partValue) : 4;
-    EGLDisplay display = eglGetCurrentDisplay();
-    EGLContext context = eglGetCurrentContext();
-    if (display == EGL_NO_DISPLAY || context == EGL_NO_CONTEXT)
-        return presenter;
-    EGLint configId = 0;
-    if (!eglQueryContext(display, context, EGL_CONFIG_ID, &configId))
-        return presenter;
-    EGLint count = 0;
-    eglGetConfigs(display, nullptr, 0, &count);
-    Vector<EGLConfig> configs(count);
-    eglGetConfigs(display, configs.mutableSpan().data(), count, &count);
-    for (auto candidate : configs) {
-        EGLint id = 0;
-        if (eglGetConfigAttrib(display, candidate, EGL_CONFIG_ID, &id) && id == configId) {
-            presenter.config = candidate;
-            break;
+    const char* value = getenv("BB10_PRESENT_QUAD");
+    return !value || !*value || strcmp(value, "0") != 0;
+}
+
+static void quadSetWindowGeometry(QuadPresenter& p, int width, int height)
+{
+    if (!p.window)
+        return;
+    int size[2] = { width, height };
+    int origin[2] = { 0, 0 };
+    int position[2] = { p.x, p.y };
+    int zorder = p.zorder;
+    int visible = p.visible ? 1 : 0;
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_SIZE, size);
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_BUFFER_SIZE, size);
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_SOURCE_POSITION, origin);
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_SOURCE_SIZE, size);
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_VIEWPORT_POSITION, origin);
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_VIEWPORT_SIZE, size);
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_POSITION, position);
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_ZORDER, &zorder);
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_VISIBLE, &visible);
+}
+
+static void quadSetWindowPlacement(QuadPresenter& p)
+{
+    if (!p.window)
+        return;
+    int position[2] = { p.x, p.y };
+    int zorder = p.zorder;
+    int visible = p.visible ? 1 : 0;
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_POSITION, position);
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_ZORDER, &zorder);
+    screen_set_window_property_iv(p.window, SCREEN_PROPERTY_VISIBLE, &visible);
+}
+
+static void quadApplyGroup(QuadPresenter& p)
+{
+    if (!p.window || p.groupName.isEmpty() || p.groupName == p.appliedGroup)
+        return;
+    CString group = p.groupName.utf8();
+    if (!p.appliedGroup.isEmpty())
+        screen_leave_window_group(p.window);
+    if (screen_join_window_group(p.window, group.data()) == 0)
+        p.appliedGroup = p.groupName;
+}
+
+static bool quadCreatePresenter(QuadPresenter& p, const IntSize& textureSize)
+{
+    if (p.groupName.isEmpty()) {
+        if (const char* envGroup = getenv("BB10_DIRECT_GROUP"); envGroup && *envGroup)
+            p.groupName = String::fromUTF8(envGroup);
+        if (p.groupName.isEmpty())
+            return false;
+    }
+    if (!p.screenContext && screen_create_context(&p.screenContext, SCREEN_APPLICATION_CONTEXT) != 0) {
+        p.screenContext = nullptr;
+        return false;
+    }
+    if (!p.window) {
+        if (screen_create_window_type(&p.window, p.screenContext, SCREEN_CHILD_WINDOW) != 0) {
+            p.window = nullptr;
+            return false;
+        }
+        int format = SCREEN_FORMAT_RGBA8888;
+        int usage = SCREEN_USAGE_OPENGL_ES2 | SCREEN_USAGE_WRITE;
+        int sensitivity = SCREEN_SENSITIVITY_NEVER;
+        screen_set_window_property_iv(p.window, SCREEN_PROPERTY_FORMAT, &format);
+        screen_set_window_property_iv(p.window, SCREEN_PROPERTY_USAGE, &usage);
+        screen_set_window_property_iv(p.window, SCREEN_PROPERTY_SENSITIVITY, &sensitivity);
+        quadApplyGroup(p);
+    }
+    int width = p.width > 0 ? p.width : textureSize.width();
+    int height = p.height > 0 ? p.height : textureSize.height();
+    if (width <= 0 || height <= 0)
+        return false;
+    p.width = width;
+    p.height = height;
+
+    if (!p.config || p.display == EGL_NO_DISPLAY) {
+        EGLDisplay display = eglGetCurrentDisplay();
+        EGLContext context = eglGetCurrentContext();
+        if (display == EGL_NO_DISPLAY || context == EGL_NO_CONTEXT)
+            return false;
+        EGLint configId = 0;
+        if (!eglQueryContext(display, context, EGL_CONFIG_ID, &configId))
+            return false;
+        EGLint count = 0;
+        eglGetConfigs(display, nullptr, 0, &count);
+        Vector<EGLConfig> configs(count);
+        eglGetConfigs(display, configs.mutableSpan().data(), count, &count);
+        for (auto candidate : configs) {
+            EGLint id = 0;
+            if (eglGetConfigAttrib(display, candidate, EGL_CONFIG_ID, &id) && id == configId) {
+                p.config = candidate;
+                break;
+            }
+        }
+        if (!p.config)
+            return false;
+        p.display = display;
+    }
+
+    quadSetWindowGeometry(p, width, height);
+    screen_create_window_buffers(p.window, 2);
+    if (p.surface == EGL_NO_SURFACE) {
+        p.surface = eglCreateWindowSurface(p.display, p.config, p.window, nullptr);
+        if (p.surface == EGL_NO_SURFACE)
+            return false;
+    }
+    p.windowWidth = width;
+    p.windowHeight = height;
+
+    if (!p.program) {
+        static const char* vertexSource =
+            "attribute vec2 position; varying vec2 uv;"
+            "void main() { uv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }";
+        static const char* fragmentSource =
+            "precision mediump float; varying vec2 uv; uniform sampler2D frame;"
+            "void main() { gl_FragColor = texture2D(frame, uv); }";
+        auto compile = [](GLenum type, const char* source) -> GLuint {
+            GLuint shader = glCreateShader(type);
+            glShaderSource(shader, 1, &source, nullptr);
+            glCompileShader(shader);
+            GLint compiled = 0;
+            glGetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
+            if (!compiled) {
+                glDeleteShader(shader);
+                return 0;
+            }
+            return shader;
+        };
+        GLuint vertexShader = compile(GL_VERTEX_SHADER, vertexSource);
+        GLuint fragmentShader = compile(GL_FRAGMENT_SHADER, fragmentSource);
+        if (!vertexShader || !fragmentShader) {
+            if (vertexShader)
+                glDeleteShader(vertexShader);
+            if (fragmentShader)
+                glDeleteShader(fragmentShader);
+            return false;
+        }
+        p.program = glCreateProgram();
+        glAttachShader(p.program, vertexShader);
+        glAttachShader(p.program, fragmentShader);
+        glLinkProgram(p.program);
+        glDeleteShader(vertexShader);
+        glDeleteShader(fragmentShader);
+        GLint linked = 0;
+        glGetProgramiv(p.program, GL_LINK_STATUS, &linked);
+        if (!linked) {
+            glDeleteProgram(p.program);
+            p.program = 0;
+            return false;
         }
     }
-    if (!presenter.config) {
-        WTFLogAlways("BB10 quad: no EGLConfig found for context config id=%d", configId);
-        return presenter;
-    }
-    {
-        EGLint surfaceType = 0, renderable = 0, r = 0, g = 0, b = 0, a = 0;
-        eglGetConfigAttrib(display, presenter.config, EGL_SURFACE_TYPE, &surfaceType);
-        eglGetConfigAttrib(display, presenter.config, EGL_RENDERABLE_TYPE, &renderable);
-        eglGetConfigAttrib(display, presenter.config, EGL_RED_SIZE, &r);
-        eglGetConfigAttrib(display, presenter.config, EGL_GREEN_SIZE, &g);
-        eglGetConfigAttrib(display, presenter.config, EGL_BLUE_SIZE, &b);
-        eglGetConfigAttrib(display, presenter.config, EGL_ALPHA_SIZE, &a);
-        WTFLogAlways("BB10 quad context config id=%d surfaceType=0x%x renderable=0x%x rgba=%d,%d,%d,%d", configId, surfaceType, renderable, r, g, b, a);
-    }
-    if (screen_create_context(&presenter.screenContext, SCREEN_APPLICATION_CONTEXT) != 0)
-        return presenter;
-    if (screen_create_window_type(&presenter.window, presenter.screenContext, SCREEN_CHILD_WINDOW) != 0)
-        return presenter;
-    if (screen_join_window_group(presenter.window, group) != 0)
-        return presenter;
-    int size[2] = { 720, 720 };
-    int format = SCREEN_FORMAT_RGBA8888;
-    int usage = SCREEN_USAGE_OPENGL_ES2 | SCREEN_USAGE_WRITE;
-    int zorder = 6;
-    int sensitivity = SCREEN_SENSITIVITY_NEVER;
-    int visible = 1;
-    screen_set_window_property_iv(presenter.window, SCREEN_PROPERTY_SIZE, size);
-    screen_set_window_property_iv(presenter.window, SCREEN_PROPERTY_FORMAT, &format);
-    screen_set_window_property_iv(presenter.window, SCREEN_PROPERTY_USAGE, &usage);
-    screen_set_window_property_iv(presenter.window, SCREEN_PROPERTY_ZORDER, &zorder);
-    screen_set_window_property_iv(presenter.window, SCREEN_PROPERTY_SENSITIVITY, &sensitivity);
-    screen_create_window_buffers(presenter.window, 2);
-    screen_set_window_property_iv(presenter.window, SCREEN_PROPERTY_VISIBLE, &visible);
-    if (part <= 1) {
-        WTFLogAlways("BB10 quad part=1 window=%p", presenter.window);
-        return presenter;
-    }
-    presenter.surface = eglCreateWindowSurface(display, presenter.config, presenter.window, nullptr);
-    if (presenter.surface == EGL_NO_SURFACE) {
-        WTFLogAlways("BB10 quad: eglCreateWindowSurface failed 0x%x", eglGetError());
-        return presenter;
-    }
-    if (part <= 2) {
-        WTFLogAlways("BB10 quad part=2 window=%p surface=%p", presenter.window, presenter.surface);
-        return presenter;
-    }
-    static const char* vertexSource =
-        "attribute vec2 position; varying vec2 uv;"
-        "void main() { uv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }";
-    static const char* fragmentSource =
-        "precision mediump float; varying vec2 uv; uniform sampler2D frame;"
-        "void main() { gl_FragColor = texture2D(frame, uv); }";
-    auto compile = [](GLenum type, const char* source) -> GLuint {
-        GLuint shader = glCreateShader(type);
-        glShaderSource(shader, 1, &source, nullptr);
-        glCompileShader(shader);
-        return shader;
-    };
-    GLuint vertexShader = compile(GL_VERTEX_SHADER, vertexSource);
-    GLuint fragmentShader = compile(GL_FRAGMENT_SHADER, fragmentSource);
-    presenter.program = glCreateProgram();
-    glAttachShader(presenter.program, vertexShader);
-    glAttachShader(presenter.program, fragmentShader);
-    glLinkProgram(presenter.program);
-    if (part <= 3) {
-        WTFLogAlways("BB10 quad part=3 window=%p surface=%p program=%u", presenter.window, presenter.surface, presenter.program);
-        return presenter;
-    }
-    presenter.ready = true;
-    WTFLogAlways("BB10 quad part=4 ready window=%p surface=%p", presenter.window, presenter.surface);
-    return presenter;
+    p.ready = true;
+    WTFLogAlways("BB10 quad: presenter ready group=%s geometry=%d,%d %dx%d z=%d visible=%d", p.appliedGroup.utf8().data(), p.x, p.y, p.width, p.height, p.zorder, p.visible ? 1 : 0);
+    return true;
 }
 
-void presentQuad(GLuint texture)
+static bool quadResizePresenter(QuadPresenter& p, int width, int height)
 {
-    const char* stageValue = getenv("BB10_QUAD_STAGE");
-    int stageLimit = stageValue ? atoi(stageValue) : 5;
-    if (stageLimit <= 0)
-        return;
-    auto& presenter = quadPresenter();
-    if (!presenter.ready || !texture)
-        return;
-    EGLDisplay display = eglGetCurrentDisplay();
-    EGLContext previousContext = eglGetCurrentContext();
-    EGLSurface previousDraw = eglGetCurrentSurface(EGL_DRAW);
-    EGLSurface previousRead = eglGetCurrentSurface(EGL_READ);
-    if (stageLimit <= 1) {
-        WTFLogAlways("BB10 quad stage=1 created window=%p surface=%p glErr=0x%x eglErr=0x%x", presenter.window, presenter.surface, glGetError(), eglGetError());
-        return;
-    }
-    if (!eglMakeCurrent(display, presenter.surface, presenter.surface, previousContext)) {
-        WTFLogAlways("BB10 quad stage=%d makeCurrent failed eglErr=0x%x", stageLimit, eglGetError());
-        return;
-    }
-    WTFLogAlways("BB10 quad stage=%d makeCurrent ok glErr=0x%x", stageLimit, glGetError());
-    auto restore = [&]() {
-        if (!eglMakeCurrent(display, previousDraw, previousRead, previousContext))
-            WTFLogAlways("BB10 quad stage=%d restore failed eglErr=0x%x", stageLimit, eglGetError());
-        else
-            WTFLogAlways("BB10 quad stage=%d restore ok eglErr=0x%x", stageLimit, eglGetError());
-    };
-    if (stageLimit <= 2) {
-        restore();
-        return;
-    }
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glViewport(0, 0, 720, 720);
-    const char* solidValue = getenv("BB10_QUAD_SOLID");
-    bool solid = solidValue && *solidValue && strcmp(solidValue, "0") != 0;
-    if (solid) {
-        glClearColor(1, 0, 1, 1);
-        glClear(GL_COLOR_BUFFER_BIT);
-        WTFLogAlways("BB10 quad stage=%d solid magenta", stageLimit);
-    } else {
-        glClearColor(0, 0, 0, 1);
-        glClear(GL_COLOR_BUFFER_BIT);
-        glUseProgram(presenter.program);
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, texture);
-        glUniform1i(glGetUniformLocation(presenter.program, "frame"), 0);
-        GLint position = glGetAttribLocation(presenter.program, "position");
-        static const float vertices[] = { -1, -1, 1, -1, -1, 1, 1, 1 };
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-        glEnableVertexAttribArray(position);
-        glVertexAttribPointer(position, 2, GL_FLOAT, GL_FALSE, 0, vertices);
-        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-    }
-    WTFLogAlways("BB10 quad stage=%d draw ok glErr=0x%x", stageLimit, glGetError());
-    if (stageLimit <= 3) {
-        restore();
-        return;
-    }
-    EGLBoolean swapped = eglSwapBuffers(display, presenter.surface);
-    WTFLogAlways("BB10 quad stage=%d swap=%d eglErr=0x%x glErr=0x%x", stageLimit, (int)swapped, eglGetError(), glGetError());
-    if (stageLimit <= 4) {
-        restore();
-        return;
-    }
-    screen_buffer_t buffers[2] = { nullptr, nullptr };
-    int postRc = -1;
-    errno = 0;
-    int getRc = screen_get_window_property_pv(presenter.window, SCREEN_PROPERTY_RENDER_BUFFERS, (void**)buffers);
-    int getErrno = errno;
-    if (getRc == 0 && buffers[0]) {
-        int dirty[4] = { 0, 0, 720, 720 };
-        errno = 0;
-        postRc = screen_post_window(presenter.window, buffers[0], 1, dirty, 0);
-        int postErrno = errno;
-        WTFLogAlways("BB10 quad stage=%d post rc=%d errno=%d (%s) buffers=%p,%p glErr=0x%x eglErr=0x%x", stageLimit, postRc, postErrno, strerror(postErrno), buffers[0], buffers[1], glGetError(), eglGetError());
-    } else {
-        postRc = -2;
-        WTFLogAlways("BB10 quad stage=%d getRenderBuffers rc=%d errno=%d (%s) buffers=%p,%p", stageLimit, getRc, getErrno, strerror(getErrno), buffers[0], buffers[1]);
-    }
-    restore();
+    if (!p.window || p.display == EGL_NO_DISPLAY || !p.config)
+        return false;
+    if (p.surface != EGL_NO_SURFACE)
+        eglDestroySurface(p.display, p.surface);
+    p.surface = EGL_NO_SURFACE;
+    screen_destroy_window_buffers(p.window);
+    p.width = width;
+    p.height = height;
+    quadSetWindowGeometry(p, width, height);
+    screen_create_window_buffers(p.window, 2);
+    p.surface = eglCreateWindowSurface(p.display, p.config, p.window, nullptr);
+    if (p.surface == EGL_NO_SURFACE)
+        return false;
+    p.windowWidth = width;
+    p.windowHeight = height;
+    WTFLogAlways("BB10 quad: resized geometry=%d,%d %dx%d z=%d visible=%d", p.x, p.y, p.width, p.height, p.zorder, p.visible ? 1 : 0);
+    return true;
 }
 }
 
-namespace {
-// Zero-copy path: Skia renders into the Screen window buffer itself.
-// EGL_KHR_image_pixmap lets a Screen buffer become an EGLImage, which is
-// bound as the framebuffer's color renderbuffer; the normal WPE buffer flow
-// keeps the compositor running while screen_post_window presents the frame.
-struct ZeroCopyWindow {
-    screen_context_t context { nullptr };
-    screen_window_t window { nullptr };
-    screen_buffer_t buffer { nullptr };
-    bool tried { false };
-};
-
-ZeroCopyWindow& zeroCopyWindow()
+bool AcceleratedSurface::usesQuadPresentation() const
 {
-    static ZeroCopyWindow zero;
-    if (zero.tried)
-        return zero;
-    zero.tried = true;
-    const char* group = getenv("BB10_DIRECT_GROUP");
-    if (!group || !*group)
-        return zero;
-    if (screen_create_context(&zero.context, SCREEN_APPLICATION_CONTEXT) != 0)
-        return zero;
-    if (screen_create_window_type(&zero.window, zero.context, SCREEN_CHILD_WINDOW) != 0)
-        return zero;
-    if (screen_join_window_group(zero.window, group) != 0)
-        return zero;
-    int size[2] = { 720, 720 };
-    int format = SCREEN_FORMAT_RGBA8888;
-    int usage = SCREEN_USAGE_OPENGL_ES2 | SCREEN_USAGE_WRITE;
-    int position[2] = { 0, 0 };
-    int zorder = 4;
-    int sensitivity = SCREEN_SENSITIVITY_NEVER;
-    int visible = 1;
-    screen_set_window_property_iv(zero.window, SCREEN_PROPERTY_SIZE, size);
-    screen_set_window_property_iv(zero.window, SCREEN_PROPERTY_FORMAT, &format);
-    screen_set_window_property_iv(zero.window, SCREEN_PROPERTY_USAGE, &usage);
-    screen_set_window_property_iv(zero.window, SCREEN_PROPERTY_POSITION, position);
-    screen_set_window_property_iv(zero.window, SCREEN_PROPERTY_ZORDER, &zorder);
-    screen_set_window_property_iv(zero.window, SCREEN_PROPERTY_SENSITIVITY, &sensitivity);
-    screen_create_window_buffers(zero.window, 1);
-    screen_get_window_property_pv(zero.window, SCREEN_PROPERTY_RENDER_BUFFERS, (void**)&zero.buffer);
-    screen_set_window_property_iv(zero.window, SCREEN_PROPERTY_VISIBLE, &visible);
-    WTFLogAlways("BB10 zero-copy: window in '%s' buffer=%p", group, zero.buffer);
-    return zero;
+    if (!bb10QuadEnabled())
+        return false;
+    if (m_quadPresenter && !m_quadPresenter->groupName.isEmpty())
+        return true;
+    if (const char* envGroup = getenv("BB10_DIRECT_GROUP"); envGroup && *envGroup)
+        return true;
+    return false;
 }
 
-EGLImage createPixmapImage(screen_buffer_t buffer)
-{
-    typedef EGLImage (*CreateImageFn)(EGLDisplay, EGLContext, EGLenum, EGLClientBuffer, const EGLint*);
-    auto createImage = (CreateImageFn)eglGetProcAddress("eglCreateImageKHR");
-    if (!createImage || !buffer)
-        return EGL_NO_IMAGE;
-    EGLDisplay display = eglGetCurrentDisplay();
-    if (display == EGL_NO_DISPLAY) {
-        WTFLogAlways("BB10 zero-copy: no current EGL display");
-        return EGL_NO_IMAGE;
-    }
-    EGLContext context = eglGetCurrentContext();
-    EGLint attributes[] = { EGL_NONE };
-    EGLImage image = createImage(display, context, EGL_NATIVE_PIXMAP_KHR, (EGLClientBuffer)buffer, attributes);
-    EGLint error = eglGetError();
-    WTFLogAlways("BB10 zero-copy: eglCreateImageKHR image=%p err=0x%x display=%p ctx=%p buffer=%p",
-        image, error, display, context, buffer);
-    return image;
-}
-}
-
-namespace {
-// A crash abort()s before stdio flushes; keep stderr unbuffered and dump the
-// pc plus raw stack words from the fatal signal so the aborting chain can be
-// resolved offline against the library symbols.
 #include <dlfcn.h>
 #include <signal.h>
 #include <ucontext.h>
 
+namespace {
 static void bb10FatalSignalHandler(int signo, siginfo_t* info, void* context)
 {
     UNUSED_PARAM(info);
     auto* uc = static_cast<ucontext_t*>(context);
     unsigned pc = (unsigned)ARM_GET_REGIP(&uc->uc_mcontext.cpu);
-    unsigned sp = (unsigned)ARM_GET_REGSP(&uc->uc_mcontext.cpu);
     unsigned lr = (unsigned)uc->uc_mcontext.cpu.gpr[ARM_REG_LR];
-    fprintf(stderr, "BB10 fatal signal %d pc=%08x sp=%08x lr=%08x\n", signo, pc, sp, lr);
     Dl_info dlInfo;
     if (dladdr((void*)(uintptr_t)pc, &dlInfo) && dlInfo.dli_fname) {
         unsigned base = (unsigned)(uintptr_t)dlInfo.dli_fbase;
-        fprintf(stderr, "BB10 fatal pc sym=%s base=%08x off=%08x\n", dlInfo.dli_fname, base, pc - base);
-        if (dlInfo.dli_sname && dlInfo.dli_saddr)
-            fprintf(stderr, "BB10 fatal pc symbol=%s+0x%x\n", dlInfo.dli_sname, pc - (unsigned)(uintptr_t)dlInfo.dli_saddr);
+        fprintf(stderr, "BB10 fatal signal %d pc=%08x lr=%08x (%s+0x%x)\n", signo, pc, lr, dlInfo.dli_fname, pc - base);
     } else
-        fprintf(stderr, "BB10 fatal pc symbol lookup failed\n");
-    if (dladdr((void*)(uintptr_t)lr, &dlInfo) && dlInfo.dli_fname) {
-        unsigned base = (unsigned)(uintptr_t)dlInfo.dli_fbase;
-        fprintf(stderr, "BB10 fatal lr sym=%s base=%08x off=%08x\n", dlInfo.dli_fname, base, lr - base);
-        if (dlInfo.dli_sname && dlInfo.dli_saddr)
-            fprintf(stderr, "BB10 fatal lr symbol=%s+0x%x\n", dlInfo.dli_sname, lr - (unsigned)(uintptr_t)dlInfo.dli_saddr);
-    } else
-        fprintf(stderr, "BB10 fatal lr symbol lookup failed\n");
-    const unsigned* stack = (const unsigned*)sp;
-    for (int i = 0; i < 256; ++i) {
-        fprintf(stderr, "BB10 stk %02d: %08x\n", i, stack[i]);
-        Dl_info si;
-        if (dladdr((void*)(uintptr_t)stack[i], &si) && si.dli_fname) {
-            unsigned base = (unsigned)(uintptr_t)si.dli_fbase;
-            fprintf(stderr, "BB10 stkdl %02d: %s+0x%x", i, si.dli_fname, stack[i] - base);
-            if (si.dli_sname)
-                fprintf(stderr, " sym=%s", si.dli_sname);
-            fprintf(stderr, "\n");
-        }
-    }
-    fprintf(stderr, "BB10 fatal aborting via raise\n");
+        fprintf(stderr, "BB10 fatal signal %d pc=%08x lr=%08x\n", signo, pc, lr);
     signal(signo, SIG_DFL);
     raise(signo);
 }
@@ -429,15 +353,7 @@ __attribute__((constructor)) static void bb10UnbufferStderr()
     sigaction(SIGTRAP, &action, nullptr);
     sigaction(SIGFPE, &action, nullptr);
     sigaction(SIGSYS, &action, nullptr);
-    sigaction(SIGTERM, &action, nullptr);
-    sigaction(SIGHUP, &action, nullptr);
 }
-}
-
-static bool bb10QuadEnabled()
-{
-    const char* value = getenv("BB10_PRESENT_QUAD");
-    return value && *value && strcmp(value, "0") != 0;
 }
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(AcceleratedSurface);
@@ -483,10 +399,103 @@ AcceleratedSurface::AcceleratedSurface(WebPage& webPage, Function<void()>&& fram
     , m_damageTracker(m_swapChain, !usesGL())
 #endif
 {
-    WTFLogAlways("BB10 surface: constructor body reached, type=%d", (int)m_swapChain.type());
 }
 
-AcceleratedSurface::~AcceleratedSurface() = default;
+AcceleratedSurface::~AcceleratedSurface()
+{
+#if OS(QNX)
+    destroyQuadPresenter();
+#endif
+}
+
+#if OS(QNX)
+void AcceleratedSurface::setQuadState(const String& groupName, int x, int y, int width, int height, int zorder, bool visible)
+{
+    if (!m_quadPresenter)
+        m_quadPresenter = new QuadPresenter;
+    auto& presenter = *m_quadPresenter;
+    if (!groupName.isEmpty())
+        presenter.groupName = groupName;
+    if (presenter.x != x || presenter.y != y || presenter.zorder != zorder || presenter.visible != visible) {
+        presenter.x = x;
+        presenter.y = y;
+        presenter.zorder = zorder;
+        presenter.visible = visible;
+        if (presenter.window)
+            quadSetWindowPlacement(presenter);
+    }
+    if (width > 0)
+        presenter.width = width;
+    if (height > 0)
+        presenter.height = height;
+    if (presenter.window && !presenter.groupName.isEmpty())
+        quadApplyGroup(presenter);
+}
+
+void AcceleratedSurface::presentQuad(unsigned texture, const WebCore::IntSize& textureSize)
+{
+    if (!texture)
+        return;
+    if (!m_quadPresenter)
+        m_quadPresenter = new QuadPresenter;
+    auto& presenter = *m_quadPresenter;
+    if (!presenter.ready) {
+        if (!quadCreatePresenter(presenter, textureSize))
+            return;
+    } else if (presenter.width != presenter.windowWidth || presenter.height != presenter.windowHeight) {
+        if (!quadResizePresenter(presenter, presenter.width, presenter.height)) {
+            presenter.ready = false;
+            return;
+        }
+    }
+    if (!presenter.visible || presenter.surface == EGL_NO_SURFACE || presenter.display == EGL_NO_DISPLAY)
+        return;
+
+    EGLContext previousContext = eglGetCurrentContext();
+    EGLSurface previousDraw = eglGetCurrentSurface(EGL_DRAW);
+    EGLSurface previousRead = eglGetCurrentSurface(EGL_READ);
+    if (!eglMakeCurrent(presenter.display, presenter.surface, presenter.surface, previousContext))
+        return;
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, presenter.width, presenter.height);
+    glClearColor(0, 0, 0, 1);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glUseProgram(presenter.program);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glUniform1i(glGetUniformLocation(presenter.program, "frame"), 0);
+    GLint position = glGetAttribLocation(presenter.program, "position");
+    static const float vertices[] = { -1, -1, 1, -1, -1, 1, 1, 1 };
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glEnableVertexAttribArray(position);
+    glVertexAttribPointer(position, 2, GL_FLOAT, GL_FALSE, 0, vertices);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    eglSwapBuffers(presenter.display, presenter.surface);
+
+    screen_buffer_t buffers[2] = { nullptr, nullptr };
+    if (screen_get_window_property_pv(presenter.window, SCREEN_PROPERTY_RENDER_BUFFERS, (void**)buffers) == 0 && buffers[0]) {
+        int dirty[4] = { 0, 0, presenter.width, presenter.height };
+        screen_post_window(presenter.window, buffers[0], 1, dirty, 0);
+    }
+    eglMakeCurrent(presenter.display, previousDraw, previousRead, previousContext);
+}
+
+void AcceleratedSurface::destroyQuadPresenter()
+{
+    if (!m_quadPresenter)
+        return;
+    auto& presenter = *m_quadPresenter;
+    if (presenter.surface != EGL_NO_SURFACE && presenter.display != EGL_NO_DISPLAY)
+        eglDestroySurface(presenter.display, presenter.surface);
+    if (presenter.window && presenter.screenContext)
+        screen_destroy_window(presenter.window);
+    if (presenter.screenContext)
+        screen_destroy_context(presenter.screenContext);
+    delete m_quadPresenter;
+    m_quadPresenter = nullptr;
+}
+#endif
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(AcceleratedSurface::RenderTarget);
 
@@ -563,7 +572,7 @@ AcceleratedSurface::RenderTargetShareableBuffer::~RenderTargetShareableBuffer()
 
 void AcceleratedSurface::RenderTargetShareableBuffer::initializeColorBuffer(EGLImage image)
 {
-    if (bb10QuadEnabled()) {
+    if (m_surface->usesQuadPresentation()) {
         // Texture color attachment: it is blitted to the Screen window.
         glGenTextures(1, &m_colorTexture);
         glBindTexture(GL_TEXTURE_2D, m_colorTexture);
@@ -589,8 +598,8 @@ void AcceleratedSurface::RenderTargetShareableBuffer::initializeColorBuffer(EGLI
 
 void AcceleratedSurface::RenderTargetShareableBuffer::sendFrame(Vector<WebCore::IntRect, 1>&& damageRects)
 {
-    if (bb10QuadEnabled())
-        presentQuad(m_colorTexture);
+    if (m_surface->usesQuadPresentation())
+        m_surface->presentQuad(m_colorTexture, m_size);
     WebProcess::singleton().parentProcessConnection()->send(Messages::AcceleratedBackingStore::Frame(m_id, WTF::move(damageRects), WTF::move(m_renderingFenceFD)), m_surface->surfaceID());
 }
 
@@ -794,12 +803,8 @@ AcceleratedSurface::RenderTargetSHMImage::RenderTargetSHMImage(AcceleratedSurfac
     : RenderTargetShareableBuffer(surface, size)
     , m_bitmap(WTF::move(bitmap))
 {
-    if (m_surface->usesGL()) {
-        EGLImage image = EGL_NO_IMAGE;
-        if (getenv("BB10_DIRECT_GROUP"))
-            image = createPixmapImage(zeroCopyWindow().buffer);
-        initializeColorBuffer(image);
-    }
+    if (m_surface->usesGL())
+        initializeColorBuffer();
     else if (m_surface->useSkia())
         m_skiaSurface = m_bitmap->createSurface();
 
@@ -810,8 +815,9 @@ AcceleratedSurface::RenderTargetSHMImage::~RenderTargetSHMImage() = default;
 
 void AcceleratedSurface::RenderTargetSHMImage::didRenderFrame()
 {
-    // Zero-copy mode: the Screen window carries the pixels, so no readback.
-    if (getenv("BB10_NO_READBACK") || bb10QuadEnabled())
+    // Direct quad mode presents the FBO texture through the WebProcess Screen
+    // window, so no readback is needed.
+    if (m_surface->usesQuadPresentation())
         return;
     if (m_fbo) {
         // GPU-rendered frame: the pixels live in the framebuffer, not in the
@@ -848,33 +854,11 @@ void AcceleratedSurface::RenderTargetSHMImage::didRenderFrame()
     } else
         glReadPixels(0, 0, m_bitmap->size().width(), m_bitmap->size().height(), GL_BGRA, GL_UNSIGNED_BYTE, m_bitmap->mutableSpan().data());
 
-    {
-        static int dumps = 0;
-        if (dumps < 2) {
-            ++dumps;
-            char path[64];
-            snprintf(path, sizeof path, "/tmp/cpu-bitmap-%d.ppm", dumps);
-            FILE* f = fopen(path, "w");
-            if (f) {
-                fprintf(f, "P6\n%d %d\n255\n", m_bitmap->size().width(), m_bitmap->size().height());
-                for (int y = 0; y < m_bitmap->size().height(); ++y) {
-                    const unsigned char* row = m_bitmap->mutableSpan().data() + (size_t)y * (size_t)m_bitmap->bytesPerRow();
-                    for (int x = 0; x < m_bitmap->size().width(); ++x)
-                        fwrite(row + x * 4, 1, 3, f);
-                }
-                fclose(f);
-            }
-            WTFLogAlways("BB10 cpu bitmap dump %d written (fbo=%d)", dumps, m_fbo);
-        }
-    }
 }
 
 void AcceleratedSurface::RenderTargetSHMImage::sendFrame(Vector<WebCore::IntRect, 1>&& damageRects)
 {
-    if (bb10QuadEnabled()) {
-        static int skipped = 0;
-        if (++skipped <= 3)
-            WTFLogAlways("BB10 quad: sendFrame skipping glReadPixels (frame %d)", skipped);
+    if (m_surface->usesQuadPresentation()) {
         GLContext::ScopedGLContextCurrent scopedCurrent(*PlatformDisplay::sharedDisplay().skiaGLContext());
         RenderTargetShareableBuffer::sendFrame(WTF::move(damageRects));
         return;
@@ -904,23 +888,6 @@ void AcceleratedSurface::RenderTargetSHMImage::sendFrame(Vector<WebCore::IntRect
                 dstRow[x * 4 + 2] = srcRow[x * 4 + 0];
                 dstRow[x * 4 + 3] = srcRow[x * 4 + 3];
             }
-        }
-        static int dumps = 0;
-        if (dumps < 2) {
-            ++dumps;
-            char path[64];
-            snprintf(path, sizeof path, "/tmp/send-bitmap-%d.ppm", dumps);
-            FILE* f = fopen(path, "w");
-            if (f) {
-                fprintf(f, "P6\n%d %d\n255\n", width, height);
-                for (int y = 0; y < height; ++y) {
-                    const unsigned char* row = dst + (size_t)y * (size_t)dstStride;
-                    for (int x = 0; x < width; ++x)
-                        fwrite(row + x * 4, 1, 3, f);
-                }
-                fclose(f);
-            }
-            WTFLogAlways("BB10 send bitmap dump %d written", dumps);
         }
     }
     RenderTargetShareableBuffer::sendFrame(WTF::move(damageRects));
@@ -1057,234 +1024,6 @@ void AcceleratedSurface::RenderTargetWPEBackend::didRenderFrame()
 }
 #endif
 
-#if OS(QNX)
-std::unique_ptr<AcceleratedSurface::RenderTarget> AcceleratedSurface::RenderTargetDirectBB10::create(AcceleratedSurface& surface, const WebCore::IntSize& size)
-{
-    return std::unique_ptr<RenderTarget>(new RenderTargetDirectBB10(surface, size));
-}
-
-AcceleratedSurface::RenderTargetDirectBB10::RenderTargetDirectBB10(AcceleratedSurface& surface, const WebCore::IntSize& size)
-    : RenderTarget(surface, size)
-{
-    WTFLogAlways("BB10 direct: ctor start");
-    screen_context_t screenContext = nullptr;
-    if (screen_create_context(&screenContext, SCREEN_APPLICATION_CONTEXT) != 0) {
-        WTFLogAlways("BB10 direct: screen context failed: %s", strerror(errno));
-        return;
-    }
-    m_screenContext = screenContext;
-    WTFLogAlways("BB10 direct: screen context %p", screenContext);
-
-    screen_window_t window = nullptr;
-    if (screen_create_window_type(&window, screenContext, SCREEN_CHILD_WINDOW) != 0) {
-        WTFLogAlways("BB10 direct: window failed: %s", strerror(errno));
-        return;
-    }
-    m_window = window;
-    WTFLogAlways("BB10 direct: window %p", window);
-
-    const char* group = getenv("BB10_DIRECT_GROUP");
-    if (group && *group && screen_join_window_group(window, group) != 0)
-        WTFLogAlways("BB10 direct: join '%s' failed: %s", group, strerror(errno));
-
-    int windowSize[2] = { std::max(1, size.width()), std::max(1, size.height()) };
-    int format = SCREEN_FORMAT_RGBA8888;
-    int usage = SCREEN_USAGE_OPENGL_ES2 | SCREEN_USAGE_WRITE;
-    int position[2] = { 0, 0 };
-    // Above the UI process page window, but never sensitive: input stays with
-    // the UI process window and reaches the page through the normal path.
-    int zorder = 2;
-    screen_set_window_property_iv(window, SCREEN_PROPERTY_SIZE, windowSize);
-    screen_set_window_property_iv(window, SCREEN_PROPERTY_FORMAT, &format);
-    screen_set_window_property_iv(window, SCREEN_PROPERTY_USAGE, &usage);
-    screen_set_window_property_iv(window, SCREEN_PROPERTY_POSITION, position);
-    screen_set_window_property_iv(window, SCREEN_PROPERTY_ZORDER, &zorder);
-    screen_create_window_buffers(window, 2);
-    int sensitivity = SCREEN_SENSITIVITY_NEVER;
-    screen_set_window_property_iv(window, SCREEN_PROPERTY_SENSITIVITY, &sensitivity);
-    int visible = 1;
-    screen_set_window_property_iv(window, SCREEN_PROPERTY_VISIBLE, &visible);
-    m_geometryTimer = g_timeout_add(250, updateGeometryCallback, this);
-    WTFLogAlways("BB10 direct: window created group='%s' size=%dx%d visible=%d", group ? group : "", windowSize[0], windowSize[1], visible);
-}
-
-gboolean AcceleratedSurface::RenderTargetDirectBB10::updateGeometryCallback(gpointer userData)
-{
-    auto* target = static_cast<RenderTargetDirectBB10*>(userData);
-    if (!target->m_window)
-        return G_SOURCE_CONTINUE;
-    const char* group = getenv("BB10_DIRECT_GROUP");
-    gchar* name = g_strdup_printf("bb10-direct-geometry-%s.txt", group ? group : "default");
-    gchar* path = g_build_filename(g_get_tmp_dir(), name, NULL);
-    gchar* contents = nullptr;
-    if (g_file_get_contents(path, &contents, nullptr, nullptr)) {
-        int x = 0, y = 0, width = 0, height = 0, visible = 1;
-        if (sscanf(contents, "%d %d %d %d %d", &x, &y, &width, &height, &visible) == 5
-            && (x != target->m_appliedGeometry[0] || y != target->m_appliedGeometry[1]
-                || width != target->m_appliedGeometry[2] || height != target->m_appliedGeometry[3]
-                || visible != target->m_appliedGeometry[4])) {
-            target->m_appliedGeometry[0] = x; target->m_appliedGeometry[1] = y;
-            target->m_appliedGeometry[2] = width; target->m_appliedGeometry[3] = height;
-            target->m_appliedGeometry[4] = visible;
-            WTFLogAlways("BB10 direct: geometry %d,%d %dx%d visible=%d", x, y, width, height, visible);
-            auto window = (screen_window_t)target->m_window;
-            int position[2] = { x, y };
-            screen_set_window_property_iv(window, SCREEN_PROPERTY_POSITION, position);
-            if (width > 0 && height > 0) {
-                int windowSize[2] = { width, height };
-                screen_set_window_property_iv(window, SCREEN_PROPERTY_SIZE, windowSize);
-            }
-            screen_set_window_property_iv(window, SCREEN_PROPERTY_VISIBLE, &visible);
-        }
-        g_free(contents);
-    }
-    g_free(path);
-    g_free(name);
-    return G_SOURCE_CONTINUE;
-}
-
-AcceleratedSurface::RenderTargetDirectBB10::~RenderTargetDirectBB10()
-{
-    if (m_geometryTimer) {
-        g_source_remove(m_geometryTimer);
-        m_geometryTimer = 0;
-    }
-    if (m_fbo)
-        glDeleteFramebuffers(1, &m_fbo);
-    if (m_colorBuffer)
-        glDeleteRenderbuffers(1, &m_colorBuffer);
-    if (m_display && m_surface)
-        eglDestroySurface((EGLDisplay)m_display, (EGLSurface)m_surface);
-    if (m_window)
-        screen_destroy_window((screen_window_t)m_window);
-    if (m_screenContext)
-        screen_destroy_context((screen_context_t)m_screenContext);
-}
-
-void AcceleratedSurface::RenderTargetDirectBB10::willRenderFrame()
-{
-    EGLDisplay display = eglGetCurrentDisplay();
-    EGLContext context = eglGetCurrentContext();
-    m_display = display;
-    if (display == EGL_NO_DISPLAY || context == EGL_NO_CONTEXT)
-        return;
-
-    if (!m_surface) {
-        // A pbuffer, not the Screen window: EGL must never own the Screen
-        // buffers (posting an EGL-owned buffer corrupts the driver heap).
-        // The config must match the context's config or eglMakeCurrent
-        // fails with EGL_BAD_MATCH.
-        EGLConfig config = nullptr;
-        EGLint configId = 0;
-        if (eglQueryContext(display, context, EGL_CONFIG_ID, &configId)) {
-            EGLint configCount = 0;
-            eglGetConfigs(display, nullptr, 0, &configCount);
-            Vector<EGLConfig> configs(configCount);
-            eglGetConfigs(display, configs.mutableSpan().data(), configCount, &configCount);
-            for (auto candidate : configs) {
-                EGLint id = 0;
-                if (eglGetConfigAttrib(display, candidate, EGL_CONFIG_ID, &id) && id == configId) {
-                    config = candidate;
-                    break;
-                }
-            }
-        }
-        if (config) {
-            EGLint pbufferAttrs[] = {
-                EGL_WIDTH, m_size.width(),
-                EGL_HEIGHT, m_size.height(),
-                EGL_NONE
-            };
-            m_surface = eglCreatePbufferSurface(display, config, pbufferAttrs);
-        }
-        WTFLogAlways("BB10 direct: pbuffer=%p err=0x%x", m_surface, eglGetError());
-    }
-
-    EGLSurface surface = (EGLSurface)m_surface;
-    if (surface != EGL_NO_SURFACE) {
-        if (!eglMakeCurrent(display, surface, surface, context))
-            WTFLogAlways("BB10 direct: makeCurrent failed 0x%x", eglGetError());
-    } else if (!eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, context)) {
-        WTFLogAlways("BB10 direct: surfaceless makeCurrent failed 0x%x", eglGetError());
-        return;
-    }
-
-    if (!m_fbo) {
-        glGenFramebuffers(1, &m_fbo);
-        glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
-        glGenRenderbuffers(1, &m_colorBuffer);
-        glBindRenderbuffer(GL_RENDERBUFFER, m_colorBuffer);
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, m_size.width(), m_size.height());
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, m_colorBuffer);
-        WTFLogAlways("BB10 direct: fbo=%u status=0x%x", m_fbo, glCheckFramebufferStatus(GL_FRAMEBUFFER));
-    }
-    glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
-    createSkiaSurfaceForFramebuffer(m_fbo);
-}
-
-void AcceleratedSurface::RenderTargetDirectBB10::didRenderFrame()
-{
-    // Presentation happens in sendFrame(), where the damage rectangles are
-    // known.
-}
-
-void AcceleratedSurface::RenderTargetDirectBB10::sendFrame(Vector<WebCore::IntRect, 1>&& damageRects)
-{
-    if (!m_fbo || !m_window)
-        return;
-    // Present every frame: the readback below is the only way this driver
-    // shows the content, and early frames come with empty damage.
-    UNUSED_PARAM(damageRects);
-    m_presentedOnce = true;
-
-    screen_buffer_t buffers[2] = { nullptr, nullptr };
-    if (screen_get_window_property_pv((screen_window_t)m_window, SCREEN_PROPERTY_RENDER_BUFFERS, (void**)buffers) != 0)
-        return;
-    screen_buffer_t target = buffers[m_bufferIndex & 1];
-    if (!target)
-        return;
-    void* pixels = nullptr;
-    int stride = 0;
-    screen_get_buffer_property_pv(target, SCREEN_PROPERTY_POINTER, &pixels);
-    screen_get_buffer_property_iv(target, SCREEN_PROPERTY_STRIDE, &stride);
-    int width = m_size.width();
-    int height = m_size.height();
-    if (!pixels || stride <= 0)
-        return;
-
-    static Vector<unsigned char> rgba;
-    size_t needed = (size_t)width * (size_t)height * 4;
-    if (rgba.size() < needed)
-        rgba.grow(needed);
-
-    glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
-    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, rgba.mutableSpan().data());
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-    // glReadPixels is bottom-up and RGBA; Screen buffers are top-down RGBA8888.
-    for (int y = 0; y < height; ++y) {
-        const unsigned char* src = rgba.span().data() + (size_t)y * (size_t)width * 4;
-        unsigned char* dst = static_cast<unsigned char*>(pixels) + (size_t)(height - 1 - y) * (size_t)stride;
-        for (int x = 0; x < width; ++x) {
-            dst[x * 4 + 0] = src[x * 4 + 2];
-            dst[x * 4 + 1] = src[x * 4 + 1];
-            dst[x * 4 + 2] = src[x * 4 + 0];
-            dst[x * 4 + 3] = src[x * 4 + 3];
-        }
-    }
-
-    int dirty[4] = { 0, 0, width, height };
-    int rc = screen_post_window((screen_window_t)m_window, target, 1, dirty, 0);
-    static int loggedPost = 0;
-    if (loggedPost < 3) {
-        ++loggedPost;
-        WTFLogAlways("BB10 direct: post rc=%d errno=%d index=%d", rc, rc ? errno : 0, m_bufferIndex & 1);
-    }
-    m_bufferIndex ^= 1;
-}
-
-
-#endif
 
 AcceleratedSurface::SwapChain::SwapChain(AcceleratedSurface& surface)
     : m_surface(surface)
@@ -1307,13 +1046,10 @@ AcceleratedSurface::SwapChain::SwapChain(AcceleratedSurface& surface)
         break;
 #if OS(QNX)
     case PlatformDisplay::Type::Default:
-        // Direct rendering (WebProcess owns a Screen window in the shell
-        // group) is opt-in: on the Adreno driver eglSwapBuffers and
-        // eglPostSubBufferNV do not present and posting the EGL buffer from
-        // the WebProcess corrupts its heap. The shared-memory path presents
-        // reliably (verified on device), so it is the default.
-        m_type = (getenv("BB10_DIRECT_GROUP") && getenv("BB10_DIRECT")) ? Type::BB10Direct : Type::SharedMemory;
-        WTFLogAlways("BB10 swap chain: group=%s type=%d", getenv("BB10_DIRECT_GROUP") ? getenv("BB10_DIRECT_GROUP") : "", (int)m_type);
+        // Shared-memory targets drive the existing frame/buffer-release IPC
+        // loop; the direct quad presenter blits the target texture to the
+        // WebProcess Screen child window when BB10_PRESENT_QUAD is active.
+        m_type = Type::SharedMemory;
         break;
 #endif
 #if USE(GBM)
@@ -1488,10 +1224,6 @@ std::unique_ptr<AcceleratedSurface::RenderTarget> AcceleratedSurface::SwapChain:
         ASSERT_NOT_REACHED();
         break;
 #endif
-#if OS(QNX)
-    case Type::BB10Direct:
-        return RenderTargetDirectBB10::create(m_surface.get(), m_size);
-#endif
     case Type::Invalid:
         break;
     }
@@ -1500,19 +1232,6 @@ std::unique_ptr<AcceleratedSurface::RenderTarget> AcceleratedSurface::SwapChain:
 
 AcceleratedSurface::RenderTarget* AcceleratedSurface::SwapChain::nextTarget()
 {
-    WTFLogAlways("BB10 nextTarget: type=%d free=%u locked=%u", (int)m_type, (unsigned)m_freeTargets.size(), (unsigned)m_lockedTargets.size());
-#if OS(QNX)
-    if (m_type == Type::BB10Direct) {
-        // One Screen window with its own double buffering is enough.
-        if (m_lockedTargets.isEmpty()) {
-            auto target = createTarget();
-            if (!target)
-                return nullptr;
-            m_lockedTargets.append(WTF::move(target));
-        }
-        return m_lockedTargets[0].get();
-    }
-#endif
 #if USE(WPE_RENDERER)
     if (m_type == Type::WPEBackend)
         return m_lockedTargets[0].get();
@@ -1531,9 +1250,7 @@ AcceleratedSurface::RenderTarget* AcceleratedSurface::SwapChain::nextTarget()
         WebProcess::singleton().parentProcessConnection()->send(Messages::AcceleratedBackingStore::DidChangeBufferConfiguration(m_lockedTargets.size() + targetsToCreate), m_surface->surfaceID());
 #endif
 
-        WTFLogAlways("BB10 nextTarget: creating %u targets", targetsToCreate);
         for (unsigned i = 0; i < targetsToCreate; ++i) {
-            WTFLogAlways("BB10 nextTarget: createTarget %u", i);
             if (auto target = createTarget())
                 m_freeTargets.append(WTF::move(target));
         }
@@ -1671,10 +1388,6 @@ bool AcceleratedSurface::shouldPaintMirrored() const
     case SwapChain::Type::WPEBackend:
         return true;
 #endif
-#if OS(QNX)
-    case SwapChain::Type::BB10Direct:
-        return false;
-#endif
     }
 
     RELEASE_ASSERT_NOT_REACHED();
@@ -1783,6 +1496,9 @@ void AcceleratedSurface::willDestroyGLContext()
     m_pendingFrameNotifyTargets.clear();
     m_target = nullptr;
     m_swapChain.reset();
+#if OS(QNX)
+    destroyQuadPresenter();
+#endif
 }
 
 uint64_t AcceleratedSurface::window()
@@ -1878,7 +1594,6 @@ void AcceleratedSurface::clear(const OptionSet<WebCore::CompositionReason>& reas
 
 void AcceleratedSurface::didRenderFrame(TargetContents targetContents)
 {
-    g_printerr("AcceleratedSurface::didRenderFrame target=%d\n", (int)targetContents);
 #if PLATFORM(GTK) || PLATFORM(WPE)
     TraceScope traceScope(WaitForCompositionCompletionStart, WaitForCompositionCompletionEnd);
 #endif
@@ -1904,7 +1619,6 @@ void AcceleratedSurface::didRenderFrame(TargetContents targetContents)
 
 void AcceleratedSurface::sendFrame()
 {
-    g_printerr("AcceleratedSurface::sendFrame\n");
     if (m_pendingFrameNotifyTargets.isEmpty())
         return;
 
