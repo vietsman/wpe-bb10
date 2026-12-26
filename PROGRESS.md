@@ -1301,3 +1301,24 @@ Final installed artifacts (installer result::success, RAM stage re-staged):
 - `libbb10engine.so` cksum `2748176177 689388` (VKB/SYM wiring).
 - `libWPEWebKit-2.0.so.1.11.7` cksum `1278035359 103808396` (unchanged).
 - STAGE_ID `c2f8b6cb65cb90cd17ca44c9dac66350`.
+
+## Session 9 — example.com "Unacceptable TLS certificate" (2026-12-26)
+- Cause: the app's CA bundle `engine/selfapp/support/ca-certificates.crt` was
+  OpenBSD's `cert.pem` from 2021-09-30 (123 roots, newest root Dec 2019).
+  example.com now serves a Cloudflare ECC chain: leaf -> Cloudflare TLS
+  Issuing ECC CA 3 -> SSL.com TLS Transit ECC CA R2 -> SSL.com TLS ECC Root
+  CA 2022 (cross-signed by AAA Certificate Services). Neither "SSL.com TLS
+  ECC Root CA 2022" nor "AAA Certificate Services" is in the old bundle, so
+  GLib/OpenSSL returns G_TLS_ERROR_BAD_CERTIFICATE and WebKit shows
+  "Unacceptable TLS certificate" (ResourceErrorSoup.cpp tlsError).
+  Phone clock is correct (Dec 26 2026 GMT, inside cert validity).
+  `openssl verify -CAfile old-bundle` fails at depth 3 ("unable to get local
+  issuer certificate"); macOS system roots verify OK.
+- Fix: replaced the bundle with the current Mozilla bundle from
+  https://curl.se/ca/cacert.pem (as of Dec 3 2026, 113 roots, includes
+  SSL.com TLS ECC Root CA 2022). `openssl verify -CAfile new-bundle` -> OK.
+  Pushed the new bundle to the phone's RAM stage
+  `/dev/shmem/var/ca-certificates.crt` and the installed package copy
+  `/apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/etc/ssl/certs/ca-certificates.crt`
+  (cksum 1667647210 189475) so the running app picks it up without a rebuild;
+  the next `.bar` build will package it.
