@@ -60,6 +60,42 @@ static screen_window_t window;
 static int udpSocket = -1;
 static struct sockaddr_in inputAddress;
 static int viewId = -1;
+static int screenSize[2] = { 720, 720 };
+
+static int designUnitForSize(int width, int height)
+{
+    int min = width < height ? width : height;
+    if (width >= 1400)
+        return 12;
+    if (width >= 1000)
+        return 12;
+    if (width >= 760)
+        return 10;
+    if (width >= 700)
+        return 8;
+    if (min > 0)
+        return min / 90 > 4 ? min / 90 : 4;
+    return 8;
+}
+
+static void queryScreenSize(screen_context_t context)
+{
+    int count = 0;
+    if (screen_get_context_property_iv(context, SCREEN_PROPERTY_DISPLAY_COUNT, &count) != 0 || count <= 0)
+        return;
+    screen_display_t* displays = calloc((size_t)count, sizeof(screen_display_t));
+    if (!displays)
+        return;
+    if (screen_get_context_property_pv(context, SCREEN_PROPERTY_DISPLAYS, (void**)displays) == 0) {
+        int size[2] = { 0, 0 };
+        if (screen_get_display_property_iv(displays[0], SCREEN_PROPERTY_SIZE, size) == 0
+            && size[0] > 0 && size[1] > 0) {
+            screenSize[0] = size[0];
+            screenSize[1] = size[1];
+        }
+    }
+    free(displays);
+}
 
 /* Signalled after Screen/BPS/touch-session setup is complete so the engine
  * does not spawn WebKit child processes concurrently with this thread opening
@@ -122,6 +158,11 @@ static int http_call(const char* query, char* out, size_t outSize)
 
 static int http_post_call(const char* body, char* out, size_t outSize)
 {
+    char dummy[256];
+    if (!out || outSize == 0) {
+        out = dummy;
+        outSize = sizeof dummy;
+    }
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd < 0)
         return 0;
@@ -182,11 +223,14 @@ static size_t url_encode(char* out, size_t outSize, const char* text)
     return used;
 }
 
+static pthread_mutex_t engineCallLock = PTHREAD_MUTEX_INITIALIZER;
+
 static int engine_call(const char* method, const char* id, const char* a1,
     const char* a2, const char* a3, const char* a4, char* out, size_t outSize)
 {
     static char body[480000];
     static char encoded[480000];
+    pthread_mutex_lock(&engineCallLock);
     size_t used = 0;
     used += (size_t)snprintf(body + used, sizeof body - used,
         "method=%s&token=%s", method, ENGINE_TOKEN);
@@ -200,7 +244,9 @@ static int engine_call(const char* method, const char* id, const char* a1,
         used += (size_t)snprintf(body + used, sizeof body - used,
             "&arg%d=%s", i + 1, encoded);
     }
-    return http_post_call(body, out, outSize);
+    int result = http_post_call(body, out, outSize);
+    pthread_mutex_unlock(&engineCallLock);
+    return result;
 }
 
 static void fillWindow(int red, int green, int blue)
@@ -451,7 +497,10 @@ static void setupChrome(void)
                 break;
             }
         } else if (chromeSetupState == 1) {
-            ok = engine_call("setGeometry", chromeViewId, "0", "0", "720", "720",
+            char sw[16], sh[16];
+            snprintf(sw, sizeof sw, "%d", screenSize[0]);
+            snprintf(sh, sizeof sh, "%d", screenSize[1]);
+            ok = engine_call("setGeometry", chromeViewId, "0", "0", sw, sh,
                 response, sizeof response);
             if (!ok) break;
             chromeSetupState = 2;
@@ -479,8 +528,11 @@ static void setupChrome(void)
                 logf_("chrome html missing: %s", path);
                 break;
             }
-            const char* base = "http://127.0.0.1:8765/?token=" ENGINE_TOKEN
-                "&group=" GROUP_NAME "&start=&w=720&h=720&du=8&maxTabs=1&name=Browser10";
+            char base[256];
+            snprintf(base, sizeof base,
+                "http://127.0.0.1:8765/?token=" ENGINE_TOKEN
+                "&group=" GROUP_NAME "&start=&w=%d&h=%d&du=%d&maxTabs=1&name=Browser10",
+                screenSize[0], screenSize[1], designUnitForSize(screenSize[0], screenSize[1]));
             ok = engine_call("loadHtml", chromeViewId, html, base, NULL, NULL,
                 response, sizeof response);
             free(html);
@@ -583,11 +635,20 @@ static void* keyboard_control_thread(void* unused)
         if (mode == 0) {
             virtualkeyboard_hide();
             logf_("vkb: hide view=%u", requestedView);
+        } else if (mode == 2) {
+            /* The chrome is HTML rendered by WPE, not a native BB10 WebView,
+             * so the system Sym picker never opens for it.  Draw the picker
+             * in the chrome instead; on physical-keyboard devices (Classic,
+             * Q10) the system VKB cannot be shown at all. */
+            if (chromeViewId[0]) {
+                char script[96];
+                snprintf(script, sizeof script, "window.chromeSym&&window.chromeSym(%s,%u)",
+                    vkbChromeRequested ? "true" : "false", requestedView);
+                engine_call("executeJavaScript", chromeViewId, script, NULL, NULL, NULL, NULL, 0);
+            }
+            logf_("vkb: sym view=%u chrome=%d", requestedView, vkbChromeRequested);
         } else {
-            if (mode == 2)
-                virtualkeyboard_change_options(VIRTUALKEYBOARD_LAYOUT_SYMBOL, VIRTUALKEYBOARD_ENTER_DEFAULT);
-            else
-                virtualkeyboard_change_options(VIRTUALKEYBOARD_LAYOUT_DEFAULT, VIRTUALKEYBOARD_ENTER_DEFAULT);
+            virtualkeyboard_change_options(VIRTUALKEYBOARD_LAYOUT_DEFAULT, VIRTUALKEYBOARD_ENTER_DEFAULT);
             virtualkeyboard_show();
             logf_("vkb: show mode=%d view=%u", mode, requestedView);
         }
@@ -611,7 +672,10 @@ int main(void)
         return 1;
     if (screen_create_window_group(window, GROUP_NAME) != 0)
         logf_("group exists: %s", strerror(errno));
-    int size[2] = { 720, 720 };
+    queryScreenSize(context);
+    logf_("screen size %dx%d du=%d", screenSize[0], screenSize[1],
+        designUnitForSize(screenSize[0], screenSize[1]));
+    int size[2] = { screenSize[0], screenSize[1] };
     int format = SCREEN_FORMAT_RGBA8888;
     int usage = SCREEN_USAGE_WRITE;
     int zorder = 1000;
@@ -731,19 +795,24 @@ int main(void)
                         height = 300;
                     logf_("vkb: visible height=%d chrome=%d", height, vkbChromeRequested);
                     if (vkbChromeRequested && chromeViewId[0]) {
-                        int chromeHeight = 720 - height;
+                        int chromeHeight = screenSize[1] - height;
                         if (chromeHeight < 200)
                             chromeHeight = 200;
-                        char h[16];
+                        char w[16], h[16];
+                        snprintf(w, sizeof w, "%d", screenSize[0]);
                         snprintf(h, sizeof h, "%d", chromeHeight);
-                        engine_call("setGeometry", chromeViewId, "0", "0", "720", h,
+                        engine_call("setGeometry", chromeViewId, "0", "0", w, h,
                             NULL, NULL);
                     }
                 } else if (code == VIRTUALKEYBOARD_EVENT_HIDDEN) {
                     logf_("vkb: hidden chrome=%d", vkbChromeRequested);
-                    if (vkbChromeRequested && chromeViewId[0])
-                        engine_call("setGeometry", chromeViewId, "0", "0", "720", "720",
+                    if (vkbChromeRequested && chromeViewId[0]) {
+                        char w[16], h[16];
+                        snprintf(w, sizeof w, "%d", screenSize[0]);
+                        snprintf(h, sizeof h, "%d", screenSize[1]);
+                        engine_call("setGeometry", chromeViewId, "0", "0", w, h,
                             NULL, NULL);
+                    }
                     vkbChromeRequested = 0;
                 }
             } else if (bps_event_get_domain(event) == navigatorDomain

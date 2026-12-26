@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Browser10</title>
+<script>
+(function () {
+    var m = /[?&]du=([0-9.]+)/.exec(location.search);
+    var paramDu = m ? parseFloat(m[1]) : 0;
+    var mw = /[?&]w=([0-9.]+)/.exec(location.search);
+    var mh = /[?&]h=([0-9.]+)/.exec(location.search);
+    var w = (mw && parseFloat(mw[1])) || window.innerWidth || 0;
+    var h = (mh && parseFloat(mh[1])) || window.innerHeight || 0;
+    var d = 0;
+    if (paramDu >= 4 && paramDu <= 32) d = paramDu;
+    else if (w >= 1400) d = 12;
+    else if (w >= 1000) d = 12;
+    else if (w >= 760) d = 10;
+    else if (w >= 700) d = 8;
+    else if (w > 0) d = Math.max(4, Math.round(Math.min(w, h) / 90));
+    if (!d) d = 8;
+    window.__du = d;
+    document.documentElement.style.fontSize = d + 'px';
+})();
+</script>
+<style>
+/*
+ * Browser10 chrome — clean-room reconstruction of the BlackBerry 10 stock
+ * browser chrome from its design tokens and observed layout.  All markup,
+ * styles and logic here are original; no stock browser code is used.
+ *
+ * 1rem = one BlackBerry 10 design unit (du): 8 px on the 720x720 Classic,
+ * 9 on the Q10, 10 on the Z10/Z30/Leap, 12 on the Passport.  Every size is
+ * expressed in rem so the chrome scales with the device.
+ */
+:root {
+    --base: #282828;
+    --bg: #000000;
+    --accent: #0092CC;
+    --soft-accent: #0080B3;
+    --strong-accent: #087099;
+    --complementary: #0D4D66;
+    --text: #F0F0F0;
+    --secondary: #96ABAB;
+    --tertiary: #7D7D7D;
+    --row-border: #414141;
+    --input-bg: #191919;
+    --radius: 0.625rem;
+}
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000000;
+    color: var(--text);
+    font-family: "Slate Pro", "SlatePro", "DejaVu Sans", sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+body {
+    font-size: 3.5rem;
+}
+button {
+    font-family: inherit;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    outline: none;
+    touch-action: manipulation;
+}
+img {
+    display: block;
+}
+.hidden {
+    display: none !important;
+}
+
+/* ------------------------------------------------------------ title bar */
+#titleBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 10rem;
+    background: var(--base);
+    display: flex;
+    align-items: center;
+    padding: 0 2rem;
+    z-index: 30;
+}
+#titleBar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0.5rem;
+    background: linear-gradient(to right, #087099, #0092CC);
+}
+#titleFavicon {
+    width: 4rem;
+    height: 4rem;
+    margin-right: 0.875rem;
+    background: url(assets/cs_default_web.png) center/contain no-repeat;
+    flex: none;
+}
+#titleText {
+    flex: 1;
+    min-width: 0;
+    font-size: 4rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.1;
+}
+#titleStatus {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    flex: none;
+}
+
+/* ----------------------------------------------------------- screen area */
+#screenArea {
+    position: absolute;
+    top: 10rem;
+    left: 0;
+    right: 0;
+    bottom: 10rem;
+    background: #000000;
+    overflow: hidden;
+    z-index: 10;
+}
+body.editing #screenArea {
+    bottom: 12rem;
+}
+body.contracted #screenArea {
+    bottom: 3.75rem;
+}
+
+/* ------------------------------------------------------------- start page */
+#startPage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #000000;
+    z-index: 10;
+}
+body.home #startPage {
+    display: block;
+}
+body.home #titleBar {
+    display: none;
+}
+body.home #screenArea {
+    top: 0;
+}
+.start-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding: 0;
+    align-content: start;
+    width: 100%;
+}
+.tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #1E1E1E;
+    color: var(--text);
+    text-align: left;
+}
+.tile-preview {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url(assets/av_default_web_grid_dark.png) center/cover no-repeat;
+}
+.tile-scrim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 50%;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+    pointer-events: none;
+}
+.tile-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 2rem 1.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 1;
+}
+.tile-title {
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tile-host {
+    font-size: 2.125rem;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 0.25rem;
+}
+.tile-lock {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 3rem;
+    height: 3rem;
+    background: rgba(0, 0, 0, 0.55);
+    border-bottom-left-radius: 0.5rem;
+    z-index: 2;
+    pointer-events: none;
+}
+.tile-lock::after {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+    background: url(assets/cs_dv_pad_lock1.png) center/contain no-repeat;
+    -webkit-filter: brightness(0) invert(1);
+    filter: brightness(0) invert(1);
+    opacity: 0.85;
+}
+
+/* --------------------------------------------------------- search results */
+#searchResults {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    flex-direction: column;
+    background: #000000;
+    z-index: 12;
+}
+body.searching #searchResults {
+    display: flex;
+}
+#searchForRow {
+    height: 10rem;
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 0 2rem;
+    background: var(--base);
+    border-bottom: 0.25rem solid #191919;
+}
+#searchRowIcon {
+    width: 5rem;
+    height: 5rem;
+    margin-left: 1rem;
+    margin-right: 1.5rem;
+    background: url(assets/ic_search.png) center/contain no-repeat;
+    flex: none;
+}
+#searchText {
+    flex: 1;
+    min-width: 0;
+    font-size: 3.5rem;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#searchText.placeholder {
+    color: var(--tertiary);
+}
+#providerButton {
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: 6rem;
+    padding: 0 0.5rem;
+    margin-left: 1rem;
+    background: linear-gradient(#323232, #282828);
+    border-radius: var(--radius);
+    color: var(--text);
+}
+#providerButton .provider-badge {
+    margin-right: 0.5rem;
+}
+#providerArrow {
+    width: 3.3rem;
+    height: 2rem;
+    margin-left: 2rem;
+    margin-right: 1rem;
+    background: url(assets/core_dropdown_arrow_active.png) center/contain no-repeat;
+}
+#searchListsArea {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: #000000;
+}
+.provider-list {
+    display: block;
+}
+.provider-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 10rem;
+    padding: 0 2rem;
+    border-bottom: 0.25rem solid #191919;
+    text-align: left;
+    color: var(--text);
+    font-size: 3.5rem;
+}
+.provider-row:active,
+.provider-row.selected {
+    background: var(--strong-accent);
+    color: #FFFFFF;
+}
+.provider-row .provider-name {
+    flex: 1;
+    margin-left: 2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.provider-row .provider-check {
+    width: 3.6rem;
+    height: 3rem;
+    background: url(assets/core_dropdown_checkmark.png) center/contain no-repeat;
+    flex: none;
+}
+.provider-badge {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.75rem;
+    font-weight: 700;
+    flex: none;
+}
+.suggestion-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 10rem;
+    padding: 0 2rem;
+    border-bottom: 0.25rem solid #191919;
+    text-align: left;
+    color: var(--text);
+    font-size: 3.5rem;
+}
+.suggestion-row:active {
+    background: var(--strong-accent);
+}
+.suggestion-icon {
+    width: 8rem;
+    height: 8rem;
+    margin-right: 2rem;
+    background: url(assets/ic_search.png) center/contain no-repeat;
+    flex: none;
+}
+.suggestion-text {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--accent);
+}
+
+/* ------------------------------------------------------------- tabs panel */
+#tabsScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: calc(100% - 16rem);
+    display: none;
+    flex-direction: column;
+    background: #1E1E1E;
+    z-index: 70;
+}
+body.tabs-open #tabsScreen {
+    display: flex;
+}
+#tabsScreen::before {
+    content: '';
+    flex: 1;
+}
+.tabs-shadow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    box-shadow: inset -1.5rem 0 3.125rem -0.875rem rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    z-index: 3;
+}
+.tab-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 10.75rem;
+    min-height: 10.75rem;
+    border-bottom: 0.25rem solid var(--row-border);
+    background: #1E1E1E;
+    color: var(--text);
+    text-align: left;
+    font-size: 3.9375rem;
+    flex: none;
+    z-index: 1;
+}
+.tab-option:active {
+    background: var(--strong-accent);
+    color: #FFFFFF;
+}
+.tab-option-icon {
+    width: 8rem;
+    height: 8rem;
+    margin: 0 2rem 0 2rem;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 8rem 8rem;
+    flex: none;
+}
+.tab-option-text {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tab-option-shortcut {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    padding: 0.125rem 1rem 0 0;
+    color: #b1b1b1;
+    font-size: 2.1rem;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+#tabList {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    z-index: 1;
+}
+.tab-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 10.75rem;
+    min-height: 10.75rem;
+    border-bottom: 0.25rem solid var(--row-border);
+    background: #1E1E1E;
+    color: var(--text);
+    text-align: left;
+    flex: none;
+}
+.tab-row.selected {
+    background: var(--accent);
+    color: #FAFAFA;
+}
+.tab-row-main {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    text-align: left;
+    color: inherit;
+}
+.tab-preview {
+    width: 10.75rem;
+    height: 10.75rem;
+    margin-right: 1.25rem;
+    background: url(assets/av_default_tab_list_dk.png) center/cover no-repeat;
+    flex: none;
+}
+.tab-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 1rem;
+}
+.tab-title {
+    font-size: 3.9375rem;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tab-url {
+    font-size: 3.5rem;
+    color: #909090;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 0.25rem;
+}
+.tab-row.selected .tab-url {
+    color: #FAFAFA;
+}
+.tab-close {
+    width: 6rem;
+    height: 10.75rem;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 1rem;
+}
+.tab-close-icon {
+    width: 2.375rem;
+    height: 2.375rem;
+    background: url(assets/cs_close.png) center/contain no-repeat;
+}
+
+/* -------------------------------------------------------------- settings */
+#settingsScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    flex-direction: column;
+    background: #000000;
+    z-index: 80;
+}
+body.settings-open #settingsScreen {
+    display: flex;
+}
+#settingsScreen .titlebar {
+    position: relative;
+    height: 10rem;
+    flex: none;
+    display: flex;
+    align-items: center;
+    background: var(--base);
+    padding: 0 2rem;
+}
+#settingsScreen .titlebar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0.5rem;
+    background: linear-gradient(to right, #087099, #0092CC);
+}
+#settingsScreen .titlebar-title {
+    font-size: 4rem;
+    font-weight: 600;
+    color: var(--text);
+}
+.settings-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #000000;
+}
+.settings-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 10.75rem;
+    padding: 0 2rem 0 3rem;
+    border-bottom: 0.25rem solid #191919;
+    background: #000000;
+    color: var(--text);
+    font-size: 3.9375rem;
+    text-align: left;
+}
+.settings-row:active {
+    background: var(--strong-accent);
+    color: #FFFFFF;
+}
+.settings-row:active .settings-icon {
+    -webkit-filter: brightness(0) invert(1);
+    filter: brightness(0) invert(1);
+}
+.settings-icon {
+    width: 5rem;
+    height: 5rem;
+    margin-right: 6rem;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    flex: none;
+}
+.settings-label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#settingsBar {
+    position: relative;
+    height: 10rem;
+    flex: none;
+    display: flex;
+    align-items: center;
+    background: var(--base);
+}
+#settingsBack {
+    width: 12rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+#settingsBack .left-button-icon {
+    width: 2.25rem;
+    height: 4rem;
+    background: url(assets/core_actionbar_icon_back.png) center/contain no-repeat;
+}
+#settingsUrl {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 3.5rem;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    caret-color: var(--accent);
+}
+
+/* ---------------------------------------------------------- overflow menu */
+#overflowOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    z-index: 100;
+}
+body.menu-open #overflowOverlay {
+    display: block;
+}
+#overflowClose {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 56rem;
+}
+#overflowMenu {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 56rem;
+    background: #000000;
+    box-shadow: -1px 0 3rem rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 10rem;
+    min-height: 10rem;
+    padding: 0 2rem;
+    border-bottom: 0.25rem solid #191919;
+    background: #000000;
+    color: var(--text);
+    font-size: 3.5rem;
+    text-align: left;
+    flex: none;
+}
+.menu-item:active {
+    background: var(--strong-accent);
+    color: #FFFFFF;
+}
+.menu-item.disabled {
+    pointer-events: none;
+}
+.menu-item.disabled .menu-text {
+    color: rgba(240, 240, 240, 0.3);
+}
+.menu-item.disabled .menu-icon {
+    opacity: 0.4;
+}
+.menu-item.disabled .menu-shortcut {
+    color: rgba(177, 177, 177, 0.3);
+}
+.menu-icon {
+    width: 8rem;
+    height: 8rem;
+    margin-right: 2rem;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    flex: none;
+}
+.menu-text {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-bottom: 0.25rem;
+}
+.menu-shortcut {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    padding: 0.125rem 2rem 0 0;
+    color: #b1b1b1;
+    font-size: 2.1rem;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- mini bar */
+#miniBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3.75rem;
+    display: none;
+    align-items: center;
+    background: var(--base);
+    z-index: 25;
+    padding: 0 1rem;
+}
+body.contracted #miniBar {
+    display: flex;
+}
+#miniCert {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-right: 0.5rem;
+    background: url(assets/cs_dv_pad_lock1.png) center/contain no-repeat;
+    flex: none;
+}
+#miniUrl {
+    flex: 1;
+    min-width: 0;
+    font-size: 3.125rem;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#miniShutter {
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: none;
+}
+
+/* -------------------------------------------------------------- action bar */
+#actionBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 10rem;
+    background: var(--base);
+    z-index: 30;
+}
+body.editing #actionBar {
+    height: 12rem;
+}
+body.contracted #actionBar {
+    display: none;
+}
+#navigationbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+}
+.action-item {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+#showTabsContainer {
+    width: 12rem;
+    position: relative;
+}
+body.editing #showTabsContainer {
+    width: 0;
+    overflow: hidden;
+}
+.show-tabs {
+    position: relative;
+    width: 12rem;
+    height: 100%;
+    background: url(assets/ic_tab.png) center/12rem 12rem no-repeat;
+}
+.tab-counter {
+    position: absolute;
+    top: 3.375rem;
+    left: 0;
+    right: 0.875rem;
+    text-align: center;
+    font-size: 3.125rem;
+    line-height: 1;
+    color: #FFFFFF;
+}
+.tab-splat {
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    width: 3rem;
+    height: 3rem;
+    background: url(assets/cs_spark_small.png) center/contain no-repeat;
+}
+.pipe {
+    position: absolute;
+    top: 50%;
+    margin-top: -4rem;
+    width: 0.25rem;
+    height: 8rem;
+    background: rgba(255, 255, 255, 0.15);
+    pointer-events: none;
+}
+#leftPipe {
+    right: 0;
+}
+#rightPipe {
+    left: 2rem;
+}
+#back {
+    width: 12rem;
+    position: relative;
+}
+#back .history-back {
+    width: 2.25rem;
+    height: 4rem;
+    background: url(assets/core_actionbar_icon_back.png) center/contain no-repeat;
+}
+#back.cant-go-back {
+    width: 2rem;
+    opacity: 0;
+    pointer-events: none;
+}
+#locationbar {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+#certIcon {
+    position: absolute;
+    left: 0.375rem;
+    top: 50%;
+    width: 5rem;
+    height: 5rem;
+    margin-top: -2.5rem;
+    background: url(assets/cs_dv_pad_lock1.png) center/contain no-repeat;
+    pointer-events: none;
+    z-index: 1;
+}
+#urlField {
+    width: 100%;
+    height: 8rem;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0 2rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--input-bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 3.5rem;
+    line-height: 1.2;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    caret-color: var(--accent);
+    text-overflow: ellipsis;
+    text-align: left;
+}
+body.editing #urlField {
+    height: 10rem;
+    background: transparent;
+    padding: 0;
+}
+#urlField::-webkit-input-placeholder {
+    color: var(--tertiary);
+    font-style: italic;
+}
+#urlField:focus::-webkit-input-placeholder {
+    color: transparent;
+}
+#locationbar.has-cert #urlField {
+    padding-left: 5.5rem;
+}
+#locationbar.has-stop #urlField {
+    padding-right: 8.75rem;
+}
+#stop {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 8.75rem;
+    height: 100%;
+    background: url(assets/cs_close.png) center/3.75rem 3.75rem no-repeat;
+}
+#rightmostaction_container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    width: 14rem;
+    flex: none;
+}
+body.editing #rightmostaction_container {
+    display: none;
+}
+#overflowMenuBtn {
+    width: 12rem;
+    height: 100%;
+    margin-left: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#overflowMenuBtn .overflow-dots {
+    width: 0.875rem;
+    height: 3.75rem;
+    background: url(assets/core_actionbar_icon_actionoverflow.png) center/contain no-repeat;
+}
+
+/* --------------------------------------------------------------- progress */
+#progressBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10rem;
+    height: 0.5rem;
+    display: none;
+    z-index: 28;
+    pointer-events: none;
+}
+#progressFill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.15s linear;
+}
+
+/* ---------------------------------------------------------------- toaster */
+#toaster {
+    position: absolute;
+    left: 50%;
+    bottom: 12rem;
+    max-width: 80%;
+    -webkit-transform: translateX(-50%);
+    transform: translateX(-50%);
+    padding: 1rem 2rem;
+    border-radius: var(--radius);
+    background: var(--base);
+    color: var(--text);
+    font-size: 3rem;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s linear;
+    z-index: 200;
+}
+#toaster.visible {
+    opacity: 1;
+}
+
+/* ------------------------------------------------------------ sym picker */
+#symPicker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--base);
+    border-top: 0.5rem solid var(--accent);
+    z-index: 150;
+    box-shadow: 0 -1px 3rem rgba(0, 0, 0, 0.6);
+}
+body.sym-open #symPicker {
+    display: flex;
+}
+#symHeader {
+    display: flex;
+    align-items: center;
+    height: 8rem;
+    padding: 0 2rem;
+    flex: none;
+}
+#symTitle {
+    flex: 1;
+    font-size: 3rem;
+    font-weight: 600;
+    color: var(--text);
+}
+#symClose {
+    width: 8rem;
+    height: 8rem;
+    background: url(assets/cs_close.png) center/contain no-repeat;
+    background-size: 3.75rem 3.75rem;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+#symGrid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0.5rem;
+    padding: 0 1rem 1.5rem 1rem;
+}
+.sym-key {
+    height: 7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(#323232, #282828);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 3.5rem;
+    font-weight: 500;
+}
+.sym-key:active {
+    background: var(--strong-accent);
+    color: #FFFFFF;
+}
+</style>
+</head>
+<body class="home">
+
+<div id="titleBar">
+    <div id="titleFavicon" class="hidden" aria-hidden="true"></div>
+    <div id="titleText"><bdi id="titleBdi"></bdi></div>
+    <div id="titleStatus"></div>
+</div>
+
+<div id="screenArea">
+    <div id="startPage">
+        <div id="startGrid" class="start-grid"></div>
+    </div>
+
+    <div id="searchResults">
+        <div id="searchForRow">
+            <div id="searchRowIcon" aria-hidden="true"></div>
+            <div id="searchText" class="placeholder">Type search or address</div>
+            <button id="providerButton" type="button" aria-label="Search provider">
+                <span id="providerBadge" class="provider-badge">b</span>
+                <span id="providerArrow" aria-hidden="true"></span>
+            </button>
+        </div>
+        <div id="searchListsArea">
+            <div id="providerList" class="provider-list hidden"></div>
+            <button id="suggestionRow" class="suggestion-row hidden" type="button">
+                <span class="suggestion-icon" aria-hidden="true"></span>
+                <span id="suggestionText" class="suggestion-text"></span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="tabsScreen">
+    <div class="tabs-shadow" aria-hidden="true"></div>
+    <button class="tab-option" type="button" data-tab-action="bookmarks">
+        <span class="tab-option-icon" style="background-image:url(assets/ic_bookmarks.png)" aria-hidden="true"></span>
+        <span class="tab-option-text">Bookmarks</span>
+        <span class="tab-option-shortcut">K</span>
+    </button>
+    <button class="tab-option" type="button" data-tab-action="history">
+        <span class="tab-option-icon" style="background-image:url(assets/ic_history.png)" aria-hidden="true"></span>
+        <span class="tab-option-text">History</span>
+        <span class="tab-option-shortcut">H</span>
+    </button>
+    <button class="tab-option" type="button" data-tab-action="private">
+        <span class="tab-option-icon" style="background-image:url(assets/ic_private_browsing_glasses.png)" aria-hidden="true"></span>
+        <span class="tab-option-text">Private Browsing</span>
+    </button>
+    <button class="tab-option" type="button" data-tab-action="newtab">
+        <span class="tab-option-icon" style="background-image:url(assets/ic_add_tab.png)" aria-hidden="true"></span>
+        <span class="tab-option-text">New Tab</span>
+        <span class="tab-option-shortcut">W</span>
+    </button>
+    <div id="tabList"></div>
+</div>
+
+<div id="settingsScreen">
+    <div class="titlebar">
+        <div class="titlebar-title">Settings</div>
+    </div>
+    <div class="settings-content">
+        <button class="settings-row" type="button" data-setting="display">
+            <span class="settings-icon" style="background-image:url(assets/ca_browser.png)" aria-hidden="true"></span>
+            <span class="settings-label">Display and Actions</span>
+        </button>
+        <button class="settings-row" type="button" data-setting="privacy">
+            <span class="settings-icon" style="background-image:url(assets/ca_lock.png)" aria-hidden="true"></span>
+            <span class="settings-label">Privacy and Security</span>
+        </button>
+        <button class="settings-row" type="button" data-setting="permissions">
+            <span class="settings-icon" style="background-image:url(assets/ca_permission.png)" aria-hidden="true"></span>
+            <span class="settings-label">Site Permissions</span>
+        </button>
+        <button class="settings-row" type="button" data-setting="developer">
+            <span class="settings-icon" style="background-image:url(assets/ca_developer_mode.png)" aria-hidden="true"></span>
+            <span class="settings-label">Developer Tools</span>
+        </button>
+        <button class="settings-row" type="button" data-setting="help">
+            <span class="settings-icon" style="background-image:url(assets/ca_help.png)" aria-hidden="true"></span>
+            <span class="settings-label">Help</span>
+        </button>
+        <button class="settings-row" type="button" data-setting="about">
+            <span class="settings-icon" style="background-image:url(assets/ca_about.png)" aria-hidden="true"></span>
+            <span class="settings-label">About</span>
+        </button>
+    </div>
+    <div id="settingsBar">
+        <button id="settingsBack" type="button" aria-label="Back">
+            <span class="left-button-icon" aria-hidden="true"></span>
+        </button>
+        <input id="settingsUrl" type="text" value="" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type search or address">
+    </div>
+</div>
+
+<div id="miniBar">
+    <span id="miniCert" class="hidden" aria-hidden="true"></span>
+    <span id="miniUrl"></span>
+    <span id="miniShutter" aria-hidden="true"></span>
+</div>
+
+<div id="actionBar">
+    <div id="navigationbar">
+        <button id="showTabsContainer" class="action-item" type="button" aria-label="Tabs">
+            <span class="show-tabs" aria-hidden="true">
+                <span id="tabSplat" class="tab-splat hidden"></span>
+                <span id="tabCounter" class="tab-counter hidden">1</span>
+            </span>
+            <span id="leftPipe" class="pipe" aria-hidden="true"></span>
+        </button>
+        <button id="back" class="action-item cant-go-back" type="button" aria-label="Back">
+            <span class="history-back" aria-hidden="true"></span>
+        </button>
+        <div id="locationbar" class="url-bar">
+            <span id="certIcon" class="hidden" aria-hidden="true"></span>
+            <input id="urlField" type="text" value="" placeholder="Type search or address"
+                   autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                   aria-label="Type search or address">
+            <button id="stop" class="hidden" type="button" aria-label="Stop"></button>
+        </div>
+        <div id="rightmostaction_container">
+            <span id="rightPipe" class="pipe" aria-hidden="true"></span>
+            <button id="overflowMenuBtn" type="button" aria-label="Menu">
+                <span class="overflow-dots" aria-hidden="true"></span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="progressBar"><div id="progressFill"></div></div>
+<div id="toaster" role="status" aria-live="polite"></div>
+
+<div id="overflowOverlay">
+    <div id="overflowClose"></div>
+    <div id="overflowMenu" role="menu">
+        <button class="menu-item" type="button" role="menuitem" data-action="settings">
+            <span class="menu-icon" style="background-image:url(assets/ic_settings.png)" aria-hidden="true"></span>
+            <span class="menu-text">Settings</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-action="close">
+            <span class="menu-icon" style="background-image:url(assets/ic_downloads.png)" aria-hidden="true"></span>
+            <span class="menu-text">Downloads</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-action="close">
+            <span class="menu-icon" style="background-image:url(assets/ic_save_webpage.png)" aria-hidden="true"></span>
+            <span class="menu-text">Save Page</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-action="close">
+            <span class="menu-icon" style="background-image:url(assets/ic_add.png)" aria-hidden="true"></span>
+            <span class="menu-text">Add Search</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-action="close">
+            <span class="menu-icon" style="background-image:url(assets/ic_info.png)" aria-hidden="true"></span>
+            <span class="menu-text">Site Info</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-action="close">
+            <span class="menu-icon" style="background-image:url(assets/ic_add_home.png)" aria-hidden="true"></span>
+            <span class="menu-text">Add to Home Screen</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-action="close">
+            <span class="menu-icon" style="background-image:url(assets/ic_add_bookmark.png)" aria-hidden="true"></span>
+            <span class="menu-text">Add Bookmark</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-action="close">
+            <span class="menu-icon" style="background-image:url(assets/ic_reader_mode.png)" aria-hidden="true"></span>
+            <span class="menu-text">Reader</span>
+            <span class="menu-shortcut">R</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-action="close">
+            <span class="menu-icon" style="background-image:url(assets/ic_search.png)" aria-hidden="true"></span>
+            <span class="menu-text">Find on Page</span>
+            <span class="menu-shortcut">S</span>
+        </button>
+        <button id="menuForward" class="menu-item" type="button" role="menuitem" data-action="forward">
+            <span class="menu-icon" style="background-image:url(assets/ic_next.png)" aria-hidden="true"></span>
+            <span class="menu-text">Forward</span>
+            <span class="menu-shortcut">N</span>
+        </button>
+        <button id="menuReload" class="menu-item" type="button" role="menuitem" data-action="reload">
+            <span class="menu-icon" style="background-image:url(assets/ic_reload.png)" aria-hidden="true"></span>
+            <span class="menu-text">Reload</span>
+            <span class="menu-shortcut">L</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-action="close">
+            <span class="menu-icon" style="background-image:url(assets/ic_share.svg)" aria-hidden="true"></span>
+            <span class="menu-text">Share</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-action="close">
+            <span class="menu-icon" style="background-image:url(assets/ic_open_private.svg)" aria-hidden="true"></span>
+            <span class="menu-text">Open in Private Browser</span>
+        </button>
+    </div>
+</div>
+
+<div id="symPicker">
+    <div id="symHeader">
+        <div id="symTitle">Symbols</div>
+        <button id="symClose" type="button" aria-label="Close"></button>
+    </div>
+    <div id="symGrid"></div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    var PROVIDERS = [
+        { id: 'bing',   name: 'Bing',   badge: 'b', color: '#FFB800', fg: '#FFFFFF', search: 'https://www.bing.com/search?q=' },
+        { id: 'google', name: 'Google', badge: 'G', color: '#4285F4', fg: '#FFFFFF', search: 'https://www.google.com/search?q=' },
+        { id: 'yahoo',  name: 'Yahoo',  badge: 'Y', color: '#8000FF', fg: '#FFFFFF', search: 'https://search.yahoo.com/search?p=' }
+    ];
+
+    var QUICK_LINKS = [
+        { url: 'https://www.reddit.com/', title: 'Reddit', host: 'reddit.com' },
+        { url: 'https://en.wikipedia.org/', title: 'Wikipedia', host: 'en.wikipedia.org' },
+        { url: 'https://news.ycombinator.com/', title: 'Hacker News', host: 'news.ycombinator.com' },
+        { url: 'https://example.com/', title: 'Example', host: 'example.com' }
+    ];
+
+    var SYMBOLS = [
+        '!', '@', '#', '$', '%', '^', '&', '*',
+        '(', ')', '_', '+', '-', '=', '[', ']',
+        '{', '}', ';', ':', '\'', '"', ',', '.',
+        '/', '\\', '|', '~', '`', '<', '>', '?',
+        '€', '£', '¥', '©', '®', '™', '°', '±',
+        '×', '÷', '§', 'µ', '¿', '¡', '«', '»',
+        '…', '–', '—', '•', '·', '¢', '¤', '¦'
+    ];
+
+    var params = {};
+    var search = location.search.replace(/^\?/, '');
+    var parts = search.split('&');
+    for (var i = 0; i < parts.length; i++) {
+        var pair = parts[i].split('=');
+        if (pair[0])
+            params[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
+    }
+    var token = params.token || '';
+    var group = params.group || '';
+    var startUrl = params.start || '';
+    var appName = params.name || 'Browser10';
+    var maxTabs = parseInt(params.maxTabs, 10);
+    if (!(maxTabs >= 1))
+        maxTabs = 2;
+
+    var duPx = window.__du || parseFloat(params.du) || 8;
+    document.documentElement.style.fontSize = duPx + 'px';
+    var screenW = parseInt(params.w, 10) || window.innerWidth || 720;
+    var screenH = parseInt(params.h, 10) || window.innerHeight || 720;
+
+    var providerId = 'bing';
+    try {
+        var savedProvider = localStorage.getItem('brochure.searchProvider');
+        if (providerById(savedProvider))
+            providerId = savedProvider;
+    } catch (error) {
+    }
+
+    var els = {
+        titleFavicon: document.getElementById('titleFavicon'),
+        titleBdi: document.getElementById('titleBdi'),
+        startGrid: document.getElementById('startGrid'),
+        searchResults: document.getElementById('searchResults'),
+        searchText: document.getElementById('searchText'),
+        providerButton: document.getElementById('providerButton'),
+        providerBadge: document.getElementById('providerBadge'),
+        providerList: document.getElementById('providerList'),
+        suggestionRow: document.getElementById('suggestionRow'),
+        suggestionText: document.getElementById('suggestionText'),
+        tabsScreen: document.getElementById('tabsScreen'),
+        tabList: document.getElementById('tabList'),
+        settingsScreen: document.getElementById('settingsScreen'),
+        settingsBack: document.getElementById('settingsBack'),
+        settingsUrl: document.getElementById('settingsUrl'),
+        miniBar: document.getElementById('miniBar'),
+        miniCert: document.getElementById('miniCert'),
+        miniUrl: document.getElementById('miniUrl'),
+        actionBar: document.getElementById('actionBar'),
+        showTabsContainer: document.getElementById('showTabsContainer'),
+        tabSplat: document.getElementById('tabSplat'),
+        tabCounter: document.getElementById('tabCounter'),
+        back: document.getElementById('back'),
+        locationbar: document.getElementById('locationbar'),
+        certIcon: document.getElementById('certIcon'),
+        urlField: document.getElementById('urlField'),
+        stop: document.getElementById('stop'),
+        overflowMenuBtn: document.getElementById('overflowMenuBtn'),
+        progressBar: document.getElementById('progressBar'),
+        progressFill: document.getElementById('progressFill'),
+        toaster: document.getElementById('toaster'),
+        overflowOverlay: document.getElementById('overflowOverlay'),
+        overflowClose: document.getElementById('overflowClose'),
+        overflowMenu: document.getElementById('overflowMenu'),
+        menuForward: document.getElementById('menuForward'),
+        menuReload: document.getElementById('menuReload'),
+        symPicker: document.getElementById('symPicker'),
+        symClose: document.getElementById('symClose'),
+        symGrid: document.getElementById('symGrid')
+    };
+
+    var tabs = [];
+    var nextTabKey = 1;
+    var activeKey = 0;
+    var editing = false;
+    var providerListOpen = false;
+    var menuOpen = false;
+    var tabsOpen = false;
+    var settingsOpen = false;
+    var symOpen = false;
+    var symIsChrome = true;
+    var symTargetView = 0;
+    var contracted = false;
+    var pollTimer = 0;
+    var contractTimer = 0;
+    var toastTimer = 0;
+    var splatTimer = 0;
+    var sawLoadFinish = false;
+
+    function noop() {
+    }
+
+    function providerById(id) {
+        for (var p = 0; p < PROVIDERS.length; p++) {
+            if (PROVIDERS[p].id === id)
+                return PROVIDERS[p];
+        }
+        return null;
+    }
+
+    function provider() {
+        return providerById(providerId) || PROVIDERS[0];
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+            return ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '"' ? '&quot;' : '&#39;';
+        });
+    }
+
+    function closestEl(node, selector) {
+        while (node && node !== document) {
+            if (node.matches && node.matches(selector))
+                return node;
+            node = node.parentNode;
+        }
+        return null;
+    }
+
+    function call(method, args) {
+        var body = 'method=' + encodeURIComponent(method)
+            + '&token=' + encodeURIComponent(token);
+        args = args || {};
+        for (var key in args) {
+            if (args.hasOwnProperty(key) && args[key] !== undefined && args[key] !== null)
+                body += '&' + encodeURIComponent(key) + '=' + encodeURIComponent(args[key]);
+        }
+        return fetch('/call', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body
+        }).then(function (response) {
+            if (!response.ok)
+                throw new Error('engine HTTP ' + response.status);
+            return response.text();
+        });
+    }
+
+    function fire(method, args) {
+        return call(method, args).catch(noop);
+    }
+
+    /* ----------------------------------------------------------- utils */
+
+    function showToast(message) {
+        els.toaster.textContent = message;
+        els.toaster.classList.add('visible');
+        if (toastTimer)
+            clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            toastTimer = 0;
+            els.toaster.classList.remove('visible');
+        }, 3200);
+    }
+
+    function isIPv4(host) {
+        return /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    }
+
+    function isDomain(host) {
+        return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(host);
+    }
+
+    function normalizeInput(value) {
+        var text = String(value == null ? '' : value).replace(/^\s+|\s+$/g, '');
+        if (!text)
+            return '';
+        if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(text))
+            return text;
+        if (/\s/.test(text))
+            return provider().search + encodeURIComponent(text);
+        var first = text.split(/[\/?#]/)[0];
+        var colon = first.indexOf(':');
+        var host = (colon >= 0 ? first.slice(0, colon) : first).toLowerCase();
+        if (!(host === 'localhost' || isIPv4(host) || isDomain(host)))
+            return provider().search + encodeURIComponent(text);
+        var local = host === 'localhost' || isIPv4(host) || /^192\.168\./.test(host) || /^10\./.test(host);
+        return (local ? 'http://' : 'https://') + text;
+    }
+
+    function displayUrl(url) {
+        if (!url)
+            return '';
+        if (/^about:blank$/i.test(url))
+            return '';
+        return String(url).replace(/^(?:https?|ftp):\/\//i, '');
+    }
+
+    function hostOf(url) {
+        var match = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/([^\/?#]+)/.exec(url || '');
+        return match ? match[1] : '';
+    }
+
+    function isSecure(url) {
+        return /^https:/i.test(url || '');
+    }
+
+    /* ---------------------------------------------------------- tabs */
+
+    function addTab() {
+        var tab = {
+            key: nextTabKey++,
+            viewId: 0,
+            creating: null,
+            shown: false,
+            url: '',
+            pendingUrl: '',
+            title: '',
+            loading: false,
+            progress: 0,
+            canGoBack: false,
+            canGoForward: false,
+            navTime: 0
+        };
+        tabs.push(tab);
+        return tab;
+    }
+
+    function findTab(key) {
+        for (var t = 0; t < tabs.length; t++) {
+            if (tabs[t].key === key)
+                return tabs[t];
+        }
+        return null;
+    }
+
+    function activeTab() {
+        return findTab(activeKey) || tabs[0] || null;
+    }
+
+    function overlaysOpen() {
+        return menuOpen || tabsOpen || settingsOpen || symOpen;
+    }
+
+    function homeVisible() {
+        var tab = activeTab();
+        return !editing && (!overlaysOpen() || tabsOpen) && (!tab || (!tab.url && !tab.pendingUrl));
+    }
+
+    function titleBarHeight() {
+        return Math.round(10 * duPx);
+    }
+
+    function barHeight() {
+        return Math.round((contracted ? 3.75 : (editing ? 12 : 10)) * duPx);
+    }
+
+    function geometryFor(viewId) {
+        var top = titleBarHeight();
+        var height = Math.max(1, screenH - top - barHeight());
+        return call('setGeometry', { id: viewId, arg1: 0, arg2: top, arg3: screenW, arg4: height })
+            .catch(noop)
+            .then(function () { return call('setZOrder', { id: viewId, arg1: 2 }).catch(noop); });
+    }
+
+    function tabPanelWidth() {
+        return Math.max(1, Math.min(screenW, screenH) - (duPx <= 8 ? 128 : 158));
+    }
+
+    function tabsGeometryFor(viewId) {
+        var panel = tabPanelWidth();
+        return call('setGeometry', { id: viewId, arg1: panel, arg2: 0, arg3: Math.max(1, screenW - panel), arg4: Math.max(1, screenH - barHeight()) })
+            .catch(noop)
+            .then(function () { return call('setZOrder', { id: viewId, arg1: 2 }).catch(noop); });
+    }
+
+    function layoutActive() {
+        var tab = activeTab();
+        if (tab && tab.viewId)
+            geometryFor(tab.viewId);
+        els.progressBar.style.bottom = barHeight() + 'px';
+    }
+
+    function updateViewVisibility(tab, show) {
+        if (!tab || !tab.viewId || tab.shown === show)
+            return;
+        tab.shown = show;
+        if (show) {
+            geometryFor(tab.viewId);
+            fire('setZOrder', { id: tab.viewId, arg1: 2 });
+        }
+        fire('setVisible', { id: tab.viewId, arg1: show ? 'true' : 'false' });
+    }
+
+    function clearContractTimer() {
+        if (contractTimer) {
+            clearTimeout(contractTimer);
+            contractTimer = 0;
+        }
+    }
+
+    function scheduleContract(delay) {
+        clearContractTimer();
+        var tab = activeTab();
+        if (!tab || tab.url === '' && tab.pendingUrl === '')
+            return;
+        if (contracted || editing || tab.loading || overlaysOpen())
+            return;
+        contractTimer = setTimeout(function () {
+            contractTimer = 0;
+            var t = activeTab();
+            if (!t || (!t.url && !t.pendingUrl) || editing || t.loading || overlaysOpen() || contracted)
+                return;
+            setContracted(true);
+        }, delay || 3000);
+    }
+
+    function setContracted(value) {
+        value = !!value;
+        if (contracted === value)
+            return;
+        contracted = value;
+        layoutActive();
+        syncChrome();
+    }
+
+    /* ----------------------------------------------------- provider UI */
+
+    function renderProviderUi() {
+        var p = provider();
+        els.providerBadge.textContent = p.badge;
+        els.providerBadge.style.background = p.color;
+        els.providerBadge.style.color = p.fg;
+
+        var listHtml = '';
+        for (var i = 0; i < PROVIDERS.length; i++) {
+            var item = PROVIDERS[i];
+            var selected = item.id === providerId;
+            var check = '<span class="provider-check" aria-hidden="true"></span>';
+            listHtml += '<button class="provider-row' + (selected ? ' selected' : '') + '" type="button" data-provider="' + item.id + '">'
+                + '<span class="provider-badge" style="background:' + item.color + ';color:' + item.fg + '">' + escapeHtml(item.badge) + '</span>'
+                + '<span class="provider-name">' + escapeHtml(item.name) + '</span>'
+                + (selected ? check : '')
+                + '</button>';
+        }
+        els.providerList.innerHTML = listHtml;
+    }
+
+    function setProvider(id) {
+        if (!providerById(id))
+            return;
+        providerId = id;
+        try {
+            localStorage.setItem('brochure.searchProvider', providerId);
+        } catch (error) {
+        }
+        renderProviderUi();
+        if (editing)
+            updateEditOverlay();
+    }
+
+    /* ------------------------------------------------------- edit overlay */
+
+    function updateEditOverlay() {
+        if (!editing)
+            return;
+        var raw = els.urlField.value;
+        var empty = raw.replace(/^\s+|\s+$/g, '').length === 0;
+        els.searchText.textContent = empty ? 'Type search or address' : raw;
+        els.searchText.className = empty ? 'placeholder' : '';
+        els.providerList.classList.toggle('hidden', !providerListOpen);
+        if (providerListOpen) {
+            els.suggestionRow.classList.add('hidden');
+        } else if (!empty) {
+            els.suggestionRow.classList.remove('hidden');
+            els.suggestionText.textContent = normalizeInput(raw);
+        } else {
+            els.suggestionRow.classList.add('hidden');
+        }
+    }
+
+    function beginEdit() {
+        if (editing || overlaysOpen())
+            return;
+        clearContractTimer();
+        if (contracted) {
+            contracted = false;
+        }
+        editing = true;
+        providerListOpen = false;
+        layoutActive();
+        if (document.activeElement !== els.urlField)
+            els.urlField.focus();
+        syncChrome();
+        setTimeout(function () {
+            if (document.activeElement === els.urlField) {
+                try {
+                    els.urlField.select();
+                } catch (error) {
+                }
+            }
+        }, 20);
+    }
+
+    function cancelEdit() {
+        if (!editing)
+            return;
+        editing = false;
+        providerListOpen = false;
+        if (document.activeElement === els.urlField)
+            els.urlField.blur();
+        layoutActive();
+        syncChrome();
+    }
+
+    /* ------------------------------------------------------- navigation */
+
+    function ensureView(tab) {
+        if (tab.viewId)
+            return Promise.resolve(tab.viewId);
+        if (tab.creating)
+            return tab.creating;
+        tab.creating = call('create', { group: group }).then(function (text) {
+            tab.creating = null;
+            var id = parseInt(text, 10) || 0;
+            if (!id) {
+                showToast('Engine: ' + (text || 'cannot open view'));
+                return 0;
+            }
+            tab.viewId = id;
+            tab.shown = false;
+            var top = titleBarHeight();
+            var height = Math.max(1, screenH - top - barHeight());
+            return call('setGeometry', { id: id, arg1: 0, arg2: top, arg3: screenW, arg4: height })
+                .catch(noop)
+                .then(function () { return call('setZOrder', { id: id, arg1: 2 }).catch(noop); })
+                .then(function () { return id; });
+        }).catch(function () {
+            tab.creating = null;
+            showToast('Engine unreachable');
+            return 0;
+        });
+        return tab.creating;
+    }
+
+    function navigateActive(raw) {
+        var url = normalizeInput(raw);
+        if (!url)
+            return;
+        var tab = activeTab();
+        if (!tab)
+            return;
+        clearContractTimer();
+        if (contracted) {
+            contracted = false;
+            syncChrome();
+        }
+        editing = false;
+        providerListOpen = false;
+        menuOpen = false;
+        tabsOpen = false;
+        settingsOpen = false;
+        symOpen = false;
+        if (document.activeElement === els.urlField)
+            els.urlField.blur();
+        var prevUrl = tab.url;
+        var prevTitle = tab.title;
+        tab.url = url;
+        tab.pendingUrl = url;
+        tab.title = '';
+        tab.loading = true;
+        tab.progress = 0.04;
+        tab.navTime = Date.now();
+        layoutActive();
+        syncChrome();
+        ensureView(tab).then(function (id) {
+            if (!id) {
+                tab.url = prevUrl || '';
+                tab.pendingUrl = '';
+                tab.title = prevTitle || '';
+                tab.loading = false;
+                tab.progress = 0;
+                syncChrome();
+                return;
+            }
+            if (tab !== activeTab())
+                return;
+            layoutActive();
+            syncChrome();
+            return call('loadURL', { id: id, arg1: url }).then(function (answer) {
+                if (answer && answer.indexOf('ERR') === 0) {
+                    tab.url = prevUrl || '';
+                    tab.pendingUrl = '';
+                    tab.title = prevTitle || '';
+                    tab.loading = false;
+                    tab.progress = 0;
+                    showToast('Cannot load: ' + answer);
+                    syncChrome();
+                    schedulePoll(200);
+                    return;
+                }
+                schedulePoll(140);
+            });
+        }).catch(function () {
+            tab.url = prevUrl || '';
+            tab.pendingUrl = '';
+            tab.title = prevTitle || '';
+            tab.loading = false;
+            tab.progress = 0;
+            showToast('Engine unreachable');
+            syncChrome();
+        });
+    }
+
+    function doReload() {
+        var tab = activeTab();
+        if (!tab || !tab.viewId || !tab.url || tab.loading || homeVisible())
+            return;
+        clearContractTimer();
+        if (contracted)
+            setContracted(false);
+        tab.loading = true;
+        tab.progress = 0.04;
+        tab.pendingUrl = tab.url;
+        tab.navTime = Date.now();
+        fire('reload', { id: tab.viewId });
+        syncChrome();
+        schedulePoll(180);
+    }
+
+    function doStop() {
+        var tab = activeTab();
+        if (!tab || !tab.viewId || !tab.loading)
+            return;
+        tab.loading = false;
+        tab.pendingUrl = '';
+        tab.progress = 0;
+        syncChrome();
+        fire('stop', { id: tab.viewId });
+        schedulePoll(200);
+    }
+
+    function doBack() {
+        var tab = activeTab();
+        if (!tab || !tab.viewId || !tab.canGoBack || homeVisible() || editing || overlaysOpen())
+            return;
+        clearContractTimer();
+        fire('goBack', { id: tab.viewId });
+        schedulePoll(150);
+    }
+
+    function doForward() {
+        var tab = activeTab();
+        if (!tab || !tab.viewId || !tab.canGoForward || homeVisible() || editing || overlaysOpen())
+            return;
+        clearContractTimer();
+        fire('goForward', { id: tab.viewId });
+        schedulePoll(150);
+    }
+
+    /* ------------------------------------------------ tab/menu/settings */
+
+    function openTabs() {
+        if (tabsOpen)
+            return;
+        if (editing)
+            cancelEdit();
+        clearContractTimer();
+        menuOpen = false;
+        settingsOpen = false;
+        symOpen = false;
+        contracted = false;
+        tabsOpen = true;
+        els.tabsScreen.style.width = tabPanelWidth() + 'px';
+        renderTabs();
+        syncChrome();
+        schedulePoll(120);
+    }
+
+    function closeTabs() {
+        if (!tabsOpen)
+            return;
+        tabsOpen = false;
+        syncChrome();
+        schedulePoll(120);
+    }
+
+    function selectTab(key) {
+        var tab = findTab(key);
+        if (!tab)
+            return;
+        if (key === activeKey) {
+            closeTabs();
+            return;
+        }
+        activeKey = key;
+        contracted = false;
+        tabsOpen = false;
+        syncChrome();
+        schedulePoll(120);
+    }
+
+    function closeTab(key) {
+        var index = -1;
+        for (var t = 0; t < tabs.length; t++) {
+            if (tabs[t].key === key)
+                index = t;
+        }
+        if (index < 0)
+            return;
+        var tab = tabs[index];
+        if (tab.viewId) {
+            tab.shown = false;
+            fire('setVisible', { id: tab.viewId, arg1: 'false' });
+            fire('destroy', { id: tab.viewId });
+            tab.viewId = 0;
+        }
+        tabs.splice(index, 1);
+        clearContractTimer();
+        if (!tabs.length) {
+            var fresh = addTab();
+            activeKey = fresh.key;
+            tabsOpen = false;
+            contracted = false;
+            syncChrome();
+            return;
+        }
+        if (activeKey === key) {
+            activeKey = tabs[Math.min(index, tabs.length - 1)].key;
+            contracted = false;
+        }
+        renderTabs();
+        syncChrome();
+        schedulePoll(120);
+    }
+
+    function createNewTab() {
+        if (tabs.length >= maxTabs) {
+            showToast('Maximum ' + maxTabs + ' tabs');
+            return;
+        }
+        var tab = addTab();
+        activeKey = tab.key;
+        tabsOpen = false;
+        clearContractTimer();
+        contracted = false;
+        editing = false;
+        syncChrome();
+        schedulePoll(100);
+    }
+
+    function renderTabs() {
+        var html = '';
+        for (var t = 0; t < tabs.length; t++) {
+            var tab = tabs[t];
+            var selected = tab.key === activeKey;
+            var title = tab.title || (tab.url ? hostOf(tab.url) : 'New Tab');
+            var url = displayUrl(tab.url || tab.pendingUrl || '');
+            html += '<div class="tab-row' + (selected ? ' selected' : '') + '" data-key="' + tab.key + '">'
+                + '<button class="tab-row-main" type="button" data-select="' + tab.key + '">'
+                + '<span class="tab-preview" aria-hidden="true"></span>'
+                + '<span class="tab-text"><span class="tab-title">' + escapeHtml(title || 'New Tab') + '</span>'
+                + '<span class="tab-url">' + escapeHtml(url || 'New Tab') + '</span></span>'
+                + '</button>'
+                + '<button class="tab-close" type="button" data-close="' + tab.key + '" aria-label="Close tab">'
+                + '<span class="tab-close-icon" aria-hidden="true"></span></button>'
+                + '</div>';
+        }
+        els.tabList.innerHTML = html;
+    }
+
+    function openMenu() {
+        if (menuOpen)
+            return;
+        clearContractTimer();
+        if (editing)
+            cancelEdit();
+        tabsOpen = false;
+        settingsOpen = false;
+        symOpen = false;
+        contracted = false;
+        menuOpen = true;
+        syncChrome();
+        schedulePoll(120);
+        setTimeout(function () {
+            els.overflowMenu.scrollTop = els.overflowMenu.scrollHeight;
+        }, 0);
+    }
+
+    function closeMenu() {
+        if (!menuOpen)
+            return;
+        menuOpen = false;
+        syncChrome();
+        schedulePoll(120);
+    }
+
+    function openSettings() {
+        if (settingsOpen)
+            return;
+        clearContractTimer();
+        menuOpen = false;
+        tabsOpen = false;
+        editing = false;
+        symOpen = false;
+        contracted = false;
+        settingsOpen = true;
+        syncChrome();
+        setTimeout(function () {
+            try {
+                els.settingsUrl.focus();
+            } catch (error) {
+            }
+        }, 30);
+    }
+
+    function closeSettings() {
+        if (!settingsOpen)
+            return;
+        settingsOpen = false;
+        try {
+            els.settingsUrl.blur();
+        } catch (error) {
+        }
+        syncChrome();
+        schedulePoll(120);
+    }
+
+    function startGridColumns() {
+        var w = screenW;
+        var h = screenH;
+        if (w > h)
+            return 4;
+        if (w === h)
+            return 3;
+        return 2;
+    }
+
+    function renderStartTiles() {
+        els.startGrid.style.gridTemplateColumns = 'repeat(' + startGridColumns() + ', 1fr)';
+        var html = '';
+        for (var q = 0; q < QUICK_LINKS.length; q++) {
+            var link = QUICK_LINKS[q];
+            html += '<button class="tile" type="button" data-url="' + escapeHtml(link.url) + '">'
+                + '<span class="tile-preview" aria-hidden="true"></span>'
+                + '<span class="tile-scrim" aria-hidden="true"></span>'
+                + '<span class="tile-lock" aria-hidden="true"></span>'
+                + '<span class="tile-text"><span class="tile-title">' + escapeHtml(link.title) + '</span>'
+                + '<span class="tile-host">' + escapeHtml(link.host) + '</span></span>'
+                + '</button>';
+        }
+        els.startGrid.innerHTML = html;
+    }
+
+    /* ------------------------------------------------------- sym picker */
+
+    function renderSym() {
+        var html = '';
+        for (var s = 0; s < SYMBOLS.length; s++)
+            html += '<button class="sym-key" type="button" data-sym="' + escapeHtml(SYMBOLS[s]) + '">' + escapeHtml(SYMBOLS[s]) + '</button>';
+        els.symGrid.innerHTML = html;
+    }
+
+    function openSym(isChrome, targetView) {
+        symIsChrome = !!isChrome;
+        symTargetView = targetView || 0;
+        symOpen = true;
+        syncChrome();
+    }
+
+    function closeSym() {
+        if (!symOpen)
+            return;
+        symOpen = false;
+        syncChrome();
+    }
+
+    function insertIntoField(field, text) {
+        if (!field)
+            return;
+        var start = field.selectionStart;
+        var end = field.selectionEnd;
+        if (typeof start !== 'number' || start < 0)
+            start = end = field.value.length;
+        field.value = field.value.slice(0, start) + text + field.value.slice(end);
+        var pos = start + text.length;
+        try {
+            field.setSelectionRange(pos, pos);
+        } catch (error) {
+        }
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function pickSym(ch) {
+        if (symIsChrome) {
+            var field = document.activeElement;
+            if (!field || (field !== els.urlField && field.tagName !== 'INPUT'))
+                field = els.urlField;
+            insertIntoField(field, ch);
+        } else if (symTargetView) {
+            var code = ch.charCodeAt(0);
+            fire('key', { id: symTargetView, arg1: '1', arg2: '0', arg3: code, arg4: '0' });
+            fire('key', { id: symTargetView, arg1: '0', arg2: '0', arg3: code, arg4: '0' });
+        }
+    }
+
+    window.chromeSym = function (isChrome, targetView) {
+        openSym(isChrome, targetView);
+    };
+
+    /* ------------------------------------------------- poll / state */
+
+    function applyState(tab, st) {
+        var wasLoading = tab.loading;
+        var stUrl = st.url || '';
+        if (tab.pendingUrl) {
+            if (stUrl === tab.pendingUrl) {
+                tab.url = stUrl;
+                tab.pendingUrl = '';
+            } else if (st.loading && stUrl) {
+                tab.url = stUrl;
+                tab.pendingUrl = '';
+            } else if (!st.loading && (Date.now() - tab.navTime > 1200)) {
+                tab.url = stUrl || tab.pendingUrl;
+                tab.pendingUrl = '';
+            }
+        } else {
+            tab.url = stUrl;
+        }
+        tab.title = st.title || tab.title || '';
+        if (!tab.url)
+            tab.title = '';
+        tab.loading = !!st.loading || (!!tab.pendingUrl && (Date.now() - tab.navTime) < 1500);
+        tab.progress = typeof st.progress === 'number' ? st.progress : 0;
+        tab.canGoBack = !!st.canGoBack;
+        tab.canGoForward = !!st.canGoForward;
+        if (wasLoading && !tab.loading && tab === activeTab())
+            sawLoadFinish = true;
+    }
+
+    function schedulePoll(delay) {
+        if (pollTimer)
+            clearTimeout(pollTimer);
+        pollTimer = setTimeout(pollOnce, delay || 450);
+    }
+
+    function pollOnce() {
+        pollTimer = 0;
+        var tasks = [];
+        for (var t = 0; t < tabs.length; t++) {
+            if (tabs[t].viewId)
+                tasks.push(tabs[t]);
+        }
+        if (!tasks.length)
+            return;
+        var remaining = tasks.length;
+        tasks.forEach(function (tab) {
+            call('getState', { id: tab.viewId }).then(function (text) {
+                var st = null;
+                try {
+                    st = JSON.parse(text);
+                } catch (error) {
+                }
+                if (st && st.id)
+                    applyState(tab, st);
+            }).catch(noop).then(function () {
+                remaining--;
+                if (remaining)
+                    return;
+                syncChrome();
+                if (sawLoadFinish)
+                    sawLoadFinish = false;
+                var anyLoading = false;
+                for (var i = 0; i < tabs.length; i++) {
+                    if (tabs[i].loading)
+                        anyLoading = true;
+                }
+                schedulePoll(anyLoading ? 220 : 600);
+            });
+        });
+    }
+
+    /* ------------------------------------------------------ chrome sync */
+
+    function syncChrome() {
+        var tab = activeTab();
+        var home = homeVisible();
+        var overlay = overlaysOpen();
+
+        var classes = [];
+        if (home)
+            classes.push('home');
+        if (editing)
+            classes.push('editing');
+        if (contracted && !home)
+            classes.push('contracted');
+        if (menuOpen)
+            classes.push('menu-open');
+        if (tabsOpen)
+            classes.push('tabs-open');
+        if (settingsOpen)
+            classes.push('settings-open');
+        if (symOpen)
+            classes.push('sym-open');
+        var searching = editing && (els.urlField.value.replace(/^\s+|\s+$/g, '').length > 0 || providerListOpen);
+        if (searching)
+            classes.push('searching');
+        document.body.className = classes.join(' ');
+
+        var showPage = !!tab && !!tab.viewId && !home && !editing && (!overlay || tabsOpen);
+        for (var i = 0; i < tabs.length; i++) {
+            var isActive = tabs[i] === tab;
+            var vis = isActive && showPage;
+            if (vis) {
+                if (tabsOpen)
+                    tabsGeometryFor(tabs[i].viewId);
+                else
+                    geometryFor(tabs[i].viewId);
+            }
+            updateViewVisibility(tabs[i], vis);
+        }
+
+        var title = tab && tab.title ? tab.title : (tab && (tab.url || tab.pendingUrl) ? hostOf(tab.pendingUrl || tab.url) : appName);
+        els.titleBdi.textContent = title || appName;
+
+        var display = home || !tab ? '' : displayUrl(tab.pendingUrl || tab.url || '');
+        if (!editing && els.urlField.value !== display)
+            els.urlField.value = display;
+
+        var secureUrl = editing || home || !tab ? '' : (tab.pendingUrl || tab.url || '');
+        var secure = isSecure(secureUrl);
+        els.certIcon.classList.toggle('hidden', !secure || editing);
+        els.locationbar.classList.toggle('has-cert', secure && !editing);
+
+        var showStop = !!tab && tab.loading && !home && !editing && !overlay;
+        els.stop.classList.toggle('hidden', !showStop);
+        els.locationbar.classList.toggle('has-stop', showStop);
+
+        var canBack = !!tab && tab.canGoBack && !home && !overlay;
+        els.back.classList.toggle('cant-go-back', !canBack);
+        els.back.disabled = !canBack;
+
+        els.tabCounter.textContent = String(tabs.length);
+        els.tabCounter.classList.toggle('hidden', tabs.length <= 1);
+
+        els.menuReload.classList.toggle('disabled', !showPage || tab.loading);
+        els.menuForward.classList.toggle('disabled', !showPage || !tab.canGoForward);
+
+        updateEditOverlay();
+
+        var miniDisplay = home || !tab ? '' : displayUrl(tab.pendingUrl || tab.url || '');
+        els.miniUrl.textContent = miniDisplay;
+        els.miniCert.classList.toggle('hidden', !(miniDisplay && isSecure(secureUrl)));
+
+        var showProgress = !!tab && tab.loading && !home && !editing && !overlay;
+        els.progressBar.style.display = showProgress ? 'block' : 'none';
+        els.progressBar.style.bottom = barHeight() + 'px';
+        if (showProgress) {
+            var pct = tab.progress || 0;
+            if (pct < 0.04)
+                pct = 0.04;
+            if (pct > 1)
+                pct = 1;
+            els.progressFill.style.width = Math.round(pct * 100) + '%';
+        } else {
+            els.progressFill.style.width = '0%';
+        }
+
+        if (tabsOpen)
+            renderTabs();
+
+        document.title = tab && tab.title ? tab.title + ' - ' + appName : appName;
+    }
+
+    /* --------------------------------------------------------- events */
+
+    els.startGrid.addEventListener('click', function (event) {
+        var tile = closestEl(event.target, '.tile');
+        if (!tile)
+            return;
+        var url = tile.getAttribute('data-url');
+        if (url) {
+            clearContractTimer();
+            navigateActive(url);
+        }
+    });
+
+    els.urlField.addEventListener('focus', function () {
+        if (!editing)
+            beginEdit();
+    });
+    els.urlField.addEventListener('click', function () {
+        if (!editing)
+            beginEdit();
+    });
+    els.urlField.addEventListener('input', function () {
+        if (!editing) {
+            beginEdit();
+            return;
+        }
+        providerListOpen = false;
+        updateEditOverlay();
+        syncChrome();
+    });
+    els.urlField.addEventListener('keydown', function (event) {
+        if (event.keyCode === 13 || event.key === 'Enter') {
+            event.preventDefault();
+            var raw = els.urlField.value.replace(/^\s+|\s+$/g, '');
+            if (!raw)
+                return;
+            var tab = activeTab();
+            var target;
+            if (tab && tab.url && raw === displayUrl(tab.url))
+                target = tab.url;
+            else
+                target = normalizeInput(raw);
+            if (target) {
+                editing = false;
+                providerListOpen = false;
+                layoutActive();
+                navigateActive(target);
+            }
+        } else if (event.keyCode === 27 || event.key === 'Escape') {
+            event.preventDefault();
+            cancelEdit();
+        }
+    });
+
+    els.stop.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+    });
+    els.stop.addEventListener('click', function () {
+        doStop();
+    });
+
+    els.back.addEventListener('click', function () {
+        if (editing)
+            cancelEdit();
+        else
+            doBack();
+    });
+
+    els.providerButton.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+    });
+    els.providerButton.addEventListener('click', function () {
+        providerListOpen = !providerListOpen;
+        updateEditOverlay();
+    });
+
+    els.providerList.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+    });
+    els.providerList.addEventListener('click', function (event) {
+        var item = closestEl(event.target, '.provider-row');
+        if (!item)
+            return;
+        setProvider(item.getAttribute('data-provider'));
+        providerListOpen = false;
+        updateEditOverlay();
+        try {
+            els.urlField.focus();
+        } catch (error) {
+        }
+    });
+
+    els.suggestionRow.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+    });
+    els.suggestionRow.addEventListener('click', function () {
+        var raw = els.urlField.value.replace(/^\s+|\s+$/g, '');
+        if (!raw)
+            return;
+        editing = false;
+        providerListOpen = false;
+        layoutActive();
+        navigateActive(normalizeInput(raw));
+    });
+
+    els.showTabsContainer.addEventListener('click', function () {
+        openTabs();
+    });
+    els.tabList.addEventListener('click', function (event) {
+        var close = closestEl(event.target, '.tab-close');
+        if (close) {
+            event.stopPropagation();
+            closeTab(parseInt(close.getAttribute('data-close'), 10));
+            return;
+        }
+        var select = closestEl(event.target, '.tab-row-main');
+        if (select) {
+            selectTab(parseInt(select.getAttribute('data-select'), 10));
+            return;
+        }
+    });
+    els.tabsScreen.addEventListener('click', function (event) {
+        var option = closestEl(event.target, '.tab-option');
+        if (!option)
+            return;
+        var action = option.getAttribute('data-tab-action');
+        if (action === 'newtab')
+            createNewTab();
+        else
+            closeTabs();
+    });
+
+    els.settingsBack.addEventListener('click', function () {
+        closeSettings();
+    });
+    els.overflowMenuBtn.addEventListener('click', function () {
+        openMenu();
+    });
+    els.overflowClose.addEventListener('click', function () {
+        closeMenu();
+    });
+    els.overflowMenu.addEventListener('click', function (event) {
+        var item = closestEl(event.target, '.menu-item');
+        if (!item || item.classList.contains('disabled'))
+            return;
+        var action = item.getAttribute('data-action');
+        if (action === 'settings') {
+            menuOpen = false;
+            openSettings();
+        } else if (action === 'forward') {
+            menuOpen = false;
+            doForward();
+        } else if (action === 'reload') {
+            menuOpen = false;
+            doReload();
+        } else {
+            closeMenu();
+        }
+    });
+
+    els.symClose.addEventListener('click', function () {
+        closeSym();
+    });
+    els.symGrid.addEventListener('click', function (event) {
+        var key = closestEl(event.target, '.sym-key');
+        if (!key)
+            return;
+        pickSym(key.getAttribute('data-sym'));
+    });
+
+    els.miniBar.addEventListener('click', function () {
+        if (!contracted || editing || overlaysOpen())
+            return;
+        setContracted(false);
+    });
+
+    window.addEventListener('resize', function () {
+        layoutActive();
+        syncChrome();
+    });
+
+    window.onerror = function (message) {
+        showToast('Chrome error: ' + message);
+        return false;
+    };
+
+    /* ----------------------------------------------------------- init */
+
+    document.documentElement.style.fontSize = duPx + 'px';
+    renderStartTiles();
+    renderProviderUi();
+    renderSym();
+    var first = addTab();
+    activeKey = first.key;
+    syncChrome();
+    if (startUrl)
+        navigateActive(startUrl);
+
+    var debugState = (location.hash || '').replace('#', '');
+    if (debugState === 'menu')
+        openMenu();
+    else if (debugState === 'tabs')
+        openTabs();
+    else if (debugState === 'settings')
+        openSettings();
+    else if (debugState === 'page' || debugState === 'editpage') {
+        var dt = activeTab();
+        dt.url = 'https://en.wikipedia.org/wiki/BlackBerry_Classic';
+        dt.title = 'BlackBerry Classic - Wikipedia';
+        dt.canGoBack = true;
+        syncChrome();
+        if (debugState === 'editpage')
+            beginEdit();
+    } else if (debugState === 'edit') {
+        beginEdit();
+    } else if (debugState === 'search') {
+        els.urlField.value = 'example.com';
+        beginEdit();
+        syncChrome();
+    } else if (debugState === 'sym')
+        openSym(true, 0);
+})();
+</script>
+</body>
+</html>
