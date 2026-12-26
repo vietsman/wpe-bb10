@@ -52,3 +52,6 @@ Reverted all Session 4 smoothness changes (glFinish/60Hz usleep pacing, 2 CPU ti
 
 ## Session 6 (2026-12-26)
 Scroll smoothness: frame 62 -> 16 ms median (p90 25). Conditional wheel listener, actual-dt fling, fence skip in quad path, frameDone direct + UI suppression, removed redundant screen_post_window. Cleaned logs. Final bar md5 a49daf2cd3f3b01cd177705efdff2f7f; main 2167381893 60152; engine 2083429870 688064; WPE 3618434686 103803388; STAGE 097deb883278cd5391a80b5d62002827. Installed + verified on 9395. Branch single-pass created for the single-pass rendering experiment.
+
+## Session 7 (2026-12-26): single-pass white screen fixed
+Root cause: stale Ganesh GL state cache after raw GL tile uploads (BitmapTexture::bindAsSurface/updateContents) — single-pass dropped presentQuad()'s per-frame grContext->resetContext(), so Ganesh skipped rebinding FBO 0/viewport and drew frames into the last tile's FBO. Fix: resetContext() after raw-GL tile updates in SkiaBackingStore::Tile::update (usedRawGL guard). Also fixed presenter surface origin to kBottomLeft_GrSurfaceOrigin. Verified: start page + tall test page render and scroll correctly; frame total med 3 ms (p90 5) vs two-pass 16 ms (p90 25). Cleaned lib md5 d329bbdd0f17fadd8a31ac686805dadc cksum 3088076070 103808360; snapshots synced; .bar rebuilt.

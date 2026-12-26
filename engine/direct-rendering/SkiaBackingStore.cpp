@@ -291,6 +291,7 @@ void SkiaBackingStore::Tile::update(const IntRect& dirtyRect, const IntRect& til
         m_surface = nullptr;
     }
 
+    bool usedRawGL = false;
     if (buffer.isBackedByOpenGL()) {
         auto& acceleratedBuffer = static_cast<CoordinatedAcceleratedTileBuffer&>(buffer);
         acceleratedBuffer.serverWait();
@@ -337,6 +338,7 @@ void SkiaBackingStore::Tile::update(const IntRect& dirtyRect, const IntRect& til
                 }
                 m_texture->copyFromExternalTexture(texture->id(), dirtyRect, { });
             }
+            usedRawGL = true;
         }
     } else {
         auto& unacceleratedBuffer = static_cast<CoordinatedUnacceleratedTileBuffer&>(buffer);
@@ -348,6 +350,15 @@ void SkiaBackingStore::Tile::update(const IntRect& dirtyRect, const IntRect& til
             }
         }
         m_texture->updateContents(unacceleratedBuffer.data(), dirtyRect, { }, unacceleratedBuffer.stride(), buffer.pixelFormat());
+        usedRawGL = true;
+    }
+
+    // BitmapTexture's raw GL uploads (bindAsSurface/updateContents/copyFromExternalTexture) change
+    // the bound framebuffer, viewport and texture bindings on the same context Ganesh uses. Invalidate
+    // Ganesh's cached GL state so the next flush rebinds its own render target and textures.
+    if (usedRawGL) {
+        if (auto* grContext = PlatformDisplay::sharedDisplay().skiaGrContext())
+            grContext->resetContext();
     }
 
     WTFEndSignpost(this, SkiaBackingStoreTileUpdate);

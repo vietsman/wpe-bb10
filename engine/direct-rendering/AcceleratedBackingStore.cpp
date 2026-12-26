@@ -339,6 +339,10 @@ void AcceleratedBackingStore::renderPendingBuffer()
 
 void AcceleratedBackingStore::frameDone()
 {
+    if (auto* toplevel = wpe_view_get_toplevel(m_wpeView.get())) {
+        if (WPE_IS_TOPLEVEL_BB10(toplevel) && wpe_toplevel_bb10_quad_enabled(toplevel))
+            return;
+    }
     if (RefPtr legacyMainFrameProcess = m_legacyMainFrameProcess.get())
         legacyMainFrameProcess->send(Messages::AcceleratedSurface::FrameDone(), m_surfaceID);
 }

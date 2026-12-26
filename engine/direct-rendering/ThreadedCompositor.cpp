@@ -605,8 +605,12 @@ void ThreadedCompositor::renderLayerTree()
 
     if (m_context)
         m_context->swapBuffers();
-    else
-        PlatformDisplay::sharedDisplay().skiaGLContext()->swapBuffers();
+    else {
+#if OS(QNX)
+        if (!m_surface->usesQuadSinglePass())
+#endif
+            PlatformDisplay::sharedDisplay().skiaGLContext()->swapBuffers();
+    }
 
     m_surface->didRenderFrame(targetContents);
     m_surface->sendFrame();

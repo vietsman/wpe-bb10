@@ -1079,4 +1079,52 @@ Implementation (all in `.cache/src/wpewebkit-dfg/`):
     surface.
 - `ThreadedCompositor.cpp`: skips `skiaGLContext()->swapBuffers()` in
   single-pass (the swap happens in sendFrame).
-- Status: building; not yet tested on the phone.
+
+### White screen root cause and fix (2026-12-26)
+
+Symptom: in single-pass the window showed only the first frame (red clear +
+green probe rect); tiles/images never appeared. Solid-color Skia draws
+(`clear`, `drawRect`) reached the window, image/texture draws did not.
+
+Root cause: **stale Ganesh GL state cache after raw GL tile uploads.**
+`SkiaBackingStore::Tile::update()` (CPU tile path on BB10) calls
+`BitmapTexture::bindAsSurface()` (binds the tile FBO, sets the tile viewport,
+binds texture 0) and `BitmapTexture::updateContents()` (raw `glBindTexture` /
+`glTexSubImage2D`) on the same EGL context Ganesh uses, behind Ganesh's back.
+Ganesh's `GrGLGpu` caches the bound render target (`fHWBoundRenderTargetUniqueID`),
+viewport, scissor and texture-unit bindings. In the two-pass path `presentQuad()`
+called `grContext->resetContext()` after its raw GL presenter draw, which
+invalidated that cache every frame, so the next frame's `flushRenderTarget()`
+rebound the FBO texture and viewport. Single-pass removed `presentQuad()` and
+therefore the `resetContext()`, so from frame 2 on Ganesh's `flushRenderTarget()`
+saw a cache hit for the presenter render target (FBO 0) and skipped
+`glBindFramebuffer(0)` / `glViewport(720,720)` — the whole frame was drawn into
+the last tile's FBO (720x208/256 viewport) instead of the window. The window
+kept showing frame 1 (red + green probe), and the tile/image draws went into
+the tile FBO and were clipped to the tile viewport.
+
+Fix: in `SkiaBackingStore::Tile::update()`, after the raw-GL branches
+(`copyFromExternalTexture` / `updateContents`), call
+`PlatformDisplay::sharedDisplay().skiaGrContext()->resetContext()` (guarded by
+`usedRawGL`, so the DDL/Ganesh-only branch is unaffected). This is the
+single-pass equivalent of the `resetContext()` that `presentQuad()` did in
+two-pass.
+
+Also fixed: presenter Skia surface origin must be `kBottomLeft_GrSurfaceOrigin`
+(the Screen window surface's FBO 0 is bottom-left; with `kTopLeft` the whole
+frame was vertically flipped).
+
+Verified on blackberry-9395 (cleaned build, no diagnostics): start page renders
+correctly (Reddit / Wikipedia / Hacker News / Example tiles + address bar), app
+log clean (`BB10 quad: presenter ready ...` only), no `BB10 single:` lines.
+
+Diagnostics removed: `BB10 single:` logs and probes in `AcceleratedSurface.cpp`,
+`ThreadedCompositor.cpp` (red clear + green rect probe, paint log),
+`SkiaCompositingLayer.cpp`, `SkiaBackingStore.cpp` (tile branch/readback/ddl
+logs), `SkiaCompositingLayerImageSetBatch.cpp` (flush probe + tile-image /
+blue-raster probes), and the leftover `BB10 quad: syncQuadState` log in
+`AcceleratedBackingStore.cpp`. `engine/direct-rendering/` snapshots synced
+(including `SkiaCompositingLayerImageSetBatch.cpp`).
+
+Final cleaned single-pass lib: md5 `d329bbdd0f17fadd8a31ac686805dadc`,
+cksum `3088076070 103808360`.

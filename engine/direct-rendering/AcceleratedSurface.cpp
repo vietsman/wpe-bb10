@@ -372,7 +372,7 @@ void AcceleratedSurface::prepareQuadSinglePass(const IntSize& size)
         framebufferInfo.fFormat = GL_RGBA8;
         auto backendRenderTarget = GrBackendRenderTargets::MakeGL(width, height, 0, stencilBits, framebufferInfo);
         auto properties = FontRenderOptions::singleton().createSurfaceProps();
-        presenter.skiaSurface = SkSurfaces::WrapBackendRenderTarget(PlatformDisplay::sharedDisplay().skiaGrContext(), backendRenderTarget, kTopLeft_GrSurfaceOrigin, kRGBA_8888_SkColorType, SkColorSpace::MakeSRGB(), &properties);
+        presenter.skiaSurface = SkSurfaces::WrapBackendRenderTarget(PlatformDisplay::sharedDisplay().skiaGrContext(), backendRenderTarget, kBottomLeft_GrSurfaceOrigin, kRGBA_8888_SkColorType, SkColorSpace::MakeSRGB(), &properties);
         presenter.skiaWidth = width;
         presenter.skiaHeight = height;
     }

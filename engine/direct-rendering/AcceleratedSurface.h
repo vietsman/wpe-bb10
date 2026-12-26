@@ -131,6 +131,10 @@ public:
 
     SkCanvas* canvas();
 
+#if OS(QNX)
+    bool usesQuadSinglePass() const;
+#endif
+
     void willDestroyGLContext();
     void willRenderFrame(const WebCore::IntSize&);
 
@@ -186,7 +190,10 @@ private:
 #if OS(QNX)
     bool usesQuadPresentation() const;
     void setQuadState(const String& groupName, int x, int y, int width, int height, int zorder, bool visible);
+    void prepareQuadSinglePass(const WebCore::IntSize&);
     void presentQuad(unsigned texture, const WebCore::IntSize& textureSize);
+    void swapQuadSinglePass();
+    bool readQuadSnapshot(WebCore::ShareableBitmap&);
     void destroyQuadPresenter();
     void applyQuadWindowState();
     QuadPresenter* m_quadPresenter { nullptr };
