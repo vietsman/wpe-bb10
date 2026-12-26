@@ -1250,3 +1250,54 @@ appear under the page view, and few other bugs."
   cksum `2748176177 689388`; WPE unchanged `1278035359 103808396`; STAGE_ID
   `c2f8b6cb65cb90cd17ca44c9dac66350`. Not installed yet; phone still runs the
   previous installed build (special chars + overlay fixes).
+
+### Greyed-out home screen icon after closing the app (2026-12-26)
+
+User question: "Why does the app get greyed out when I close it?"
+
+Root cause: the app never actually exits when closed. After the user closed
+it, `pidin ar` still showed the app process plus `WPEWebProcess` and
+`WPENetworkProcess`; the navigator rundata showed it backgrounded
+(`active:false`, `covered:true`, `visible:false`, `window_state::invisible`),
+not exited. Tapping the greyed icon did nothing; slaying the processes
+restored the normal icon. Two causes:
+- `engine/selfapp/native/bar-descriptor.xml` declares `run_when_backgrounded`,
+  so BB10 lets the app keep running when backgrounded.
+- `engine/debugapp/native/browser.c`'s BPS loop only handled the back key
+  (`NAVIGATOR_SYSKEY_PRESS`) and ignored `NAVIGATOR_EXIT` (the event the
+  navigator sends when the user closes the app; the app gets 3 seconds to
+  exit). The app ignored the close request and stayed alive.
+
+Fix: `browser.c` now handles `NAVIGATOR_EXIT` in the BPS loop: logs
+`navigator exit` and calls `_exit(0)`. The WPE children exit when the IPC
+connection closes (verified: slaying the app process also ends both WPE
+children).
+
+Verification on blackberry-9395 with the installed build:
+- Sent `msg::terminateDname` / `dat::io.github.browser10.selfapp.testDev_r10_selfapp5387222b`
+  to `/pps/system/navigator/control` (the same message the installer sends):
+  the app logged `navigator exit`, all three processes exited, the navigator
+  dropped the rundata, and the home screen icon returned to full color.
+- SYM key via the engine API (`key` id=1 arg1=1/0 arg2=113 arg3=61651):
+  engine logged `key view=1 ... val=0xf0d3`, app debug-log logged
+  `vkb: show mode=2 view=1` (the VKB symbol layout request). No VKB appears
+  on the Classic (built-in keyboard; BB10 docs say the VKB is not supported
+  on devices with a built-in keyboard). The VKB control thread logs
+  `vkb: control on 127.0.0.1:8767` at startup.
+
+Installer gotcha: the installer sends `terminateDname` to the navigator and
+waits for the reply. If the old app is still running and ignores
+`NAVIGATOR_EXIT`, the navigator hangs for 120 s and the install fails with
+`result::failure 500 /pps/system/navigator/control: navigator service failed`.
+Slay the app before installing; after a failed attempt remove
+`/pps/system/installer/upd/current/job.Browser10Self.bar` and
+`/apps/.new.io.github.browser10.selfapp.testDev_r10_selfapp5387222b` before
+retrying.
+
+Final installed artifacts (installer result::success, RAM stage re-staged):
+- `engine/selfapp/Browser10Self.bar` md5 `fc5a44331d87dfc19a13e1abc6179433`,
+  cksum `3762426048 139707505`.
+- `main` cksum `1571222235 62556` (NAVIGATOR_EXIT handling + VKB/SYM wiring).
+- `libbb10engine.so` cksum `2748176177 689388` (VKB/SYM wiring).
+- `libWPEWebKit-2.0.so.1.11.7` cksum `1278035359 103808396` (unchanged).
+- STAGE_ID `c2f8b6cb65cb90cd17ca44c9dac66350`.

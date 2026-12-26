@@ -759,6 +759,14 @@ int main(void)
                 } else {
                     navigator_syskey_press_response(id, false);
                 }
+            } else if (bps_event_get_domain(event) == navigatorDomain
+                && bps_event_get_code(event) == NAVIGATOR_EXIT) {
+                /* The user closed the app.  Exit now: the navigator gives us
+                 * 3 seconds, and a lingering process keeps the home screen
+                 * icon greyed out and unlaunchable.  The WPE children exit
+                 * when our IPC connection closes. */
+                logf_("navigator exit");
+                _exit(0);
             }
             rc = bps_get_event(&event, 0);
         }
