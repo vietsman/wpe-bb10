@@ -1218,9 +1218,18 @@ appear under the page view, and few other bugs."
   source (added `wpe_toplevel_bb10_quad_enabled`, removed the temporary
   `toplevel set_visible` log).
 
-### Artifacts
+### Artifacts (installed on blackberry-9395, installer result::success)
 
-- `libWPEWebKit-2.0.so.1.11.7` cksum `1278035359 103808396` (flush fix).
+- `engine/selfapp/Browser10Self.bar` md5 `5ea4aa28d0fcd3c7f9c63dad26798afa`,
+  cksum `3848541600 139706065`.
+- `main` cksum `2167381893 60152` (unchanged).
 - `libbb10engine.so` cksum `1587346690 689192` (keyboard fix).
-- Pushed to `/dev/shmem/var/` and verified on 9395 (RAM stage); `.bar` package
-  rebuild pending.
+- `libWPEWebKit-2.0.so.1.11.7` cksum `1278035359 103808396` (flush fix).
+- STAGE_ID `af6e966f03e3e5690e2f0f2fa3bf29cd`; RAM stage re-staged from the
+  package on launch (marker updated), app launched from the home screen.
+- Verified on the installed build: start page renders; Alt+@ (mods 4) inserts
+  '@'; overflow menu shows above the page (page window `vis=0`) and the page
+  is restored (`vis=1`) on close.
+- `.bar` push note: the 133 MB push exceeds the 3-minute cap; resume with
+  `tail -c +<offset+1> Browser10Self.bar | ssh ... 'cat >> /var/rootdata/Browser10Self.bar'`
+  and verify `cksum` before installing.
