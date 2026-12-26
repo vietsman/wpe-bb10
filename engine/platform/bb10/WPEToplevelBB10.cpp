@@ -392,6 +392,11 @@ const char* wpe_toplevel_bb10_get_group_name(WPEToplevel* toplevel)
     return priv->groupName.length() ? priv->groupName.data() : "";
 }
 
+gboolean wpe_toplevel_bb10_quad_enabled(WPEToplevel* toplevel)
+{
+    return wpeToplevelBB10QuadEnabled(toplevel);
+}
+
 guint64 wpe_toplevel_bb10_get_render_count(WPEToplevel* toplevel)
 {
     return WPE_TOPLEVEL_BB10(toplevel)->priv->renderCount;
@@ -413,7 +418,6 @@ void wpe_toplevel_bb10_set_sensitivity(WPEToplevel* toplevel, const char* mode)
 void wpe_toplevel_bb10_set_visible(WPEToplevel* toplevel, gboolean visible)
 {
     auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
-    g_printerr("bb10-engine: toplevel set_visible %d (was %d)\n", visible ? 1 : 0, priv->visible ? 1 : 0);
     priv->visible = visible;
     if (priv->window) {
         int value = visible ? 1 : 0;

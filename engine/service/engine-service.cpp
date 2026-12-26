@@ -3318,14 +3318,59 @@ typedef struct {
     guint modifiers;
 } KeyDispatch;
 
+/* QNX Screen keyboard modifiers (sys/keycodes.h): SHIFT 0x1, CTRL 0x2,
+ * ALT 0x4, ALTGR 0x8, CAPS_LOCK 0x10000. */
 static WPEModifiers wpe_modifiers_from_screen(int modifiers)
 {
     WPEModifiers result = (WPEModifiers)0;
     if (modifiers & 0x1) result = (WPEModifiers)(result | WPE_MODIFIER_KEYBOARD_SHIFT);
-    if (modifiers & 0x2) result = (WPEModifiers)(result | WPE_MODIFIER_KEYBOARD_CAPS_LOCK);
-    if (modifiers & 0x4) result = (WPEModifiers)(result | WPE_MODIFIER_KEYBOARD_CONTROL);
+    if (modifiers & 0x2) result = (WPEModifiers)(result | WPE_MODIFIER_KEYBOARD_CONTROL);
+    if (modifiers & 0x4) result = (WPEModifiers)(result | WPE_MODIFIER_KEYBOARD_ALT);
     if (modifiers & 0x8) result = (WPEModifiers)(result | WPE_MODIFIER_KEYBOARD_ALT);
+    if (modifiers & 0x10000) result = (WPEModifiers)(result | WPE_MODIFIER_KEYBOARD_CAPS_LOCK);
     return result;
+}
+
+/* Screen KEY_SYM is the Unicode code point for printable keys and
+ * KEYCODE_PC_KEYS (0xF000 + PC set-1 offset) for special keys.  WPE expects
+ * X11 keysyms: 0xFF00 + the same offset for special keys, Latin-1 1:1 for
+ * printable characters, and 0x01000000 | codepoint for other Unicode. */
+static guint screen_keyval_to_wpe(guint keyval)
+{
+    if ((keyval & 0xFF00) == 0xF000)
+        return 0xFF00 | (keyval & 0xFF);
+    switch (keyval) {
+    case 0x08:
+        return 0xFF08; /* BackSpace */
+    case 0x09:
+        return 0xFF09; /* Tab */
+    case 0x0D:
+        return 0xFF0D; /* Return */
+    case 0x1B:
+        return 0xFF1B; /* Escape */
+    case 0x7F:
+        return 0xFFFF; /* Delete */
+    default:
+        break;
+    }
+    if (keyval >= 0x20 && keyval <= 0x7E)
+        return keyval;
+    if (keyval >= 0xA0 && keyval <= 0xFF)
+        return keyval;
+    if (keyval > 0xFF && keyval <= 0x10FFFF)
+        return 0x01000000 | keyval;
+    return keyval;
+}
+
+static gboolean is_printable_keyval(guint keyval)
+{
+    if (keyval >= 0x20 && keyval <= 0x7E)
+        return TRUE;
+    if (keyval >= 0xA0 && keyval <= 0xFF)
+        return TRUE;
+    if ((keyval & 0xFF000000) == 0x01000000)
+        return TRUE;
+    return FALSE;
 }
 
 static gboolean dispatch_key_cb(gpointer userData)
@@ -3339,12 +3384,21 @@ static gboolean dispatch_key_cb(gpointer userData)
             g_printerr("bb10-engine: key view=%u down=%d code=%u val=0x%x mods=0x%x\n",
                 view->id, key->down, key->keycode, key->keyval, key->modifiers);
         }
+        guint keyval = screen_keyval_to_wpe(key->keyval);
+        WPEModifiers modifiers = wpe_modifiers_from_screen((int)key->modifiers);
+        /* BB10 physical keyboards produce alternate characters with Alt
+         * (e.g. Alt+P = '@').  WebKit's editor drops text insertion when
+         * altKey() is set, so treat Alt/AltGr as a character selector for
+         * printable keysyms that are not combined with Ctrl. */
+        if ((modifiers & WPE_MODIFIER_KEYBOARD_ALT) && !(modifiers & WPE_MODIFIER_KEYBOARD_CONTROL)
+            && is_printable_keyval(keyval))
+            modifiers = (WPEModifiers)(modifiers & ~WPE_MODIFIER_KEYBOARD_ALT);
         wpe_view_focus_in(view->wpeView);
         WPEInputSource source = WPE_INPUT_SOURCE_KEYBOARD;
         WPEEvent* event = wpe_event_keyboard_new(
             key->down ? WPE_EVENT_KEYBOARD_KEY_DOWN : WPE_EVENT_KEYBOARD_KEY_UP,
             view->wpeView, source, (guint32)(g_get_monotonic_time() / 1000),
-            wpe_modifiers_from_screen((int)key->modifiers), key->keycode, key->keyval);
+            modifiers, key->keycode, keyval);
         if (event) {
             wpe_view_event(view->wpeView, event);
             wpe_event_unref(event);

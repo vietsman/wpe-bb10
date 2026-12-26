@@ -157,6 +157,10 @@ static void quadSetWindowGeometry(QuadPresenter& p, int width, int height)
     screen_set_window_property_iv(p.window, SCREEN_PROPERTY_POSITION, position);
     screen_set_window_property_iv(p.window, SCREEN_PROPERTY_ZORDER, &zorder);
     screen_set_window_property_iv(p.window, SCREEN_PROPERTY_VISIBLE, &visible);
+    /* Window property sets are delayed-execution commands on QNX Screen;
+     * flush them so the compositor applies the new geometry immediately. */
+    if (p.screenContext)
+        screen_flush_context(p.screenContext, 0);
 }
 
 static void quadSetWindowPlacement(QuadPresenter& p)
@@ -169,6 +173,11 @@ static void quadSetWindowPlacement(QuadPresenter& p)
     screen_set_window_property_iv(p.window, SCREEN_PROPERTY_POSITION, position);
     screen_set_window_property_iv(p.window, SCREEN_PROPERTY_ZORDER, &zorder);
     screen_set_window_property_iv(p.window, SCREEN_PROPERTY_VISIBLE, &visible);
+    /* Delayed-execution properties: without a flush the hide/show and
+     * z-order changes never reach the compositor (the presenter skips
+     * eglSwapBuffers while hidden, so nothing else would flush them). */
+    if (p.screenContext)
+        screen_flush_context(p.screenContext, 0);
 }
 
 static void quadApplyGroup(QuadPresenter& p)
@@ -178,8 +187,11 @@ static void quadApplyGroup(QuadPresenter& p)
     CString group = p.groupName.utf8();
     if (!p.appliedGroup.isEmpty())
         screen_leave_window_group(p.window);
-    if (screen_join_window_group(p.window, group.data()) == 0)
+    if (screen_join_window_group(p.window, group.data()) == 0) {
         p.appliedGroup = p.groupName;
+        if (p.screenContext)
+            screen_flush_context(p.screenContext, 0);
+    }
 }
 
 static bool quadCreatePresenter(QuadPresenter& p, const IntSize& textureSize)
