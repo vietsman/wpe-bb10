@@ -44,6 +44,7 @@
 #include <WebCore/ShareableBitmap.h>
 #include <array>
 #include <fcntl.h>
+#include <time.h>
 #include <unistd.h>
 #include <wtf/SafeStrerror.h>
 #include <wtf/SystemTracing.h>
@@ -195,6 +196,8 @@ static bool quadCreatePresenter(QuadPresenter& p, const IntSize& textureSize)
         screen_set_window_property_iv(p.window, SCREEN_PROPERTY_FORMAT, &format);
         screen_set_window_property_iv(p.window, SCREEN_PROPERTY_USAGE, &usage);
         screen_set_window_property_iv(p.window, SCREEN_PROPERTY_SENSITIVITY, &sensitivity);
+        int idleMode = SCREEN_IDLE_MODE_KEEP_AWAKE;
+        screen_set_window_property_iv(p.window, SCREEN_PROPERTY_IDLE_MODE, &idleMode);
         quadApplyGroup(p);
     }
     int width = p.width > 0 ? p.width : textureSize.width();
@@ -241,10 +244,11 @@ static bool quadCreatePresenter(QuadPresenter& p, const IntSize& textureSize)
     if (!p.program) {
         static const char* vertexSource =
             "attribute vec2 position; varying vec2 uv;"
-            "void main() { uv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }";
+            "void main() { uv = vec2(position.x * 0.5 + 0.5, 0.5 - position.y * 0.5); gl_Position = vec4(position, 0.0, 1.0); }";
         static const char* fragmentSource =
             "precision mediump float; varying vec2 uv; uniform sampler2D frame;"
-            "void main() { gl_FragColor = texture2D(frame, uv); }";
+            "void main() { vec4 c = texture2D(frame, uv);"
+            " gl_FragColor = vec4(c.rgb + (1.0 - c.a), 1.0); }";
         auto compile = [](GLenum type, const char* source) -> GLuint {
             GLuint shader = glCreateShader(type);
             glShaderSource(shader, 1, &source, nullptr);
@@ -459,6 +463,14 @@ void AcceleratedSurface::presentQuad(unsigned texture, const WebCore::IntSize& t
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, presenter.width, presenter.height);
+    /* Skia may have left scissor/blend/depth/stencil/cull enabled for its own
+     * clips and draws.  The presenter owns this Screen surface and must draw
+     * the whole quad unconditionally. */
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_BLEND);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_STENCIL_TEST);
+    glDisable(GL_CULL_FACE);
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
     glUseProgram(presenter.program);
@@ -479,6 +491,14 @@ void AcceleratedSurface::presentQuad(unsigned texture, const WebCore::IntSize& t
         screen_post_window(presenter.window, buffers[0], 1, dirty, 0);
     }
     eglMakeCurrent(presenter.display, previousDraw, previousRead, previousContext);
+
+    /* This presenter uses raw GL (program, vertex array, texture unit,
+     * framebuffer, viewport, clear state) in the same EGL context as Skia.
+     * Tell Skia's Ganesh backend that its cached GL state is no longer valid,
+     * otherwise the next composed frame reuses the wrong program/state and
+     * renders corrupted transforms. */
+    if (auto* grContext = PlatformDisplay::sharedDisplay().skiaGrContext())
+        grContext->resetContext();
 }
 
 void AcceleratedSurface::destroyQuadPresenter()
@@ -631,8 +651,15 @@ void AcceleratedSurface::RenderTargetShareableBuffer::sync(bool useExplicitSync)
 {
     if (auto fence = createRenderingFence(useExplicitSync)) {
         m_renderingFenceFD = fence->exportFD();
-        if (!m_renderingFenceFD)
-            fence->clientWait();
+        if (!m_renderingFenceFD) {
+            /* QNX EGL 1.4 has KHR_fence_sync but no ANDROID_native_fence_sync,
+             * so the fence cannot be exported and clientWait() would stall the
+             * compositor thread until the GPU finishes every frame.  The quad
+             * presenter draws from the same GL context in order and posts the
+             * Screen buffer itself, so the wait is not needed there. */
+            if (!m_surface->usesQuadPresentation())
+                fence->clientWait();
+        }
     } else if (!m_surface->useSkia())
         glFlush();
 }
@@ -1601,10 +1628,11 @@ std::optional<SkColor> AcceleratedSurface::skiaClearColor(const OptionSet<WebCor
     if (backgroundColor && !backgroundColor->isOpaque())
         return SK_ColorTRANSPARENT;
 
-    if (reasons.contains(CompositionReason::AsyncScrolling))
-        return backgroundColor ? SkColor(*backgroundColor) : SK_ColorWHITE;
-
-    return std::nullopt;
+    UNUSED_PARAM(reasons);
+    /* Always clear the damaged region to the opaque page background (white
+     * when unset).  SkiaCompositingLayer clears only the damage region and
+     * repaints it, preserving damage-based partial compositing. */
+    return backgroundColor ? SkColor(*backgroundColor) : SK_ColorWHITE;
 }
 
 void AcceleratedSurface::clear(const OptionSet<WebCore::CompositionReason>& reasons)
@@ -1618,20 +1646,13 @@ void AcceleratedSurface::clear(const OptionSet<WebCore::CompositionReason>& reas
     }
 
     const auto backgroundColor = this->backgroundColor();
-    if (backgroundColor && !backgroundColor->isOpaque()) {
-        glClearColor(0, 0, 0, 0);
-        glClear(GL_COLOR_BUFFER_BIT);
-        return;
-    }
-
-    if (reasons.contains(CompositionReason::AsyncScrolling)) {
-        if (backgroundColor) {
-            auto [r, g, b, a] = backgroundColor->toResolvedColorComponentsInColorSpace(WebCore::ColorSpace::SRGB);
-            glClearColor(r, g, b, a);
-        } else
-            glClearColor(1, 1, 1, 1);
-        glClear(GL_COLOR_BUFFER_BIT);
-    }
+    if (backgroundColor) {
+        auto [r, g, b, a] = backgroundColor->toResolvedColorComponentsInColorSpace(WebCore::ColorSpace::SRGB);
+        glClearColor(r, g, b, a);
+    } else
+        glClearColor(1, 1, 1, 1);
+    glClear(GL_COLOR_BUFFER_BIT);
+    UNUSED_PARAM(reasons);
 }
 
 void AcceleratedSurface::didRenderFrame(TargetContents targetContents)

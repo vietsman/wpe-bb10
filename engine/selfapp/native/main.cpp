@@ -20,6 +20,8 @@ extern "C" int app_main(void);
 
 typedef int (*EngineMain)(int, char**);
 
+extern "C" volatile int app_setup_complete;
+
 static EngineMain engineMain;
 
 static void* appThread(void*)
@@ -151,17 +153,16 @@ static int stageRuntime(const char* dir)
 
     int candidate = strcmp(srcId, dstId) == 0;
     if (candidate) {
-        /* Reuse only if every staged file exists and has the packaged size;
-         * the shared /dev/shmem/var filenames can be overwritten by another
-         * app staging a different build. */
+        /* Reuse the RAM stage whenever its marker matches and every staged
+         * file exists.  Do not require eMMC package sizes to match: the RAM
+         * stage can be hot-updated without rewriting 100 MB libraries to
+         * eMMC, and eMMC writes on this device are slow and wear-sensitive. */
         for (const StageFile& staged : stageFiles) {
-            char src[1024], dst[1024];
-            snprintf(src, sizeof src, "%s/%s", dir, staged.relativePath);
+            char dst[1024];
             snprintf(dst, sizeof dst, "%s/%s", runtimeRoot, staged.flatName);
-            struct stat sourceStat, stagedStat;
-            if (stat(src, &sourceStat) != 0 || stat(dst, &stagedStat) != 0
-                || !S_ISREG(stagedStat.st_mode)
-                || sourceStat.st_size != stagedStat.st_size) {
+            struct stat stagedStat;
+            if (stat(dst, &stagedStat) != 0 || !S_ISREG(stagedStat.st_mode)
+                || stagedStat.st_size <= 0) {
                 candidate = 0;
                 break;
             }
@@ -257,6 +258,8 @@ int main(int argc, char** argv)
      * with /base fonts and /var/fontconfig prebuilt caches. */
     setenv("FONTCONFIG_FILE", "/base/etc/fontconfig/fonts.conf", 1);
     setenv("FONTCONFIG_PATH", "/base/etc/fontconfig", 1);
+    /* QNX HTTP/2 multiplexing stalls multi-resource pages; use HTTP/1.1. */
+    setenv("SOUP_FORCE_HTTP1", "1", 1);
     /* Keep WPE state/cache directories off eMMC; only the cookie store is
      * persisted explicitly on eMMC (BB10_WPE_COOKIE_STORAGE below). */
     setenv("XDG_CACHE_HOME", "/dev/shmem/var", 1);
@@ -349,6 +352,11 @@ int main(int argc, char** argv)
     pthread_t thread;
     if (pthread_create(&thread, nullptr, appThread, nullptr) != 0)
         fprintf(stderr, "selfapp: app thread failed\n");
+
+    /* Let the app thread finish Screen/BPS/touch-session setup before the
+     * engine starts spawning WebKit child processes. */
+    for (int i = 0; i < 3000 && !app_setup_complete; ++i)
+        usleep(1000);
 
     return engineMain(argc, argv);
 }

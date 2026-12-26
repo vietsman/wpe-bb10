@@ -206,6 +206,8 @@ static gboolean wpeToplevelBB10EnsureWindow(WPEToplevelBB10* toplevel)
     screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_SENSITIVITY, &sensitivity);
     int zorder = priv->zorder;
     screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_ZORDER, &zorder);
+    int idleMode = SCREEN_IDLE_MODE_KEEP_AWAKE;
+    screen_set_window_property_iv(priv->window, SCREEN_PROPERTY_IDLE_MODE, &idleMode);
 
     if (priv->x || priv->y) {
         int position[2] = { priv->x, priv->y };
@@ -411,6 +413,7 @@ void wpe_toplevel_bb10_set_sensitivity(WPEToplevel* toplevel, const char* mode)
 void wpe_toplevel_bb10_set_visible(WPEToplevel* toplevel, gboolean visible)
 {
     auto* priv = WPE_TOPLEVEL_BB10(toplevel)->priv;
+    g_printerr("bb10-engine: toplevel set_visible %d (was %d)\n", visible ? 1 : 0, priv->visible ? 1 : 0);
     priv->visible = visible;
     if (priv->window) {
         int value = visible ? 1 : 0;

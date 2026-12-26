@@ -17,6 +17,8 @@
 #include <glib-unix.h>
 #include <jsc/jsc.h>
 #include <errno.h>
+#include <fcntl.h>
+#include <math.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <signal.h>
@@ -80,6 +82,29 @@ typedef struct {
     gboolean touchActive;
     double lastTouchX;
     double lastTouchY;
+    gboolean touchMoved;
+    double touchStartX;
+    double touchStartY;
+    gint64 touchLastTime;
+    double touchVelocityX;
+    double touchVelocityY;
+    guint touchFlingTimer;
+    double touchFlingVX;
+    double touchFlingVY;
+    gint64 touchFlingLastTime;
+    struct {
+        gboolean active;
+        guint32 id;
+        double x;
+        double y;
+        double startX;
+        double startY;
+    } touches[5];
+    guint longPressTimer;
+    gboolean longPressFired;
+    gboolean pinchActive;
+    double pinchStartDistance;
+    double pinchStartMagnification;
 } ServiceView;
 
 typedef struct {
@@ -298,6 +323,21 @@ static ServiceView* view_for_id(const char* idString)
     return static_cast<ServiceView*>(g_hash_table_lookup(service->views, GUINT_TO_POINTER(id)));
 }
 
+static ServiceView* view_for_back(void)
+{
+    ServiceView* target = NULL;
+    GHashTableIter iter;
+    gpointer key, value;
+    g_hash_table_iter_init(&iter, service->views);
+    while (g_hash_table_iter_next(&iter, &key, &value)) {
+        ServiceView* view = (ServiceView*)value;
+        if (view->webView && view->visible && webkit_web_view_can_go_back(view->webView)
+            && (!target || view->id > target->id))
+            target = view;
+    }
+    return target;
+}
+
 static WPEModifiers wpe_modifiers_from_screen(int modifiers);
 
 static gboolean view_local_point(ServiceView* view, double* x, double* y)
@@ -308,10 +348,9 @@ static gboolean view_local_point(ServiceView* view, double* x, double* y)
     if (!toplevel || !WPE_IS_TOPLEVEL_BB10(toplevel))
         return FALSE;
     screen_window_t window = (screen_window_t)wpe_toplevel_bb10_get_window(toplevel);
-    if (!window)
-        return FALSE;
-    int position[2] = { 0, 0 };
-    screen_get_window_property_iv(window, SCREEN_PROPERTY_POSITION, position);
+    int position[2] = { view->x, view->y };
+    if (window)
+        screen_get_window_property_iv(window, SCREEN_PROPERTY_POSITION, position);
     *x -= position[0];
     *y -= position[1];
     return *x >= 0 && *y >= 0 && *x <= view->width && *y <= view->height;
@@ -480,6 +519,10 @@ static void view_destroy(ServiceView* view)
     g_free(view->pendingURL);
     if (view->pendingTimeout)
         g_source_remove(view->pendingTimeout);
+    if (view->touchFlingTimer)
+        g_source_remove(view->touchFlingTimer);
+    if (view->longPressTimer)
+        g_source_remove(view->longPressTimer);
     g_free(view);
 }
 
@@ -717,6 +760,15 @@ static void on_load_changed(WebKitWebView* webView, WebKitLoadEvent event, gpoin
     case WEBKIT_LOAD_FINISHED:
         emit_web_event(view, "DocumentLoadFinished", value->str);
         navigation_done(view);
+        /* Force WebKit to rebuild the layer tree for the new document.  After
+         * navigation on this WPE/Adreno port, a reused view can keep stale
+         * layer/tile state and paint only part of the new page (e.g. a fixed
+         * layer page after another page) until a resize.  A one-pixel resize
+         * nudge on idle forces a fresh layout/paint without changing the
+         * final 720x720 geometry. */
+        if (view->visible && view->wpeView)
+            g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, repaint_view_idle,
+                GUINT_TO_POINTER(view->id), NULL);
         /* A queued navigation is started by pending_load_timeout() once the
          * view has settled; starting it here is too early. */
         break;
@@ -942,6 +994,32 @@ static const char* keyboard_focus_script =
     "document.addEventListener('focusin',function(e){send(editable(e.target));},true);"
     "document.addEventListener('focusout',function(){"
     "setTimeout(function(){send(editable(document.activeElement));},0);},true);"
+    "/* Keep the page scrollable when an overlay/modal locks html overflow with "
+    "* inline overflow:hidden: direct touch scrolling targets the document. */"
+    "function unlockScroll(){if(document.getElementById('__bb10_scroll_unlock'))return;"
+    "var s=document.createElement('style');s.id='__bb10_scroll_unlock';"
+    "s.textContent='html{overflow-y:auto!important}';"
+    "(document.head||document.documentElement).appendChild(s);}"
+    "if(document.documentElement)unlockScroll();else document.addEventListener('DOMContentLoaded',unlockScroll,true);"
+    "/* While a modal locks html overflow, redirect wheel/touch-scroll events "
+    "* from fixed overlays to the document so the page stays scrollable.  The "
+    "* non-passive wheel listener is only attached while html overflow is "
+    "* locked: an always-on listener marks the whole page as a synchronous "
+    "* wheel region and forces every scroll event through the main thread. */"
+    "function wheelHandler(e){"
+    "var de=document.documentElement;"
+    "if(!de||de.style.overflow!=='hidden'||e.defaultPrevented||e.ctrlKey)return;"
+    "e.preventDefault();e.stopImmediatePropagation();"
+    "var s=window.devicePixelRatio||1;"
+    "window.scrollBy((e.deltaX||0)/s,(e.deltaY||0)/s);}"
+    "var wheelAttached=false;"
+    "function syncWheel(){var de=document.documentElement;"
+    "var locked=!!de&&de.style.overflow==='hidden';"
+    "if(locked&&!wheelAttached){window.addEventListener('wheel',wheelHandler,{capture:true,passive:false});wheelAttached=true;}"
+    "else if(!locked&&wheelAttached){window.removeEventListener('wheel',wheelHandler,{capture:true,passive:false});wheelAttached=false;}}"
+    "function observeWheel(){var de=document.documentElement;if(!de)return;syncWheel();"
+    "try{new MutationObserver(syncWheel).observe(de,{attributes:true,attributeFilter:['style']});}catch(e){}}"
+    "if(document.documentElement)observeWheel();else document.addEventListener('DOMContentLoaded',observeWheel,true);"
     "})();";
 
 static void on_keyboard_message(WebKitUserContentManager*, JSCValue* value,
@@ -1389,7 +1467,7 @@ static ServiceView* create_view_with_id(const char* groupName, const char* windo
     ServiceView* view = g_new0(ServiceView, 1);
     view->id = ++service->nextViewID;
     view->width = 720;
-    view->height = 720;
+    view->height = 720; /* full Classic panel height, no bottom bar */
     view->visible = TRUE;
     view->propertyEventsAll = TRUE;
     view->webEventsAll = TRUE;
@@ -1417,6 +1495,15 @@ static ServiceView* create_view_with_id(const char* groupName, const char* windo
     view->webView = WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW,
         "display", display, "settings", service->settings, NULL));
     view->wpeView = webkit_web_view_get_wpe_view(view->webView);
+    /* Viewport parity with stock content WebView on the Classic: full panel
+     * viewport displays a 390 CSS px wide viewport (page zoom 1.84375). */
+    webkit_web_view_set_zoom_level(view->webView, 1.84375);
+    /* WPE WebPageProxy defaults to a transparent background.  The direct-quad
+     * presenter has no opaque page surface underneath, so transparent regions
+     * rendered black; use the stock browser's opaque white page background.
+     * This also gives Skia damage clearing an opaque background color. */
+    WebKitColor defaultBackground = { 1.0, 1.0, 1.0, 1.0 };
+    webkit_web_view_set_background_color(view->webView, &defaultBackground);
 
     /* Focus reporting for the virtual keyboard.  WebKit does not expose a
      * public "editable focused" signal, so report DOM focus changes from an
@@ -1814,6 +1901,11 @@ static void call_handler(SoupServer* server, SoupServerMessage* msg, const char*
         if (view)
             webkit_web_view_go_back(view->webView);
         respond_text(msg, view ? "OK" : "ERR no view");
+    } else if (!strcmp(method, "back")) {
+        ServiceView* target = view_for_back();
+        if (target)
+            webkit_web_view_go_back(target->webView);
+        respond_text(msg, target ? "OK" : "ERR no back");
     } else if (!strcmp(method, "goForward")) {
         ServiceView* view = view_for_id(idString);
         if (view)
@@ -2780,65 +2872,442 @@ static void websocket_closed(SoupWebsocketConnection* connection, gpointer)
     g_object_unref(connection);
 }
 
-static void dispatch_touch(ServiceView* view, int kind, guint32 sequence, double x, double y)
+#define MAX_TOUCH_POINTS 5
+
+static gboolean touch_fling_tick(gpointer userData);
+static void send_touch_scroll(ServiceView* view, double dx, double dy, gboolean stop, double x, double y);
+
+static void cancel_long_press(ServiceView* view)
+{
+    if (view && view->longPressTimer) {
+        g_source_remove(view->longPressTimer);
+        view->longPressTimer = 0;
+    }
+}
+
+static void touch_stop_fling(ServiceView* view, gboolean sendStop)
+{
+    if (!view)
+        return;
+    if (view->touchFlingTimer) {
+        g_source_remove(view->touchFlingTimer);
+        view->touchFlingTimer = 0;
+        if (sendStop)
+            send_touch_scroll(view, 0, 0, TRUE, view->lastTouchX, view->lastTouchY);
+    }
+    view->touchFlingVX = 0;
+    view->touchFlingVY = 0;
+}
+
+static void send_touch_scroll(ServiceView* view, double dx, double dy, gboolean stop, double x, double y)
 {
     if (!view || !view->wpeView)
         return;
-    WPEEventType type;
-    switch (kind) {
-    case 0: type = WPE_EVENT_TOUCH_DOWN; break;
-    case 1: type = WPE_EVENT_TOUCH_MOVE; break;
-    case 2: type = WPE_EVENT_TOUCH_UP; break;
-    default: type = WPE_EVENT_TOUCH_CANCEL; break;
-    }
+    guint32 time = (guint32)(g_get_monotonic_time() / 1000);
+    WPEEvent* event = wpe_event_scroll_new(view->wpeView, WPE_INPUT_SOURCE_TOUCHSCREEN,
+        time, (WPEModifiers)0, dx, dy, TRUE, stop, x, y);
+    if (!event)
+        return;
+    wpe_view_event(view->wpeView, event);
+    wpe_event_unref(event);
+}
+
+static void send_touch_pointer_button(ServiceView* view, gboolean down, double x, double y)
+{
+    if (!view || !view->wpeView)
+        return;
+    guint32 time = (guint32)(g_get_monotonic_time() / 1000);
+    WPEEvent* event = wpe_event_pointer_button_new(
+        down ? WPE_EVENT_POINTER_DOWN : WPE_EVENT_POINTER_UP,
+        view->wpeView, WPE_INPUT_SOURCE_TOUCHSCREEN, time,
+        down ? (WPEModifiers)WPE_MODIFIER_POINTER_BUTTON1 : (WPEModifiers)0,
+        1, x, y, down ? 1 : 0);
+    if (!event)
+        return;
+    wpe_view_event(view->wpeView, event);
+    wpe_event_unref(event);
+}
+
+/* Forward a real DOM touch event through the WPE UI process.  The WPE gesture
+ * controller is disabled in direct-touch mode so these events only feed the
+ * page's TouchEvent handlers; single-finger scrolling and taps are handled
+ * immediately in this file. */
+static void send_dom_touch(ServiceView* view, WPEEventType type, guint32 sequence, double x, double y)
+{
+    if (!view || !view->wpeView)
+        return;
     guint32 time = (guint32)(g_get_monotonic_time() / 1000);
     WPEEvent* event = wpe_event_touch_new(type, view->wpeView,
         WPE_INPUT_SOURCE_TOUCHSCREEN, time, (WPEModifiers)0, sequence, x, y);
     if (!event)
         return;
-    if (kind == 0)
-        wpe_view_focus_in(view->wpeView);
     wpe_view_event(view->wpeView, event);
     wpe_event_unref(event);
+}
 
-    // Raw touch events do not drive WebKit's scroll pipeline on WPE (the
-    // gesture controller normally does that in the UI process), so turn
-    // single-finger movement into scroll events as well.
-    if (kind == 1) {
-        double deltaX = view->lastTouchX - x;
-        double deltaY = view->lastTouchY - y;
-        WPEEvent* scroll = wpe_event_scroll_new(view->wpeView,
-            WPE_INPUT_SOURCE_TOUCHSCREEN, time, (WPEModifiers)0,
-            deltaX, deltaY, TRUE, FALSE, x, y);
-        if (scroll) {
-            wpe_view_event(view->wpeView, scroll);
-            wpe_event_unref(scroll);
-        }
-    } else if (kind == 2) {
-        WPEEvent* scroll = wpe_event_scroll_new(view->wpeView,
-            WPE_INPUT_SOURCE_TOUCHSCREEN, time, (WPEModifiers)0,
-            0, 0, TRUE, TRUE, x, y);
-        if (scroll) {
-            wpe_view_event(view->wpeView, scroll);
-            wpe_event_unref(scroll);
-        }
+static int active_touch_count(ServiceView* view)
+{
+    int count = 0;
+    for (int i = 0; i < MAX_TOUCH_POINTS; ++i) {
+        if (view->touches[i].active)
+            ++count;
     }
+    return count;
+}
+
+static int find_touch_slot(ServiceView* view, guint32 id, gboolean create)
+{
+    int freeSlot = -1;
+    for (int i = 0; i < MAX_TOUCH_POINTS; ++i) {
+        if (view->touches[i].active && view->touches[i].id == id)
+            return i;
+        if (!view->touches[i].active && freeSlot < 0)
+            freeSlot = i;
+    }
+    return create ? freeSlot : -1;
+}
+
+static void remove_touch_slot(ServiceView* view, guint32 id)
+{
+    int slot = find_touch_slot(view, id, FALSE);
+    if (slot >= 0)
+        memset(&view->touches[slot], 0, sizeof(view->touches[slot]));
+}
+
+static gboolean pinch_points(ServiceView* view, double* distance)
+{
+    double x[2] = { 0, 0 }, y[2] = { 0, 0 };
+    int found = 0;
+    for (int i = 0; i < MAX_TOUCH_POINTS && found < 2; ++i) {
+        if (!view->touches[i].active)
+            continue;
+        x[found] = view->touches[i].x;
+        y[found] = view->touches[i].y;
+        ++found;
+    }
+    if (found < 2)
+        return FALSE;
+    *distance = hypot(x[1] - x[0], y[1] - y[0]);
+    return TRUE;
+}
+
+static void apply_pinch(ServiceView* view)
+{
+    double distance = 0;
+    if (!pinch_points(view, &distance) || view->pinchStartDistance <= 1.0)
+        return;
+    double ratio = distance / view->pinchStartDistance;
+    double magnification = view->pinchStartMagnification * ratio;
+    if (magnification < 1.0)
+        magnification = 1.0;
+    if (magnification > 4.0)
+        magnification = 4.0;
+    webkit_web_view_set_magnification(view->webView, magnification);
+}
+
+static void long_press_select_word(ServiceView* view, double physicalX, double physicalY)
+{
+    double zoom = webkit_web_view_get_zoom_level(view->webView);
+    if (zoom <= 0)
+        zoom = 1.0;
+    double mag = webkit_web_view_get_magnification(view->webView);
+    if (mag <= 0)
+        mag = 1.0;
+    double layoutWidth = view->width > 0 ? view->width / zoom : 390.0;
+    double layoutHeight = view->height > 0 ? view->height / zoom : 390.0;
+    double cssX = layoutWidth / 2.0 + (physicalX - view->width / 2.0) / (zoom * mag);
+    double cssY = layoutHeight / 2.0 + (physicalY - view->height / 2.0) / (zoom * mag);
+    char* script = g_strdup_printf(
+        "(function(){"
+        "var x=%.2f,y=%.2f;"
+        "var e=document.elementFromPoint(x,y);"
+        "try{"
+        "if(e&&(e.tagName==='INPUT'||e.tagName==='TEXTAREA')){e.focus();if(e.setSelectionRange){var s=e.selectionStart||0;var v=e.value||'';var a=v.lastIndexOf(' ',s-1)+1;var b=v.indexOf(' ',s);if(b<0)b=v.length;e.setSelectionRange(a,b);return;}}"
+        "var r=document.caretRangeFromPoint?document.caretRangeFromPoint(x,y):null;"
+        "if(!r)return;"
+        "var range=document.createRange();"
+        "range.setStart(r.startContainer,r.startOffset);range.collapse(true);"
+        "try{range.expand('word');}catch(err){}"
+        "var sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);"
+        "}catch(err){}"
+        "})();", cssX, cssY);
+    webkit_web_view_evaluate_javascript(view->webView, script, -1, NULL, NULL, NULL, NULL, NULL);
+    g_free(script);
+}
+
+static gboolean long_press_timeout(gpointer userData)
+{
+    guint viewID = GPOINTER_TO_UINT(userData);
+    ServiceView* view = service ? (ServiceView*)g_hash_table_lookup(service->views,
+        GUINT_TO_POINTER(viewID)) : NULL;
+    if (!view) {
+        return G_SOURCE_REMOVE;
+    }
+    view->longPressTimer = 0;
+    if (!view->touchActive || view->touchMoved || active_touch_count(view) != 1)
+        return G_SOURCE_REMOVE;
+    int slot = -1;
+    for (int i = 0; i < MAX_TOUCH_POINTS; ++i) {
+        if (view->touches[i].active) { slot = i; break; }
+    }
+    if (slot < 0)
+        return G_SOURCE_REMOVE;
+    view->longPressFired = TRUE;
+    touch_stop_fling(view, TRUE);
+    long_press_select_word(view, view->touches[slot].x, view->touches[slot].y);
+    return G_SOURCE_REMOVE;
+}
+
+static void dispatch_touch(ServiceView* view, int kind, guint32 sequence, double x, double y)
+{
+    if (!view || !view->wpeView)
+        return;
+    gint64 now = g_get_monotonic_time() / 1000;
     if (kind == 0) {
+        if (sequence == 0)
+            sequence = 1;
+        wpe_view_focus_in(view->wpeView);
+        int slot = find_touch_slot(view, sequence, TRUE);
+        if (slot < 0)
+            return;
+        if (view->touches[slot].active) {
+            /* duplicate down for the same id: treat as a move */
+        } else {
+            view->touches[slot].active = TRUE;
+            view->touches[slot].id = sequence;
+            view->touches[slot].x = x;
+            view->touches[slot].y = y;
+            view->touches[slot].startX = x;
+            view->touches[slot].startY = y;
+        }
+        send_dom_touch(view, WPE_EVENT_TOUCH_DOWN, sequence, x, y);
+
+        int count = active_touch_count(view);
+        if (count >= 2) {
+            cancel_long_press(view);
+            touch_stop_fling(view, TRUE);
+            if (view->touchActive && view->touchMoved)
+                send_touch_scroll(view, 0, 0, TRUE, view->lastTouchX, view->lastTouchY);
+            view->touchActive = FALSE;
+            view->touchMoved = FALSE;
+            view->longPressFired = FALSE;
+            double distance = 0;
+            if (pinch_points(view, &distance)) {
+                view->pinchActive = TRUE;
+                view->pinchStartDistance = distance > 1.0 ? distance : 1.0;
+                view->pinchStartMagnification = webkit_web_view_get_magnification(view->webView);
+                if (view->pinchStartMagnification <= 0)
+                    view->pinchStartMagnification = 1.0;
+            }
+            return;
+        }
+
+        cancel_long_press(view);
+        touch_stop_fling(view, TRUE);
         view->touchActive = TRUE;
+        view->touchMoved = FALSE;
+        view->longPressFired = FALSE;
+        view->touchStartX = x;
+        view->touchStartY = y;
         view->lastTouchX = x;
         view->lastTouchY = y;
-    } else if (kind == 1 && view->touchActive && view->webView) {
-        // WebKit's scroll coordinator is not driven by synthetic touch/scroll
-        // events in direct-render mode, so scroll the document directly.
-        char* script = g_strdup_printf("window.scrollBy(%d,%d);",
-            (int)(view->lastTouchX - x), (int)(view->lastTouchY - y));
-        webkit_web_view_evaluate_javascript(view->webView, script, -1, NULL, NULL, NULL, NULL, NULL);
-        g_free(script);
-        view->lastTouchX = x;
-        view->lastTouchY = y;
-    } else if (kind == 2) {
-        view->touchActive = FALSE;
+        view->touchLastTime = now;
+        view->touchVelocityX = 0;
+        view->touchVelocityY = 0;
+        view->longPressTimer = g_timeout_add(650, long_press_timeout,
+            GUINT_TO_POINTER(view->id));
+        return;
     }
+    if (kind == 1) {
+        int slot = find_touch_slot(view, sequence ? sequence : 1, TRUE);
+        if (slot < 0)
+            return;
+        if (!view->touches[slot].active) {
+            view->touches[slot].active = TRUE;
+            view->touches[slot].id = sequence ? sequence : 1;
+            view->touches[slot].x = x;
+            view->touches[slot].y = y;
+            view->touches[slot].startX = x;
+            view->touches[slot].startY = y;
+        }
+        view->touches[slot].x = x;
+        view->touches[slot].y = y;
+        send_dom_touch(view, WPE_EVENT_TOUCH_MOVE, view->touches[slot].id, x, y);
+
+        int count = active_touch_count(view);
+        if (count >= 2 || view->pinchActive) {
+            cancel_long_press(view);
+            if (count >= 2)
+                apply_pinch(view);
+            view->touchActive = FALSE;
+            view->touchMoved = FALSE;
+            return;
+        }
+        if (!view->touchActive)
+            return;
+        if (!view->touchMoved) {
+            if (hypot(x - view->touchStartX, y - view->touchStartY) <= 16.0)
+                return;
+            if (view->longPressFired)
+                return;
+            cancel_long_press(view);
+            view->touchMoved = TRUE;
+            view->lastTouchX = view->touchStartX;
+            view->lastTouchY = view->touchStartY;
+            view->touchLastTime = now;
+        }
+        double dx = x - view->lastTouchX;
+        double dy = y - view->lastTouchY;
+        gint64 dt = now - view->touchLastTime;
+        if (dt <= 0)
+            dt = 1;
+        if (dx != 0 || dy != 0) {
+            send_touch_scroll(view, dx, dy, FALSE, x, y);
+            double instVX = dx / (double)dt;
+            double instVY = dy / (double)dt;
+            view->touchVelocityX = view->touchVelocityX * 0.3 + instVX * 0.7;
+            view->touchVelocityY = view->touchVelocityY * 0.3 + instVY * 0.7;
+        }
+        view->lastTouchX = x;
+        view->lastTouchY = y;
+        view->touchLastTime = now;
+        return;
+    }
+    if (kind == 2) {
+        if (sequence == 0)
+            sequence = 1;
+        int slot = find_touch_slot(view, sequence, FALSE);
+        double tx = slot >= 0 ? view->touches[slot].x : x;
+        double ty = slot >= 0 ? view->touches[slot].y : y;
+        if (slot >= 0) {
+            view->touches[slot].x = x;
+            view->touches[slot].y = y;
+            tx = x;
+            ty = y;
+        }
+        send_dom_touch(view, WPE_EVENT_TOUCH_UP, sequence, x, y);
+        remove_touch_slot(view, sequence);
+
+        if (view->pinchActive || active_touch_count(view) > 0) {
+            if (active_touch_count(view) < 2)
+                view->pinchActive = FALSE;
+            if (active_touch_count(view) == 1) {
+                /* Remaining finger: stop the pinch and wait for a fresh
+                 * drag rather than jumping the page. */
+                cancel_long_press(view);
+                view->touchActive = FALSE;
+                view->touchMoved = FALSE;
+            }
+            if (active_touch_count(view) == 0) {
+                view->pinchActive = FALSE;
+                view->touchActive = FALSE;
+                view->touchMoved = FALSE;
+            }
+            return;
+        }
+        cancel_long_press(view);
+        if (!view->touchActive)
+            return;
+        view->touchActive = FALSE;
+        if (view->touchMoved) {
+            gint64 idle = now - view->touchLastTime;
+            double speed = hypot(view->touchVelocityX, view->touchVelocityY);
+            if (idle < 120 && speed > 0.08 && !view->longPressFired) {
+                double maxSpeed = 4.0;
+                if (speed > maxSpeed) {
+                    double k = maxSpeed / speed;
+                    view->touchVelocityX *= k;
+                    view->touchVelocityY *= k;
+                }
+                view->touchFlingVX = view->touchVelocityX;
+                view->touchFlingVY = view->touchVelocityY;
+                view->touchFlingLastTime = now;
+                view->lastTouchX = tx;
+                view->lastTouchY = ty;
+                /* Keep the scroll sequence open (no stop) so the fling
+                 * continues the same gesture and phases. */
+                view->touchFlingTimer = g_timeout_add(16, touch_fling_tick,
+                    GUINT_TO_POINTER(view->id));
+            } else
+                send_touch_scroll(view, 0, 0, TRUE, tx, ty);
+        } else if (!view->longPressFired) {
+            /* Synthesize one-finger tap mouse events directly in the UI process. */
+            guint32 time = (guint32)(g_get_monotonic_time() / 1000);
+            WPEEvent* move = wpe_event_pointer_move_new(WPE_EVENT_POINTER_MOVE,
+                view->wpeView, WPE_INPUT_SOURCE_TOUCHSCREEN, time,
+                (WPEModifiers)0, tx, ty, 0, 0);
+            if (move) {
+                wpe_view_event(view->wpeView, move);
+                wpe_event_unref(move);
+            }
+            send_touch_pointer_button(view, TRUE, tx, ty);
+            wpe_view_focus_in(view->wpeView);
+            send_touch_pointer_button(view, FALSE, tx, ty);
+        }
+        view->longPressFired = FALSE;
+        return;
+    }
+    /* cancel */
+    if (sequence == 0)
+        sequence = 1;
+    send_dom_touch(view, WPE_EVENT_TOUCH_CANCEL, sequence, x, y);
+    remove_touch_slot(view, sequence);
+    cancel_long_press(view);
+    touch_stop_fling(view, TRUE);
+    if (view->touchMoved)
+        send_touch_scroll(view, 0, 0, TRUE, x, y);
+    view->touchActive = FALSE;
+    view->touchMoved = FALSE;
+    view->pinchActive = FALSE;
+    view->longPressFired = FALSE;
+}
+
+static gboolean touch_fling_tick(gpointer userData)
+{
+    guint viewID = GPOINTER_TO_UINT(userData);
+    ServiceView* view = service ? (ServiceView*)g_hash_table_lookup(service->views,
+        GUINT_TO_POINTER(viewID)) : NULL;
+    if (!view || !view->wpeView) {
+        if (view)
+            view->touchFlingTimer = 0;
+        return G_SOURCE_REMOVE;
+    }
+    view->touchFlingTimer = 0;
+    double vx = view->touchFlingVX;
+    double vy = view->touchFlingVY;
+    double speed = hypot(vx, vy);
+    if (speed <= 0.02) {
+        send_touch_scroll(view, 0, 0, TRUE, view->lastTouchX, view->lastTouchY);
+        view->touchFlingVX = 0;
+        view->touchFlingVY = 0;
+        return G_SOURCE_REMOVE;
+    }
+    gint64 now = g_get_monotonic_time() / 1000;
+    double dt = (double)(now - view->touchFlingLastTime);
+    if (dt < 1.0)
+        dt = 1.0;
+    if (dt > 50.0)
+        dt = 50.0;
+    view->touchFlingLastTime = now;
+    const double friction = 0.0036; /* px/ms^2 (stock 3600 px/s^2) */
+    double newSpeed = speed - friction * dt;
+    if (newSpeed < 0)
+        newSpeed = 0;
+    double scale = newSpeed / speed;
+    double dx = vx * dt;
+    double dy = vy * dt;
+    view->touchFlingVX = vx * scale;
+    view->touchFlingVY = vy * scale;
+    send_touch_scroll(view, dx, dy, FALSE, view->lastTouchX, view->lastTouchY);
+    if (newSpeed <= 0.02) {
+        send_touch_scroll(view, 0, 0, TRUE, view->lastTouchX, view->lastTouchY);
+        view->touchFlingVX = 0;
+        view->touchFlingVY = 0;
+        return G_SOURCE_REMOVE;
+    }
+    view->touchFlingTimer = g_timeout_add(16, touch_fling_tick,
+        GUINT_TO_POINTER(view->id));
+    return G_SOURCE_REMOVE;
 }
 
 typedef struct {
@@ -3049,6 +3518,37 @@ static gpointer view_input_thread(gpointer userData)
     return NULL;
 }
 
+static void log_context_windows(screen_context_t context, guint viewID)
+{
+    int count = 0;
+    if (screen_get_context_property_iv(context, SCREEN_PROPERTY_WINDOW_COUNT, &count) != 0) {
+        g_printerr("bb10-engine: view %u context windows count failed: %s\n", viewID, g_strerror(errno));
+        return;
+    }
+    g_printerr("bb10-engine: view %u context windows count=%d\n", viewID, count);
+    if (count <= 0)
+        return;
+    screen_window_t* wins = g_new0(screen_window_t, count);
+    if (screen_get_context_property_pv(context, SCREEN_PROPERTY_WINDOWS, (void**)wins) == 0) {
+        for (int i = 0; i < count; ++i) {
+            int pos[2] = { 0, 0 }, sz[2] = { 0, 0 }, vis = -1, z = 0, sens = -1, owner = -1;
+            char grp[128] = "", id[128] = "", cls[128] = "";
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_POSITION, pos);
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_SIZE, sz);
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_VISIBLE, &vis);
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_ZORDER, &z);
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_SENSITIVITY, &sens);
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_OWNER_PID, &owner);
+            screen_get_window_property_cv(wins[i], SCREEN_PROPERTY_GROUP, sizeof grp - 1, grp);
+            screen_get_window_property_cv(wins[i], SCREEN_PROPERTY_ID_STRING, sizeof id - 1, id);
+            screen_get_window_property_cv(wins[i], SCREEN_PROPERTY_CLASS, sizeof cls - 1, cls);
+            g_printerr("bb10-engine: view %u win[%d] pos=%d,%d size=%dx%d vis=%d z=%d sens=%d owner=%d grp='%s' id='%s' cls='%s'\n",
+                viewID, i, pos[0], pos[1], sz[0], sz[1], vis, z, sens, owner, grp, id, cls);
+        }
+    }
+    g_free(wins);
+}
+
 static void start_view_input(ServiceView* view)
 {
     if (!view || !view->display)
@@ -3056,6 +3556,7 @@ static void start_view_input(ServiceView* view)
     screen_context_t context = (screen_context_t)wpe_display_bb10_get_context(view->display);
     if (!context)
         return;
+    log_context_windows(context, view->id);
     ViewInputContext* input = g_new0(ViewInputContext, 1);
     input->context = context;
     input->viewID = view->id;
@@ -3096,14 +3597,14 @@ static ServiceView* view_at_point(double x, double y, int* localX, int* localY)
         if (!toplevel || !WPE_IS_TOPLEVEL_BB10(toplevel))
             continue;
         screen_window_t window = (screen_window_t)wpe_toplevel_bb10_get_window(toplevel);
-        if (!window)
-            continue;
-        int position[2] = { 0, 0 };
-        int size[2] = { 0, 0 };
-        int zorder = 0;
-        screen_get_window_property_iv(window, SCREEN_PROPERTY_POSITION, position);
-        screen_get_window_property_iv(window, SCREEN_PROPERTY_SIZE, size);
-        screen_get_window_property_iv(window, SCREEN_PROPERTY_ZORDER, &zorder);
+        int position[2] = { view->x, view->y };
+        int size[2] = { view->width, view->height };
+        int zorder = wpe_toplevel_bb10_get_zorder(toplevel);
+        if (window) {
+            screen_get_window_property_iv(window, SCREEN_PROPERTY_POSITION, position);
+            screen_get_window_property_iv(window, SCREEN_PROPERTY_SIZE, size);
+            screen_get_window_property_iv(window, SCREEN_PROPERTY_ZORDER, &zorder);
+        }
         if (x < position[0] || y < position[1]
             || x >= position[0] + size[0] || y >= position[1] + size[1])
             continue;
@@ -3121,14 +3622,14 @@ static gboolean udp_input_cb(gint fd, GIOCondition condition, gpointer)
 {
     UNUSED_PARAM(condition);
     char buffer[128];
-    struct sockaddr_in from;
-    socklen_t fromLength = sizeof from;
-    ssize_t length = recvfrom(fd, buffer, sizeof buffer - 1, 0,
-        (struct sockaddr*)&from, &fromLength);
-    if (length <= 0)
-        return G_SOURCE_CONTINUE;
-    buffer[length] = 0;
-
+    for (;;) {
+        struct sockaddr_in from;
+        socklen_t fromLength = sizeof from;
+        ssize_t length = recvfrom(fd, buffer, sizeof buffer - 1, 0,
+            (struct sockaddr*)&from, &fromLength);
+        if (length <= 0)
+            break;
+        buffer[length] = 0;
     if (buffer[0] == 'P') {
         int buttons = 0, modifiers = 0;
         double x = 0, y = 0;
@@ -3137,7 +3638,7 @@ static gboolean udp_input_cb(gint fd, GIOCondition condition, gpointer)
             if (view && view->visible && view_local_point(view, &x, &y))
                 dispatch_pointer(view, x, y, buttons, modifiers);
         }
-        return G_SOURCE_CONTINUE;
+        continue;
     }
 
     if (buffer[0] == 'K') {
@@ -3148,14 +3649,14 @@ static gboolean udp_input_cb(gint fd, GIOCondition condition, gpointer)
                 dispatch_key(view->id, down != 0, (guint)keycode, (guint)keyval,
                     (guint)modifiers);
         }
-        return G_SOURCE_CONTINUE;
+        continue;
     }
 
     int kind = 0;
     unsigned touch = 0;
     double x = 0, y = 0;
     if (sscanf(buffer, "T %d %u %lf %lf", &kind, &touch, &x, &y) != 4)
-        return G_SOURCE_CONTINUE;
+        continue;
 
     /* The host forwards display coordinates.  Pick the topmost engine window
      * under the point: the page covers the content area, the UI covers the
@@ -3163,19 +3664,14 @@ static gboolean udp_input_cb(gint fd, GIOCondition condition, gpointer)
     int localX = 0, localY = 0;
     ServiceView* view = view_at_point(x, y, &localX, &localY);
     if (!view || !view->wpeView || !view->visible)
-        return G_SOURCE_CONTINUE;
+        continue;
     x = localX;
     y = localY;
     if (kind == 0)
         set_view_active(view, TRUE);
 
-    static int logged = 0;
-    if (logged < 12) {
-        ++logged;
-        g_printerr("bb10-engine: forwarded touch view=%u kind=%d touch=%u x=%.0f y=%.0f\n",
-            view->id, kind, touch, x, y);
-    }
     dispatch_touch(view, kind, touch, x, y);
+    }
     return G_SOURCE_CONTINUE;
 }
 
@@ -3318,6 +3814,13 @@ static char* host_ui_dispatch(ServiceView* uiView, const char* method,
             return g_strdup("ERR low memory");
         ServiceView* view = create_view(uiView ? uiView->groupName : NULL);
         return g_strdup_printf("%u", view->id);
+    }
+
+    if (!strcmp(method, "back")) {
+        ServiceView* target = view_for_back();
+        if (target)
+            webkit_web_view_go_back(target->webView);
+        return g_strdup(target ? "OK" : "ERR no back");
     }
 
     ServiceView* view = view_for_id(idString);
@@ -3706,6 +4209,10 @@ extern "C" int main(int argc, char** argv)
         g_setenv("BB10_NO_WINDOW", "1", TRUE);
     else
         g_unsetenv("BB10_NO_WINDOW");
+    /* Our input path forwards DOM TouchEvents itself and synthesizes scroll/tap
+     * immediatelly; keep WPE's gesture controller from generating a second
+     * scroll/click from the same touches. */
+    g_setenv("BB10_DIRECT_TOUCH_MODE", "1", TRUE);
     g_printerr("bb10-engine: creating display\n");
     service->display = wpe_display_bb10_new(NULL, NULL, &error);
     g_printerr("bb10-engine: display=%p\n", (void*)service->display);
@@ -3754,6 +4261,9 @@ extern "C" int main(int argc, char** argv)
         inputPort = (guint)g_ascii_strtoull(inputPortString, NULL, 10);
     int inputFd = socket(AF_INET, SOCK_DGRAM, 0);
     if (inputFd >= 0) {
+        int inputFlags = fcntl(inputFd, F_GETFL, 0);
+        if (inputFlags >= 0)
+            fcntl(inputFd, F_SETFL, inputFlags | O_NONBLOCK);
         struct sockaddr_in address;
         memset(&address, 0, sizeof address);
         address.sin_family = AF_INET;

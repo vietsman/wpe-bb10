@@ -98,3 +98,29 @@
 - Final chrome verification on clean fresh app (0.1.0.129, flat stage): start page (4 tiles, bottom bar, overflow dots), tabs panel, overflow drawer, Settings + Google provider switch (persisted to edit overlay badge), edit overlay + provider dropdown list (clean screenshot /tmp/prov2.png equivalent on device), URL field tap focuses (blue outline/outline + cancel button), real tap URL opened edit overlay after spaced injection; page navigation to DNS-error page shows full bar then contracts to 30px mini-bar with cert icon + URL text after 3s. Dynamic rem layout: `1rem = 1du` set from shell display/du query; Classic 720x720 du=8 yields same 234px tiles/80px bar while Q10/Z10/Passport scale. No engine changes; no kernel reset during all safe tests. Host temp tunnels killed.
 - Final criterion-3 lib md5 7f8b959399bad7609f948958cbaf90ec; bar md5 f191d388254ef6ea3fa96712b90c636e; source snapshots .agent/engine-src.
 - Root screenshot tool can return black for the direct EGL quad window while user sees flashing; use logs (post rc=0, sendFrame skipping glReadPixels, quad path active skipped CPU copy/post) + user visual confirmation.
+
+## blackberry-9395 stock viewport/DPR + direct quad notes (2026-12-24)
+- Stock density: `work/WebKit-BB10/Source/WebKit/blackberry/Api/WebSettings.cpp`: DPR = round(avg PPI)/160; Classic display 720x720 physical 62x62 mm -> 295/160=1.84375; logical screen 391x391; content WebView 720x690 physical -> inner 390x374 CSS.
+- `AcceleratedBackingStore::syncQuadState` sends toplevel size to WebProcess; must multiply logical width/height by `wpe_view_get_scale()` for direct Screen presenter (otherwise presenter window is 390x374 and page appears quarter-size).
+- Engine API/Screen geometry stays physical; WPE toplevel/view logical size is `round(physical/scale)`; touch/pointer coordinates divide by scale before WPE events.
+- Direct quad initial transparent canvas shows black unless fragment shader composites premultiplied texture over white: `vec4 c=texture2D(frame,uv); gl_FragColor=vec4(c.rgb+(1.0-c.a),1.0);` Do not clear-white every frame or set WebView background white: both caused initial content blank until scroll.
+- Physical touch injection `bb10-swipe-s4` MOVE events did not arrive at app BPS in tests (TOUCH/RELEASE did); script `touch down/move/up` in appdata `app/native/script.txt` (UDP 8766) verified WPE scrolling after scaling (scrollY 270->1231). `script.txt` line `sleep 600000` blocks browser.c UI/BPS loop—use empty script for live touch tests and append commands later.
+- Final clean hashes: bar b1ab... replaced final f93874a36909a8aeb39192f93c34babb; main 374700149 55220; engine 2573361011 680360; WPE 1043810934 103808944; STAGE_ID 7973d6ed93b04676568cc5cd09ebf35f.
+
+## Session 2 final (2026-12-24)
+- Final bar md5 c2cddec97656d237d058db1d933759b8; main cksum 3042922961 55228; engine cksum 1649897756 681660; WPE cksum 29739485 103803120; STAGE f57f02aed3227d9f0c18b18d263be9e9.
+- WPE changes in .cache source: SkiaPaintingEngine CPU tiles + DDL off QNX; SkiaBackingStore wait + tile texture init + white opaque clear; SkiaCompositingLayer full clear; AcceleratedSurface always-white background clear + alpha-over-white shader; WPEWebViewPlatform scroll phases. Engine: white WebView background, resize nudge on load finished, directtouch/fling; browser.c script polling opt-in. JITPropertyAccess debug fprintf removed.
+- Verified evidence: analysis/redflagdeals/final3_top.ppm, final3_scroll.ppm, cf1..cf4.ppm, cpu_seq.ppm, f2_seq.ppm. Physical swipe with app pid works; tap click works. RFD modal black strip is the JPEG content itself.
+
+## Session 3 final
+- Final hashes: bar md5 c0061caa307be8c4e06581793cd4992a cksum 1184081435 139680249; main cksum 3670534521 55308; engine cksum 4054988895 686644; WPE cksum 2724570454 103803404; STAGE a21506fd518f586cc75269f4934e6baf.
+- Engine source now includes hybrid touch, long-press/pinch, modal scroll injection. WPE source includes posix_spawn QNX launcher, gesture disable env, CPU tile rasterization, scroll phases, full clear/shader fixes.
+- Phone app currently runs from /dev/shmem/var final libs; STAGE marker needs to match a215... for final restart; package WPE lib on phone is older due slow eMMC writes — install Browser10Self.bar for a consistent package.
+
+## Session 6 (2026-12-26): scroll smoothness + single-pass branch
+- Branch `single-pass` created from `direct-rendering` (uncommitted work carried over).
+- Frame timing before: 62 ms median (send 55 = presentQuad 20 + IPC round trip 35; post 11). After: 16 ms median (p90 25): paint 3, swap 1, did 1, send 10 (presentQuad 8: make 4, draw 1, swap 3, post 0, back 1), IPC 0. UI gap median 19 ms.
+- Fixes: conditional non-passive wheel listener only while html.style.overflow==='hidden' (MutationObserver); fling uses actual dt; sync() skips fence in quad path; sendFrame calls frameDone directly + UI frameDone suppressed via wpe_toplevel_bb10_quad_enabled(); removed explicit screen_post_window after eglSwapBuffers (QNX EGL posts from swap). Cleaned timing logs + browser.c logWindows.
+- Final: bar md5 a49daf2cd3f3b01cd177705efdff2f7f cksum 21118176 139694741; main 2167381893 60152; engine 2083429870 688064; WPE 3618434686 103803388; STAGE 097deb883278cd5391a80b5d62002827. Installed on 9395, RAM stage re-staged, modal redirect verified.
+- Build source is `.cache/src/wpewebkit-dfg/`; snapshot `engine/direct-rendering/AcceleratedSurface.cpp` synced. Build WPE: `docker exec bb10-wpe-build bash -lc 'cmake --build /cache/build/wpe-dfg --target WebKit -j4'` (~50-70 s). Push lib: `ssh -C blackberry-9395 'cat > /dev/shmem/var/libWPEWebKit-2.0.so.1' < ...` then chown devuser:dev0. Always slay app first (app/native/browser, WPEWebProcess, WPENetworkProcess, io.github.browser10).
+- Next: single-pass rendering experiment — Skia directly to Screen window surface (drop FBO texture + presenter quad pass).

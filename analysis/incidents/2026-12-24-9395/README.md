@@ -309,3 +309,60 @@ Further isolation after candidate 2:
 - Final hashes: bar md5 47404f1ff53821508dc2e66bcb3554a0; main cksum
   1761155357 55048; libbb10engine cksum 1263225051 679836; libWPEWebKit
   md5 495b7096db5e6b8d7caed563c5241ed2/cksum 3233939323 103813964.
+
+## Stock Browser viewport/DPR parity (final, 2026-12-24)
+Confirmed stock WebKit density rule from `work/WebKit-BB10`:
+`deviceDPI = round(avg PPI)`, DPR = `deviceDPI/160`; Classic panel 720x720 px,
+62x62 mm gives 295 DPI -> DPR 1.84375, logical screen 391x391 CSS px, page
+viewport 390x374 CSS px above the 30 px bar. Added BB10 WPE screen scale and
+logical screen size in `WPEDisplayBB10.cpp`, toplevel scale propagation in
+`WPEToplevelBB10.cpp`, logical/physical conversion at engine WPE boundary in
+`engine-service.cpp`, physical quad geometry in `AcceleratedBackingStore.cpp`,
+and white-backing quad shader compositing in `AcceleratedSurface.cpp`.
+Live phone (`whatismyresolution.com`) reports JS `390x374`, screen `391x391`,
+DPR 1.8461538553; `final_proof.png` matches the stock screenshot values and
+layout (391x391 / 390x374), rows 690-719 remain rgb(40,40,40). Scripted touch
+scroll after scaling changed scrollY 270->1231; RedFlagDeals loaded 1.0000 in
+mobile layout (`final_live_rfd2.png`). Final hashes: bar md5
+f93874a36909a8aeb39192f93c34babb, STAGE_ID 7973d6ed93b04676568cc5cd09ebf35f;
+main cksum 374700149 55220 (md5 8de97a6792a9ecb9971864edc2cc1e10);
+libbb10engine cksum 2573361011 680360 (md5 9dd809c5fec96acdf71c0339d46408ec);
+libWPEWebKit md5 28e9e0b6d727aa3ae8b108eca7737cdb/cksum 1043810934 103808944.
+
+## Stock viewport/DPR experiment reverted
+The stock-DPR scaling experiment was rolled back after user testing showed
+partial-frame black holes from Skia target clearing and worse flicker/jitter/no
+tap. Restored last known-good source/binaries: libWPEWebKit md5
+62947ba592a8542bfa3a2dc393e571f7 (cksum 4190540008 103809152),
+libbb10engine md5 309efda0d19c7d624f868c737b5fdec3 (cksum 148539731 679492),
+main cksum 374700149 55220; final bar md5 04432f6da2e37b27730046c9060fdfe2,
+STAGE_ID 6471f66996970a2caa9201bd157cb1f5. Viewport remains 720x690 above the
+30px bar. Do not re-apply the 390x374 CSS scaling without a proper Skia
+background/clear fix and live touch validation.
+
+## Final viewport/full-height/clear fix (2026-12-24)
+Reverted stock-DPR platform scaling; only page zoom 1.84375 applied per view
+(720x720 viewport -> 390x390 CSS, full-length lines). Removed 30px bottom bar
+(default view height 720). Fixed Skia black/flicker by clearing the target to
+white every frame in `AcceleratedSurface::skiaClearColor`. Increased test-script
+polling 150ms->2000ms in debugapp to avoid touch hitches. Final hashes: bar md5
+6f5a9a077bb4a8123a9654d0c87f6fdc, STAGE_ID cff9fb5dec232d579347094741a1ca34,
+main cksum 682314967 55220, libbb10engine cksum 4290705341 679524, libWPEWebKit
+md5 0a3ce1196b2a2514bb7b500ab6d3ec21/cksum 3421496909 103808944. RFD 1.0000
+live screenshot `final_full1.png`, two frames 0 diff, rows 690/719 white.
+
+## Session 2 resolution (2026-12-24)
+- Corrected earlier overclaims: always-white clear alone did not fix black bands.
+- Fixed: transparent default WebView background (opaque white background + alpha-over-white shader); QNX/Adreno GPU tile corruption (CPU layer tiles, DDL off, wait for painting, initialize tile textures, white clear opaque tiles); full-target clear per composition; load-finished 1px resize nudge for stale layers after navigation; removed JIT putbyval fprintf; disabled browser.c script polling by default; directtouch tap/drag/fling + WPE scroll phases.
+- Verified: RFD top/scroll/rapid fling captures clean (analysis/redflagdeals/final3_*.ppm, cf1..cf4.ppm, cpu_seq.ppm, f2_seq.ppm), physical tap click and swipe scroll work, logs clean. Remaining: no DOM touch events/pinch, CPU tiles + full clear cost, screen.width=720 via zoom 1.84375, occasional launch retry.
+- Final hashes: bar md5 c2cddec97656d237d058db1d933759b8 cksum 2899566464 139679807; main 3042922961 55228; engine 1649897756 681660; WPE 29739485 103803120; STAGE f57f02aed3227d9f0c18b18d263be9e9.
+
+## Session 3 (2026-12-24 late)
+- Fixed DOM touch/multi-touch/pinch/long-press via hybrid touch forwarding + immediate direct scroll/tap; modal scroll no longer blocked by page html overflow lock (wheel redirect; verified 0→140 with modal fixed, tap close works); fixed intermittent QNX child spawn EBADF via posix_spawn direct client fd + app startup barrier (5/5 launches healthy, WebProcess respawn works).
+- Final build hashes: bar md5 c0061caa307be8c4e06581793cd4992a cksum 1184081435 139680249; main 3670534521 55308; engine 4054988895 686644; WPE 2724570454 103803404; STAGE a21506fd518f586cc75269f4934e6baf.
+
+## Session 4 smoothness (2026-12-25)
+- 2 CPU tile threads, 60Hz glFinish presentation pacing, event-timestamped touch/fling; damage-only paint attempted then reverted (all-white skipped frames). Verified clean RFD render and rapid-swipe captures (`analysis/redflagdeals/sg1..3.ppm`, y=967, no black/blank). Final hashes: bar md5 5ce2e4d34be8e56e378a16e66833d325 cksum 296856785 139683677; main 348703983 55388; engine 1442775740 687048; WPE 114686712 103807348; STAGE 1a1e5546d9f95b8d9b88811f310bad6f.
+
+## Session 4 remediation (2026-12-25)
+Reverted Session 4 regression completely (glFinish/60Hz present pacing, 2 CPU tile threads, touch timestamp/fling changes). Restored exact Session 3 artifacts: main 3670534521 55308, engine 4054988895 686644, WPE 2724570454 103803404, STAGE a21506fd518f586cc75269f4934e6baf; rebuilt bar md5 b8902f1b751c4697000e18167472e29c cksum 3100993295 139680249. Verified RFD clean top/scroll captures (0 black, scrollY 1455).

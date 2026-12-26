@@ -1,0 +1,32 @@
+selfapp: RAM stage reused (id=4fc393b1408268e774bcada2dd4dc5d6)
+selfapp: dir='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/app/native' HOME='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data' TMPDIR='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/tmp' script='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/app/native/script.txt' log='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/debug-log.txt'
+bb10-engine: main
+bb10-engine: cookie persistent storage /accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/.local/share/wpe/cookies.sqlite
+bb10-engine: creating display
+bb10-engine: display=36cc58
+bb10-engine: JSC heap caps gcMaxHeapSize=default maxHeapMultiple=default
+bb10-engine: creating settings
+bb10-engine: listening on 127.0.0.1:8765
+bb10-engine: input forwarding on 127.0.0.1:8766
+bb10-engine: view 1 touch input session created
+bb10-engine: view 1 screen input thread started
+inprocess-ui: sending CreateWebPage id=6
+bb10-engine: view 2 touch input session created
+bb10-engine: view 2 screen input thread started
+inprocess-ui: sending CreateWebPage id=20
+bb10-engine: destroy id=2
+bb10-engine: destroying view 2
+bb10-engine: view 2 screen input thread stopped
+bb10-engine: destroy id=2
+bb10-engine: forwarded touch view=1 kind=0 touch=1 x=534 y=539
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=534 y=538
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=533 y=537
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=532 y=536
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=530 y=534
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=529 y=531
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=527 y=528
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=525 y=522
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=523 y=516
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=522 y=507
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=520 y=499
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=520 y=491

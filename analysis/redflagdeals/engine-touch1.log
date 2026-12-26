@@ -1,0 +1,806 @@
+selfapp: RAM stage reused (id=4fc393b1408268e774bcada2dd4dc5d6)
+selfapp: dir='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/app/native' HOME='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data' TMPDIR='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/tmp' script='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/app/native/script.txt' log='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/debug-log.txt'
+bb10-engine: main
+bb10-engine: cookie persistent storage /accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/.local/share/wpe/cookies.sqlite
+bb10-engine: creating display
+bb10-engine: display=3a7c58
+bb10-engine: JSC heap caps gcMaxHeapSize=default maxHeapMultiple=default
+bb10-engine: creating settings
+bb10-engine: listening on 127.0.0.1:8765
+bb10-engine: input forwarding on 127.0.0.1:8766
+bb10-engine: view 1 touch input session created
+bb10-engine: view 1 screen input thread started
+inprocess-ui: sending CreateWebPage id=6
+bb10-res: started https://www.redflagdeals.com/
+bb10-res: sent https://www.redflagdeals.com/ status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/208/721/380x320_smart_fit.png
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/208/721/380x320_smart_fit.png status=0
+bb10-res: started https://fonts.googleapis.com/css?family=Source+Serif+Pro:600&display=swap
+bb10-res: sent https://fonts.googleapis.com/css?family=Source+Serif+Pro:600&display=swap status=0
+bb10-res: started https://assets.rfdcontent.com/css/rfd/v42.3.5.6/layout.css,pages/homepage/modular_homepage.css
+bb10-res: sent https://assets.rfdcontent.com/css/rfd/v42.3.5.6/layout.css,pages/homepage/modular_homepage.css status=0
+bb10-res: started https://assets.rfdcontent.com/css/rfd/v42.3.5.6/external/font-awesome/font-awesome.css
+bb10-res: sent https://assets.rfdcontent.com/css/rfd/v42.3.5.6/external/font-awesome/font-awesome.css status=0
+bb10-res: started https://assets.rfdcontent.com/css/rfd/v42.3.5.6/print.css
+bb10-res: sent https://assets.rfdcontent.com/css/rfd/v42.3.5.6/print.css status=0
+bb10-res: started https://www.redflagdeals.com/pto_banners/css/current_style.css?page=homepage
+bb10-res: sent https://www.redflagdeals.com/pto_banners/css/current_style.css?page=homepage status=0
+bb10-res: started https://www.redflagdeals.com/pto_banners/track/impression.jpg?page=homepage
+bb10-res: sent https://www.redflagdeals.com/pto_banners/track/impression.jpg?page=homepage status=0
+bb10-res: started https://www.redflagdeals.com/pto_banners/images/current_banner_mobile.jpeg?page=homepage
+bb10-res: sent https://www.redflagdeals.com/pto_banners/images/current_banner_mobile.jpeg?page=homepage status=0
+bb10-res: started https://assets.rfdcontent.com/graphics/rfd/v42.3.5.6/logos/logo.svg
+bb10-res: sent https://assets.rfdcontent.com/graphics/rfd/v42.3.5.6/logos/logo.svg status=0
+bb10-res: started https://assets.rfdcontent.com/graphics/rfd/v42.3.5.6/logos/logo-darkmode.svg
+bb10-res: sent https://assets.rfdcontent.com/graphics/rfd/v42.3.5.6/logos/logo-darkmode.svg status=0
+bb10-res: started https://www.googletagmanager.com/ns.html?id=GTM-NDZPGKH
+bb10-res: sent https://www.googletagmanager.com/ns.html?id=GTM-NDZPGKH status=0
+bb10-res: failed https://www.redflagdeals.com/pto_banners/css/current_style.css?page=homepage: Load request cancelled
+bb10-res: finished https://www.redflagdeals.com/pto_banners/css/current_style.css?page=homepage
+bb10-res: finished https://www.redflagdeals.com/pto_banners/track/impression.jpg?page=homepage
+bb10-res: finished https://www.redflagdeals.com/pto_banners/images/current_banner_mobile.jpeg?page=homepage
+bb10-res: finished https://fonts.googleapis.com/css?family=Source+Serif+Pro:600&display=swap
+bb10-res: started https://ad.doubleclick.net/ddm/trackimp/N1100837.275448REDFLAGDEALS/B37182131.460810412;dc_trk_aid=659781946;dc_trk_cid=272191404;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1
+bb10-res: sent https://ad.doubleclick.net/ddm/trackimp/N1100837.275448REDFLAGDEALS/B37182131.460810412;dc_trk_aid=659781946;dc_trk_cid=272191404;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1 status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/210/310/700x320_smart_fit.png
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/210/310/700x320_smart_fit.png status=0
+bb10-res: finished https://assets.rfdcontent.com/css/rfd/v42.3.5.6/print.css
+bb10-res: started https://sb.scorecardresearch.com/p?c1=2&c2=6036030
+bb10-res: sent https://sb.scorecardresearch.com/p?c1=2&c2=6036030 status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/162/144/700x320_smart_fit.png
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/162/144/700x320_smart_fit.png status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/210/312/700x320_smart_fit.png
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/210/312/700x320_smart_fit.png status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/208/701/700x320_smart_fit.png
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/208/701/700x320_smart_fit.png status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/210/311/700x320_smart_fit.png
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/210/311/700x320_smart_fit.png status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/210/313/700x320_smart_fit.png
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/210/313/700x320_smart_fit.png status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/215/731/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/215/731/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/288418_1477617639.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/288418_1477617639.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/215/730/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/215/730/358x200_smart_fit.jpg status=0
+bb10-res: finished https://www.googletagmanager.com/ns.html?id=GTM-NDZPGKH
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/215/725/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/215/725/358x200_smart_fit.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/215/724/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/215/724/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/215/637/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/215/637/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/215/607/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/215/607/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/215/581/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/215/581/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1097759_1484027366.png
+bb10-res: sent https://forums.redflagdeals.com/avatar/1097759_1484027366.png status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/215/578/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/215/578/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/215/564/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/215/564/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/215/489/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/215/489/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/215/492/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/215/492/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/84447_1791985975.jpeg
+bb10-res: sent https://forums.redflagdeals.com/avatar/84447_1791985975.jpeg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/215/491/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/215/491/358x200_smart_fit.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/215/322/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/215/322/358x200_smart_fit.jpg status=0
+bb10-res: finished https://assets.rfdcontent.com/css/rfd/v42.3.5.6/external/font-awesome/font-awesome.css
+bb10-res: failed https://sb.scorecardresearch.com/p?c1=2&c2=6036030: Cancelled load to https://sb.scorecardresearch.com/p?c1=2&c2=6036030 because it violates the resource's Cross-Origin-Resource-Policy response header.
+bb10-res: finished https://sb.scorecardresearch.com/p?c1=2&c2=6036030
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/215/488/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/215/488/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/215/464/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/215/464/358x200_smart_fit.jpg status=0
+bb10-res: started https://ad.doubleclick.net/ddm/trackimp/N307601.2181304VERTICALSCOPE/B36981438.457823984;dc_trk_aid=653812675;dc_trk_cid=266313848;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;ltd=;dc_tdv=1?
+bb10-res: sent https://ad.doubleclick.net/ddm/trackimp/N307601.2181304VERTICALSCOPE/B36981438.457823984;dc_trk_aid=653812675;dc_trk_cid=266313848;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;ltd=;dc_tdv=1? status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/187/694/120x120_smart_fit.png
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/187/694/120x120_smart_fit.png status=0
+bb10-res: started https://ad.doubleclick.net/ddm/trackimp/N1436013.2181304VERTICALSCOPE/B35758076.445892941;dc_trk_aid=640351695;dc_trk_cid=255313120;ord=[timestamp];dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1?
+bb10-res: sent https://ad.doubleclick.net/ddm/trackimp/N1436013.2181304VERTICALSCOPE/B35758076.445892941;dc_trk_aid=640351695;dc_trk_cid=255313120;ord=[timestamp];dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1? status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/166/918/120x120_smart_fit.png
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/166/918/120x120_smart_fit.png status=0
+bb10-res: started https://ad.doubleclick.net/ddm/trackimp/N730409.275448REDFLAGDEALS0/B36499383.453499628;dc_trk_aid=647174987;dc_trk_cid=261053018;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1?
+bb10-res: sent https://ad.doubleclick.net/ddm/trackimp/N730409.275448REDFLAGDEALS0/B36499383.453499628;dc_trk_aid=647174987;dc_trk_cid=261053018;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1? status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/166/919/120x120_smart_fit.png
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/166/919/120x120_smart_fit.png status=0
+bb10-res: started https://ad.doubleclick.net/ddm/trackimp/N730409.275448REDFLAGDEALS/B36499380.453186274;dc_trk_aid=647428888;dc_trk_cid=261888198;ord=[timestamp];dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1?
+bb10-res: sent https://ad.doubleclick.net/ddm/trackimp/N730409.275448REDFLAGDEALS/B36499380.453186274;dc_trk_aid=647428888;dc_trk_cid=261888198;ord=[timestamp];dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1? status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/166/942/120x120_smart_fit.png
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/166/942/120x120_smart_fit.png status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/171/841/120x120_smart_fit.png
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/171/841/120x120_smart_fit.png status=0
+bb10-res: started https://ad.doubleclick.net/ddm/trackimp/N1100837.275448REDFLAGDEALS/B37182131.462178775;dc_trk_aid=656640864;dc_trk_cid=269810403;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1?
+bb10-res: sent https://ad.doubleclick.net/ddm/trackimp/N1100837.275448REDFLAGDEALS/B37182131.462178775;dc_trk_aid=656640864;dc_trk_cid=269810403;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1? status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/162/313/120x120_smart_fit.png
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/162/313/120x120_smart_fit.png status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/208/737/120x120_smart_fit.png
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/208/737/120x120_smart_fit.png status=0
+bb10-res: finished https://forums.redflagdeals.com/avatar/288418_1477617639.jpg
+bb10-res: finished https://ad.doubleclick.net/ddm/trackimp/N1100837.275448REDFLAGDEALS/B37182131.460810412;dc_trk_aid=659781946;dc_trk_cid=272191404;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1
+bb10-res: finished https://assets.rfdcontent.com/graphics/rfd/v42.3.5.6/logos/logo-darkmode.svg
+bb10-res: finished https://assets.rfdcontent.com/graphics/rfd/v42.3.5.6/logos/logo.svg
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/215/028/300x157_crop-force.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/215/028/300x157_crop-force.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/214/394/300x157_crop-force.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/214/394/300x157_crop-force.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/214/275/300x157_crop-force.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/214/275/300x157_crop-force.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/214/263/300x157_crop-force.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/214/263/300x157_crop-force.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/213/216/300x157_crop-force.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/213/216/300x157_crop-force.jpg status=0
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/215/731/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/84447_1791985975.jpeg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/215/607/358x200_smart_fit.jpg
+bb10-res: finished https://ad.doubleclick.net/ddm/trackimp/N307601.2181304VERTICALSCOPE/B36981438.457823984;dc_trk_aid=653812675;dc_trk_cid=266313848;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;ltd=;dc_tdv=1?
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/011/958/773/300x157_crop-force.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/011/958/773/300x157_crop-force.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/212/675/300x157_crop-force.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/212/675/300x157_crop-force.jpg status=0
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/215/730/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/215/581/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/215/564/358x200_smart_fit.jpg
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/212/610/300x157_crop-force.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/212/610/300x157_crop-force.jpg status=0
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/215/724/358x200_smart_fit.jpg
+bb10-res: finished https://ad.doubleclick.net/ddm/trackimp/N730409.275448REDFLAGDEALS0/B36499383.453499628;dc_trk_aid=647174987;dc_trk_cid=261053018;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1?
+bb10-res: finished https://ad.doubleclick.net/ddm/trackimp/N1436013.2181304VERTICALSCOPE/B35758076.445892941;dc_trk_aid=640351695;dc_trk_cid=255313120;ord=[timestamp];dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1?
+bb10-res: finished https://ad.doubleclick.net/ddm/trackimp/N730409.275448REDFLAGDEALS/B36499380.453186274;dc_trk_aid=647428888;dc_trk_cid=261888198;ord=[timestamp];dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1?
+bb10-res: finished https://ad.doubleclick.net/ddm/trackimp/N1100837.275448REDFLAGDEALS/B37182131.462178775;dc_trk_aid=656640864;dc_trk_cid=269810403;ord=%%CACHEBUSTER%%;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;ltd=;dc_tdv=1?
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/215/491/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/215/322/358x200_smart_fit.jpg
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/212/114/300x157_crop-force.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/212/114/300x157_crop-force.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/211/484/300x157_crop-force.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/211/484/300x157_crop-force.jpg status=0
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/215/725/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/215/489/358x200_smart_fit.jpg
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/211/482/300x157_crop-force.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/211/482/300x157_crop-force.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/211/481/300x157_crop-force.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/211/481/300x157_crop-force.jpg status=0
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/215/488/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/187/694/120x120_smart_fit.png
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/215/637/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/166/918/120x120_smart_fit.png
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/215/578/358x200_smart_fit.jpg
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/215/444/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/215/444/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/215/439/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/215/439/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/215/182/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/215/182/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/215/131/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/215/131/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/74160_1470311358.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/74160_1470311358.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/215/112/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/215/112/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/214/315/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/214/315/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/213/850/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/213/850/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1749799_1793802139.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/1749799_1793802139.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/213/638/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/213/638/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/213/635/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/213/635/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/57456_1470311371.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/57456_1470311371.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/213/214/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/213/214/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/213/208/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/213/208/358x200_smart_fit.jpg status=0
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/166/919/120x120_smart_fit.png
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/171/841/120x120_smart_fit.png
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/208/737/120x120_smart_fit.png
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/213/194/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/213/194/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/212/728/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/212/728/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/211/976/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/211/976/358x200_smart_fit.jpg status=0
+bb10-res: finished https://forums.redflagdeals.com/avatar/1097759_1484027366.png
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/162/313/120x120_smart_fit.png
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/166/942/120x120_smart_fit.png
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/214/275/300x157_crop-force.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/215/492/358x200_smart_fit.jpg
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/215/270/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/215/270/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/215/234/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/215/234/358x200_smart_fit.jpg status=0
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/215/464/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/214/263/300x157_crop-force.jpg
+bb10-res: started https://forums.redflagdeals.com/avatar/3145_1470311329.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/3145_1470311329.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/215/179/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/215/179/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/214/277/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/214/277/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/213/764/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/213/764/358x200_smart_fit.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/213/222/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/213/222/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/210/363/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/210/363/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/210/303/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/210/303/358x200_smart_fit.jpg status=0
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/214/394/300x157_crop-force.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/74160_1470311358.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/214/315/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/212/610/300x157_crop-force.jpg
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/210/301/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/210/301/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/210/115/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/210/115/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/210/104/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/210/104/358x200_smart_fit.jpg status=0
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/215/028/300x157_crop-force.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/011/958/773/300x157_crop-force.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1749799_1793802139.jpg
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/209/834/368x236_smart_fit.png
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/209/834/368x236_smart_fit.png status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/209/836/368x236_smart_fit.png
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/209/836/368x236_smart_fit.png status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/210/316/368x236_smart_fit.png
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/210/316/368x236_smart_fit.png status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/209/835/368x236_smart_fit.png
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/209/835/368x236_smart_fit.png status=0
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/211/482/300x157_crop-force.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/213/635/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/215/131/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/211/481/300x157_crop-force.jpg
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/211/545/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/211/545/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/215/209/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/215/209/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/215/187/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/215/187/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/40648_1470311378.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/40648_1470311378.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/215/174/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/215/174/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/25955_1470311338.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/25955_1470311338.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/215/166/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/215/166/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/215/143/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/215/143/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/215/123/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/215/123/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/214/988/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/214/988/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/213/934/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/213/934/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/213/694/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/213/694/358x200_smart_fit.jpg status=0
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/212/675/300x157_crop-force.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/57456_1470311371.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/213/850/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/215/182/358x200_smart_fit.jpg
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/213/663/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/213/663/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/213/657/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/213/657/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/121228_1470311410.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/121228_1470311410.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/213/209/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/213/209/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/23908_1470311371.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/23908_1470311371.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/213/210/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/213/210/358x200_smart_fit.jpg status=0
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/212/728/358x200_smart_fit.jpg
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/214/347/225x300_crop-north-force.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/214/347/225x300_crop-north-force.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/214/348/225x300_crop-north-force.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/214/348/225x300_crop-north-force.jpg status=0
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/211/484/300x157_crop-force.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/3145_1470311329.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/213/194/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/213/208/358x200_smart_fit.jpg
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/215/714/225x300_crop-north-force.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/215/714/225x300_crop-north-force.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/214/350/225x300_crop-north-force.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/214/350/225x300_crop-north-force.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/214/351/225x300_crop-north-force.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/214/351/225x300_crop-north-force.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/214/352/225x300_crop-north-force.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/214/352/225x300_crop-north-force.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/211/875/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/211/875/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/11104_1542825769.png
+bb10-res: sent https://forums.redflagdeals.com/avatar/11104_1542825769.png status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/209/429/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/209/429/358x200_smart_fit.jpg status=0
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/212/114/300x157_crop-force.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/215/179/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/213/214/358x200_smart_fit.jpg
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/205/188/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/205/188/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/202/271/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/202/271/358x200_smart_fit.jpg status=0
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/215/209/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/40648_1470311378.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/210/301/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/210/303/358x200_smart_fit.jpg
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/201/415/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/201/415/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/193/913/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/193/913/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/70350_1798060213.png
+bb10-res: sent https://forums.redflagdeals.com/avatar/70350_1798060213.png status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/192/608/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/192/608/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/192/029/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/192/029/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/190/429/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/190/429/358x200_smart_fit.jpg status=0
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/215/143/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/25955_1470311338.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/215/166/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/215/112/358x200_smart_fit.jpg
+bb10-res: started https://forums.redflagdeals.com/avatar/122531_1470311388.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/122531_1470311388.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/184/357/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/184/357/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1619973_1681698999.jpeg
+bb10-res: sent https://forums.redflagdeals.com/avatar/1619973_1681698999.jpeg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/184/094/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/184/094/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/180/056/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/180/056/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/96420_1470311368.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/96420_1470311368.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/178/357/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/178/357/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/177/170/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/177/170/358x200_smart_fit.jpg status=0
+bb10-res: finished https://forums.redflagdeals.com/avatar/121228_1470311410.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/210/363/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/208/701/700x320_smart_fit.png
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/213/216/300x157_crop-force.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/213/209/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/214/277/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/213/222/358x200_smart_fit.jpg
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/209/838/368x236_smart_fit.png
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/209/838/368x236_smart_fit.png status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/209/839/368x236_smart_fit.png
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/209/839/368x236_smart_fit.png status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/210/319/368x236_smart_fit.png
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/210/319/368x236_smart_fit.png status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/210/317/368x236_smart_fit.png
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/210/317/368x236_smart_fit.png status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/54084_1470311382.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/54084_1470311382.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/213/352/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/213/352/358x200_smart_fit.jpg status=0
+bb10-res: finished https://assets.rfdcontent.com/css/rfd/v42.3.5.6/layout.css,pages/homepage/modular_homepage.css
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/162/144/700x320_smart_fit.png
+bb10-res: started data:image/svg+xml;utf-8,  <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'>  <path d='M6 2L0 8l6 6h9.035A1.03 1.03 0 0 0 16 13V3c0-.53-.346-1-1.009-1zm1 3h1.031c.255.011.51.129.688.313L10 6.593l1.313-1.28c.265-.231.446-.306.687-.313h1v1c0 .286-.034.55-.25.75l-1.281 1.281 1.25 1.25c.188.188.281.454.281.719v1h-1c-.265 0-.53-.093-.719-.281L10 9.438l-1.281 1.28A1.015 1.015 0 0 1 8 11H7v-1c0-.265.093-.53.281-.719l1.282-1.25L7.28 6.75A.909.909 0 0 1 7 6z' style='marker:none' color='%23000' overflow='visible' fill='black'/>  </svg>
+bb10-res: sent data:image/svg+xml;utf-8,  <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'>  <path d='M6 2L0 8l6 6h9.035A1.03 1.03 0 0 0 16 13V3c0-.53-.346-1-1.009-1zm1 3h1.031c.255.011.51.129.688.313L10 6.593l1.313-1.28c.265-.231.446-.306.687-.313h1v1c0 .286-.034.55-.25.75l-1.281 1.281 1.25 1.25c.188.188.281.454.281.719v1h-1c-.265 0-.53-.093-.719-.281L10 9.438l-1.281 1.28A1.015 1.015 0 0 1 8 11H7v-1c0-.265.093-.53.281-.719l1.282-1.25L7.28 6.75A.909.909 0 0 1 7 6z' style='marker:none' color='%23000' overflow='visible' fill='black'/>  </svg> status=0
+bb10-res: started https://assets.rfdcontent.com/graphics/rfd/v42.3.5.6/icons/trending.png
+bb10-res: sent https://assets.rfdcontent.com/graphics/rfd/v42.3.5.6/icons/trending.png status=0
+bb10-res: finished https://forums.redflagdeals.com/avatar/23908_1470311371.jpg
+bb10-res: finished data:image/svg+xml;utf-8,  <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'>  <path d='M6 2L0 8l6 6h9.035A1.03 1.03 0 0 0 16 13V3c0-.53-.346-1-1.009-1zm1 3h1.031c.255.011.51.129.688.313L10 6.593l1.313-1.28c.265-.231.446-.306.687-.313h1v1c0 .286-.034.55-.25.75l-1.281 1.281 1.25 1.25c.188.188.281.454.281.719v1h-1c-.265 0-.53-.093-.719-.281L10 9.438l-1.281 1.28A1.015 1.015 0 0 1 8 11H7v-1c0-.265.093-.53.281-.719l1.282-1.25L7.28 6.75A.909.909 0 0 1 7 6z' style='marker:none' color='%23000' overflow='visible' fill='black'/>  </svg>
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/215/123/358x200_smart_fit.jpg
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/212/554/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/212/554/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/212/360/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/212/360/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/211/862/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/211/862/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1510605_1699997150.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/1510605_1699997150.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/210/168/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/210/168/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1401236_1668981519.png
+bb10-res: sent https://forums.redflagdeals.com/avatar/1401236_1668981519.png status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/210/000/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/210/000/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/209/961/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/209/961/358x200_smart_fit.jpg status=0
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/211/976/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/213/934/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/215/270/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/211/545/358x200_smart_fit.jpg
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/209/939/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/209/939/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/209/860/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/209/860/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/207/775/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/207/775/358x200_smart_fit.jpg status=0
+
+(process:305217594): GLib-CRITICAL **: 23:03:07.093: g_atomic_ref_count_dec: assertion 'old_value > 0' failed
+bb10-res: started https://forums.redflagdeals.com/avatar/29284_1470311374.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/29284_1470311374.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/213/653/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/213/653/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/208/742/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/208/742/358x200_smart_fit.jpg status=0
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/213/638/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/213/694/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/215/187/358x200_smart_fit.jpg
+bb10-res: finished https://assets.rfdcontent.com/graphics/rfd/v42.3.5.6/icons/trending.png
+bb10-res: finished https://forums.redflagdeals.com/avatar/122531_1470311388.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/201/415/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/209/429/358x200_smart_fit.jpg
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/184/198/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/184/198/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1784320_1761009446.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/1784320_1761009446.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/181/970/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/181/970/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/180/238/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/180/238/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/178/597/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/178/597/358x200_smart_fit.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/173/088/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/173/088/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/171/295/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/171/295/358x200_smart_fit.jpg status=0
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/210/311/700x320_smart_fit.png
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/215/234/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/213/657/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/96420_1470311368.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/210/115/358x200_smart_fit.jpg
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/162/174/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/162/174/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1559993_1619299883.png
+bb10-res: sent https://forums.redflagdeals.com/avatar/1559993_1619299883.png status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/160/904/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/160/904/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/155/275/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/155/275/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/50321_1781566777.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/50321_1781566777.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/127/147/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/127/147/358x200_smart_fit.jpg status=0
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/213/764/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/213/210/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/202/271/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/184/357/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/11104_1542825769.png
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/205/188/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/54084_1470311382.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1619973_1681698999.jpeg
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/213/664/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/213/664/358x200_smart_fit.jpg status=0
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/210/312/700x320_smart_fit.png
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/213/663/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/210/104/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/192/029/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/213/352/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/215/444/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/215/439/358x200_smart_fit.jpg
+bb10-res: started https://forums.redflagdeals.com/avatar/201310_1470311410.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/201310_1470311410.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/210/251/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/210/251/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/210/157/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/210/157/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/209/891/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/209/891/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/209/056/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/209/056/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/206/948/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/206/948/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1751711_1735792002.png
+bb10-res: sent https://forums.redflagdeals.com/avatar/1751711_1735792002.png status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/202/788/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/202/788/358x200_smart_fit.jpg status=0
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/210/313/700x320_smart_fit.png
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/193/913/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/210/168/358x200_smart_fit.jpg
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/202/702/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/202/702/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1812830_1792498778.png
+bb10-res: sent https://forums.redflagdeals.com/avatar/1812830_1792498778.png status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/200/388/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/200/388/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/199/499/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/199/499/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/195/112/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/195/112/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/192/446/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/192/446/358x200_smart_fit.jpg status=0
+bb10-res: finished https://forums.redflagdeals.com/avatar/70350_1798060213.png
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/192/342/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/192/342/358x200_smart_fit.jpg status=0
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/214/988/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/178/357/358x200_smart_fit.jpg
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/007/856/546/300x157_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/007/856/546/300x157_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/007/856/547/300x157_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/007/856/547/300x157_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/009/064/948/300x157_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/009/064/948/300x157_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/009/064/949/300x157_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/009/064/949/300x157_smart_fit.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/009/064/950/300x157_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/009/064/950/300x157_smart_fit.jpg status=0
+bb10-res: finished https://forums.redflagdeals.com/avatar/1510605_1699997150.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/210/000/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1784320_1761009446.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1559993_1619299883.png
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/213/653/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/212/554/358x200_smart_fit.jpg
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/210/187/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/210/187/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/208/898/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/208/898/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/202/598/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/202/598/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/192/802/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/192/802/358x200_smart_fit.jpg status=0
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/210/316/368x236_smart_fit.png
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/215/174/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/209/939/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/29284_1470311374.jpg
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/191/716/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/191/716/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/189/487/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/189/487/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/188/753/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/188/753/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/186/783/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/186/783/358x200_smart_fit.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/178/044/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/178/044/358x200_smart_fit.jpg status=0
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/208/721/380x320_smart_fit.png
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/209/860/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/207/775/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/190/429/358x200_smart_fit.jpg
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/172/025/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/172/025/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/170/327/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/170/327/358x200_smart_fit.jpg status=0
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/210/310/700x320_smart_fit.png
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/209/836/368x236_smart_fit.png
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/209/961/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1401236_1668981519.png
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/173/088/358x200_smart_fit.jpg
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/212/602/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/212/602/358x200_smart_fit.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/211/878/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/211/878/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/210/547/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/210/547/358x200_smart_fit.jpg status=0
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/214/347/225x300_crop-north-force.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/50321_1781566777.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1751711_1735792002.png
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/210/251/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/209/835/368x236_smart_fit.png
+bb10-res: started https://forums.redflagdeals.com/avatar/573_1470311360.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/573_1470311360.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/209/922/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/209/922/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1394680_1608152391.png
+bb10-res: sent https://forums.redflagdeals.com/avatar/1394680_1608152391.png status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/209/117/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/209/117/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/13605_1470311333.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/13605_1470311333.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/207/469/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/207/469/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1591143_1653780053.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/1591143_1653780053.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/206/823/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/206/823/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/200/599/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/200/599/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/223184_1582793355.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/223184_1582793355.jpg status=0
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/214/350/225x300_crop-north-force.jpg
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/191/896/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/191/896/358x200_smart_fit.jpg status=0
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/214/351/225x300_crop-north-force.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/201310_1470311410.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/180/238/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/188/753/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/009/064/949/300x157_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/202/788/358x200_smart_fit.jpg
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/211/858/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/211/858/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/211/514/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/211/514/358x200_smart_fit.jpg status=0
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/214/348/225x300_crop-north-force.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/184/094/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/178/597/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/184/198/358x200_smart_fit.jpg
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/210/696/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/210/696/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/210/034/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/210/034/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/207/117/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/207/117/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1374234_1700312106.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/1374234_1700312106.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/206/919/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/206/919/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1812473_1797391265.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/1812473_1797391265.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/205/095/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/205/095/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/203/482/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/203/482/358x200_smart_fit.jpg status=0
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/209/838/368x236_smart_fit.png
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/192/608/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1812830_1792498778.png
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/171/295/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/007/856/547/300x157_smart_fit.jpg
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/203/205/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/203/205/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/4754_1470311366.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/4754_1470311366.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/202/786/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/202/786/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1780463_1795450899.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/1780463_1795450899.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/200/027/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/200/027/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/194/249/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/194/249/358x200_smart_fit.jpg status=0
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/209/834/368x236_smart_fit.png
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/186/783/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/209/891/358x200_smart_fit.jpg
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/215/161/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/215/161/358x200_smart_fit.jpg status=0
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/199/499/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/202/702/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/573_1470311360.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1394680_1608152391.png
+bb10-res: finished https://forums.redflagdeals.com/avatar/13605_1470311333.jpg
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/214/260/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/214/260/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/25450_1470311338.png
+bb10-res: sent https://forums.redflagdeals.com/avatar/25450_1470311338.png status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/215/104/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/215/104/358x200_smart_fit.jpg status=0
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/213/001/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/213/001/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/211/805/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/211/805/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/210/232/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/210/232/358x200_smart_fit.jpg status=0
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/213/664/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/209/117/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/223184_1582793355.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1591143_1653780053.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/162/174/358x200_smart_fit.jpg
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/207/166/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/207/166/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/210221_1702323767.png
+bb10-res: sent https://forums.redflagdeals.com/avatar/210221_1702323767.png status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/1889_1649271324.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/1889_1649271324.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/202/758/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/202/758/358x200_smart_fit.jpg status=0
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/202/601/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/202/601/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/197/300/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/197/300/358x200_smart_fit.jpg status=0
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/211/875/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/155/275/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/192/342/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/172/025/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/170/327/358x200_smart_fit.jpg
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/192/390/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/192/390/358x200_smart_fit.jpg status=0
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/200/388/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/209/056/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/009/064/950/300x157_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/195/112/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/211/862/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1374234_1700312106.jpg
+bb10-res: started https://f.dam-img.rfdcontent.com/cms/012/215/165/358x200_smart_fit.jpg
+bb10-res: sent https://f.dam-img.rfdcontent.com/cms/012/215/165/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/215/103/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/215/103/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/213/212/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/213/212/358x200_smart_fit.jpg status=0
+bb10-res: started https://forums.redflagdeals.com/avatar/123939_1479687998.jpg
+bb10-res: sent https://forums.redflagdeals.com/avatar/123939_1479687998.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/211/791/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/211/791/358x200_smart_fit.jpg status=0
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/210/317/368x236_smart_fit.png
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/215/714/225x300_crop-north-force.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/207/117/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/191/716/358x200_smart_fit.jpg
+bb10-res: started https://b.dam-img.rfdcontent.com/cms/012/210/721/358x200_smart_fit.jpg
+bb10-res: sent https://b.dam-img.rfdcontent.com/cms/012/210/721/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/210/704/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/210/704/358x200_smart_fit.jpg status=0
+bb10-res: started https://d.dam-img.rfdcontent.com/cms/012/210/027/358x200_smart_fit.jpg
+bb10-res: sent https://d.dam-img.rfdcontent.com/cms/012/210/027/358x200_smart_fit.jpg status=0
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/209/960/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/209/960/358x200_smart_fit.jpg status=0
+bb10-res: started https://e.dam-img.rfdcontent.com/cms/012/209/164/358x200_smart_fit.jpg
+bb10-res: sent https://e.dam-img.rfdcontent.com/cms/012/209/164/358x200_smart_fit.jpg status=0
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/178/044/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/210/187/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1812473_1797391265.jpg
+bb10-res: started https://c.dam-img.rfdcontent.com/cms/012/207/218/358x200_smart_fit.jpg
+bb10-res: sent https://c.dam-img.rfdcontent.com/cms/012/207/218/358x200_smart_fit.jpg status=0
+bb10-res: started https://a.dam-img.rfdcontent.com/cms/012/207/108/358x200_smart_fit.jpg
+bb10-res: sent https://a.dam-img.rfdcontent.com/cms/012/207/108/358x200_smart_fit.jpg status=0
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/180/056/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/127/147/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/210/157/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/212/360/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1780463_1795450899.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/210/696/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/202/601/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/203/205/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/194/249/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/205/095/358x200_smart_fit.jpg
+bb10-res: started https://storage.googleapis.com/vs-cmp/privacyoptions123x59.png
+bb10-res: sent https://storage.googleapis.com/vs-cmp/privacyoptions123x59.png status=0
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/209/839/368x236_smart_fit.png
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/192/802/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/4754_1470311366.jpg
+bb10-res: started https://assets.rfdcontent.com/webfonts/rfd/v42.3.5.6/vendor/font-awesome/fontawesome-webfont.woff2?v=4.6.0
+bb10-res: sent https://assets.rfdcontent.com/webfonts/rfd/v42.3.5.6/vendor/font-awesome/fontawesome-webfont.woff2?v=4.6.0 status=0
+bb10-res: finished https://forums.redflagdeals.com/avatar/210221_1702323767.png
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/206/919/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/210/319/368x236_smart_fit.png
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/009/064/948/300x157_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/181/970/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/210/034/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/200/027/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/206/823/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/25450_1470311338.png
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/211/858/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/1889_1649271324.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/211/805/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/209/922/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/208/742/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/210/547/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/202/758/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/214/352/225x300_crop-north-force.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/211/878/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/189/487/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/207/108/358x200_smart_fit.jpg
+bb10-res: finished https://forums.redflagdeals.com/avatar/123939_1479687998.jpg
+bb10-res: finished https://www.redflagdeals.com/
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/214/260/358x200_smart_fit.jpg
+bb10-res: finished https://a.dam-img.rfdcontent.com/cms/012/192/390/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/200/599/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/203/482/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/215/104/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/177/170/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/206/948/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/215/161/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/192/446/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/191/896/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/207/469/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/210/721/358x200_smart_fit.jpg
+bb10-res: finished https://f.dam-img.rfdcontent.com/cms/012/215/165/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/212/602/358x200_smart_fit.jpg
+bb10-res: finished https://b.dam-img.rfdcontent.com/cms/012/213/001/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/215/103/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/211/791/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/160/904/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/207/166/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/202/786/358x200_smart_fit.jpg
+bb10-res: finished https://d.dam-img.rfdcontent.com/cms/012/210/027/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/210/232/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/197/300/358x200_smart_fit.jpg
+bb10-res: finished https://storage.googleapis.com/vs-cmp/privacyoptions123x59.png
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/208/898/358x200_smart_fit.jpg
+bb10-res: finished https://e.dam-img.rfdcontent.com/cms/012/209/164/358x200_smart_fit.jpg
+bb10-res: finished https://assets.rfdcontent.com/webfonts/rfd/v42.3.5.6/vendor/font-awesome/fontawesome-webfont.woff2?v=4.6.0
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/007/856/546/300x157_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/202/598/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/211/514/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/209/960/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/210/704/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/207/218/358x200_smart_fit.jpg
+bb10-res: finished https://c.dam-img.rfdcontent.com/cms/012/213/212/358x200_smart_fit.jpg

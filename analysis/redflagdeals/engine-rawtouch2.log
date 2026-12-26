@@ -1,0 +1,25 @@
+selfapp: RAM stage reused (id=4fc393b1408268e774bcada2dd4dc5d6)
+selfapp: dir='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/app/native' HOME='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data' TMPDIR='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/tmp' script='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/app/native/script.txt' log='/accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/debug-log.txt'
+bb10-engine: main
+bb10-engine: cookie persistent storage /accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/data/.local/share/wpe/cookies.sqlite
+bb10-engine: creating display
+bb10-engine: display=c18bd0
+bb10-engine: JSC heap caps gcMaxHeapSize=default maxHeapMultiple=default
+bb10-engine: creating settings
+bb10-engine: listening on 127.0.0.1:8765
+bb10-engine: input forwarding on 127.0.0.1:8766
+bb10-engine: view 1 touch input session created
+bb10-engine: view 1 screen input thread started
+inprocess-ui: sending CreateWebPage id=6
+bb10-engine: forwarded touch view=1 kind=0 touch=1 x=450 y=236
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=448 y=235
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=446 y=235
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=446 y=236
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=446 y=238
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=445 y=241
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=445 y=254
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=444 y=271
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=444 y=290
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=444 y=310
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=443 y=325
+bb10-engine: forwarded touch view=1 kind=1 touch=1 x=443 y=357

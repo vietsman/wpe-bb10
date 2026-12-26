@@ -11,6 +11,7 @@
     <asset path="script.txt">script.txt</asset>
     <asset path="STAGE_ID">STAGE_ID</asset>
     <asset path="round.html">round.html</asset>
+    <asset path="chrome">chrome</asset>
     <asset path="lib">lib</asset>
     <asset path="libexec">libexec</asset>
     <asset path="share">share</asset>

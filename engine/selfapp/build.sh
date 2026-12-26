@@ -10,7 +10,7 @@ CONTAINER_BUILD=bb10-wpe-build
 CONTAINER_NDK=bb10-wpe-dev
 
 rm -rf "$STAGE"
-mkdir -p "$STAGE/native"/{lib/gio/modules,lib/wpe-webkit-2.0/injected-bundle,libexec/wpe-webkit-2.0,share/icu,etc/fonts,etc/ssl/certs,tmp}
+mkdir -p "$STAGE/native"/{lib/gio/modules,lib/wpe-webkit-2.0/injected-bundle,libexec/wpe-webkit-2.0,share/icu,etc/fonts,etc/ssl/certs,tmp,chrome}
 
 echo "== compiling engine library and app binary"
 docker exec "$CONTAINER_BUILD" bash -lc '
@@ -67,6 +67,7 @@ setInterval(function() { document.body.style.background = c[i++ % 3]; }, 700);
 HTML
 cp "$ROOT/selfapp/native/app_icon.png" "$N/"
 cp "$ROOT/selfapp/native/bar-descriptor.xml" "$N/"
+cp "$ROOT/selfapp/native/chrome/index.html" "$N/chrome/index.html"
 cat > "$N/script.txt" <<'SCRIPT'
 sleep 1500
 view create

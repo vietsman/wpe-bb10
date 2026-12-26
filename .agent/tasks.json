@@ -53,6 +53,36 @@
       "description": "Clean debug scaffolding, default quad, per-view presenter with IPC geometry/visibility/z-order/group, lifecycle cleanup, multi-view test",
       "status": "done",
       "notes": "lib c405bb7b; single view + multi-view API test verified on 9395; docs/source snapshots updated"
+    },
+    {
+      "id": "stock-viewport-dpr",
+      "description": "Match stock Classic viewport/DPR (391x391 logical screen, 390x374 CSS viewport) in WPE engine and prove live on device",
+      "status": "blocked",
+      "notes": "Reverted after live regressions (black render holes, flicker, touch). Known-good libs restored: WPE 62947ba..., engine 309efda..., main 374700149 55220, bar 04432f6d..., STAGE_ID 6471f669..."
+    },
+    {
+      "id": "final-clear-full",
+      "description": "Remove bottom bar, fix black Skia background/flicker, reduce touch polling hitches with known-good touch pipeline",
+      "status": "done",
+      "notes": "Final bar 6f5a9a07..., main 682314967 55220, engine 4290705341 679524, WPE 3421496909 103808944, STAGE_ID cff9fb5d...; RFD final_full1.png 0 diff frames."
+    },
+    {
+      "id": "session2-black-touch-perf",
+      "description": "Fix black/corrupt rendering, touch input and performance residue on BB10 Classic",
+      "status": "done",
+      "notes": "CPU layer tiles + DDL off QNX; opaque white background + alpha-over-white shader; tile texture init/wait; full target clear; resize nudge on load; directtouch tap/drag/fling + scroll phases; JIT fprintf removed; script polling opt-in. Final hashes: bar c2cddec9, main 3042922961/55228, engine 1649897756/681660, WPE 29739485/103803120, STAGE f57f02ae."
+    },
+    {
+      "id": "remaining-touch-pinch-dom-events",
+      "description": "DOM touch events, multi-touch/pinch, long-press selection; performance validation on heavier pages",
+      "status": "done",
+      "notes": "Hybrid DOM TouchEvents, multi-touch pinch magnification, long-press word selection, modal scroll unlock, QNX posix_spawn + startup barrier verified."
+    },
+    {
+      "id": "remaining-direct-touch-details",
+      "description": "Edge cases for hybrid touch/modal/performance",
+      "status": "open",
+      "notes": "DOM preventDefault cannot cancel already-started single-finger scroll; modal scroll redirect uses JS fallback; CPU tile rasterization/full-frame clear remain; screen.width=720 via zoom 1.84375. Install final .bar for consistent package."
     }
   ]
 }

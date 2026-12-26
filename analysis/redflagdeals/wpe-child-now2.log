@@ -1,0 +1,535 @@
+BB10 quad: presenter ready group=bbdebugapp geometry=0,0 720x720 z=1 visible=1
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 14: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 205: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 218: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 251: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/fonts.conf", line 83: unknown element "blank"
+BB10 quad: presenter ready group=bbdebugapp geometry=0,0 720x720 z=1 visible=1
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 14: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 205: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 218: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 251: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/fonts.conf", line 83: unknown element "blank"
+SNS session pid=298618938 max_conns=256 max_per_host=6
+BB10 quad: presenter ready group=bbdebugapp geometry=0,0 720x720 z=1 visible=1
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 14: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 205: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 218: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 251: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/fonts.conf", line 83: unknown element "blank"
+NDT resume task=179e70 url=http://192.168.0.100:8130/http11imgs20.html
+NDT resume task=15c3d0 url=http://192.168.0.100:8130/http11imgs20.html
+NDT sendcb task=15c3d0 url=http://192.168.0.100:8130/http11imgs20.html
+NDT sendfinish task=15c3d0 err=- stream=16b6b0
+NDT read task=15c3d0 url=http://192.168.0.100:8130/http11imgs20.html
+NDT readcb task=15c3d0 url=http://192.168.0.100:8130/http11imgs20.html bytes=512 err=-
+NDT read task=15c3d0 url=http://192.168.0.100:8130/http11imgs20.html
+NDT readcb task=15c3d0 url=http://192.168.0.100:8130/http11imgs20.html bytes=1202 err=-
+NDT read task=15c3d0 url=http://192.168.0.100:8130/http11imgs20.html
+NDT resume task=18dc00 url=http://192.168.0.100:8130/simple.png?n=20&i=0
+NDT resume task=18b800 url=http://192.168.0.100:8130/simple.png?n=20&i=1
+NDT readcb task=15c3d0 url=http://192.168.0.100:8130/http11imgs20.html bytes=0 err=-
+NDT finishread task=15c3d0 url=http://192.168.0.100:8130/http11imgs20.html
+NDT sendcb task=18dc00 url=http://192.168.0.100:8130/simple.png?n=20&i=0
+NDT sendfinish task=18dc00 err=- stream=16b6b0
+NDT read task=18dc00 url=http://192.168.0.100:8130/simple.png?n=20&i=0
+NDT sendcb task=18b800 url=http://192.168.0.100:8130/simple.png?n=20&i=1
+NDT sendfinish task=18b800 err=- stream=16b080
+NDT read task=18b800 url=http://192.168.0.100:8130/simple.png?n=20&i=1
+NDT readcb task=18dc00 url=http://192.168.0.100:8130/simple.png?n=20&i=0 bytes=512 err=-
+NDT read task=18dc00 url=http://192.168.0.100:8130/simple.png?n=20&i=0
+NDT readcb task=18b800 url=http://192.168.0.100:8130/simple.png?n=20&i=1 bytes=512 err=-
+NDT read task=18b800 url=http://192.168.0.100:8130/simple.png?n=20&i=1
+NDT readcb task=18dc00 url=http://192.168.0.100:8130/simple.png?n=20&i=0 bytes=7446 err=-
+NDT read task=18dc00 url=http://192.168.0.100:8130/simple.png?n=20&i=0
+NDT readcb task=18b800 url=http://192.168.0.100:8130/simple.png?n=20&i=1 bytes=7446 err=-
+NDT read task=18b800 url=http://192.168.0.100:8130/simple.png?n=20&i=1
+NDT readcb task=18dc00 url=http://192.168.0.100:8130/simple.png?n=20&i=0 bytes=0 err=-
+NDT finishread task=18dc00 url=http://192.168.0.100:8130/simple.png?n=20&i=0
+NDT resume task=189ac8 url=http://192.168.0.100:8130/simple.png?n=20&i=2
+NDT readcb task=18b800 url=http://192.168.0.100:8130/simple.png?n=20&i=1 bytes=0 err=-
+NDT finishread task=18b800 url=http://192.168.0.100:8130/simple.png?n=20&i=1
+NDT resume task=188440 url=http://192.168.0.100:8130/simple.png?n=20&i=3
+NDT sendcb task=189ac8 url=http://192.168.0.100:8130/simple.png?n=20&i=2
+NDT sendfinish task=189ac8 err=- stream=16b080
+NDT read task=189ac8 url=http://192.168.0.100:8130/simple.png?n=20&i=2
+NDT sendcb task=188440 url=http://192.168.0.100:8130/simple.png?n=20&i=3
+NDT sendfinish task=188440 err=- stream=16b8c0
+NDT read task=188440 url=http://192.168.0.100:8130/simple.png?n=20&i=3
+NDT readcb task=189ac8 url=http://192.168.0.100:8130/simple.png?n=20&i=2 bytes=512 err=-
+NDT read task=189ac8 url=http://192.168.0.100:8130/simple.png?n=20&i=2
+NDT readcb task=188440 url=http://192.168.0.100:8130/simple.png?n=20&i=3 bytes=512 err=-
+NDT read task=188440 url=http://192.168.0.100:8130/simple.png?n=20&i=3
+NDT readcb task=189ac8 url=http://192.168.0.100:8130/simple.png?n=20&i=2 bytes=7446 err=-
+NDT read task=189ac8 url=http://192.168.0.100:8130/simple.png?n=20&i=2
+NDT readcb task=188440 url=http://192.168.0.100:8130/simple.png?n=20&i=3 bytes=7446 err=-
+NDT read task=188440 url=http://192.168.0.100:8130/simple.png?n=20&i=3
+NDT readcb task=189ac8 url=http://192.168.0.100:8130/simple.png?n=20&i=2 bytes=0 err=-
+NDT finishread task=189ac8 url=http://192.168.0.100:8130/simple.png?n=20&i=2
+NDT resume task=185f20 url=http://192.168.0.100:8130/simple.png?n=20&i=4
+NDT readcb task=188440 url=http://192.168.0.100:8130/simple.png?n=20&i=3 bytes=0 err=-
+NDT finishread task=188440 url=http://192.168.0.100:8130/simple.png?n=20&i=3
+NDT resume task=184090 url=http://192.168.0.100:8130/simple.png?n=20&i=6
+NDT sendcb task=185f20 url=http://192.168.0.100:8130/simple.png?n=20&i=4
+NDT sendfinish task=185f20 err=- stream=16b8c0
+NDT read task=185f20 url=http://192.168.0.100:8130/simple.png?n=20&i=4
+NDT sendcb task=184090 url=http://192.168.0.100:8130/simple.png?n=20&i=6
+NDT sendfinish task=184090 err=- stream=16b970
+NDT read task=184090 url=http://192.168.0.100:8130/simple.png?n=20&i=6
+NDT readcb task=185f20 url=http://192.168.0.100:8130/simple.png?n=20&i=4 bytes=512 err=-
+NDT read task=185f20 url=http://192.168.0.100:8130/simple.png?n=20&i=4
+NDT readcb task=184090 url=http://192.168.0.100:8130/simple.png?n=20&i=6 bytes=512 err=-
+NDT read task=184090 url=http://192.168.0.100:8130/simple.png?n=20&i=6
+NDT readcb task=185f20 url=http://192.168.0.100:8130/simple.png?n=20&i=4 bytes=7446 err=-
+NDT read task=185f20 url=http://192.168.0.100:8130/simple.png?n=20&i=4
+NDT readcb task=184090 url=http://192.168.0.100:8130/simple.png?n=20&i=6 bytes=7446 err=-
+NDT read task=184090 url=http://192.168.0.100:8130/simple.png?n=20&i=6
+NDT readcb task=185f20 url=http://192.168.0.100:8130/simple.png?n=20&i=4 bytes=0 err=-
+NDT finishread task=185f20 url=http://192.168.0.100:8130/simple.png?n=20&i=4
+NDT resume task=181d60 url=http://192.168.0.100:8130/simple.png?n=20&i=7
+NDT readcb task=184090 url=http://192.168.0.100:8130/simple.png?n=20&i=6 bytes=0 err=-
+NDT finishread task=184090 url=http://192.168.0.100:8130/simple.png?n=20&i=6
+NDT resume task=348ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=9
+NDT sendcb task=181d60 url=http://192.168.0.100:8130/simple.png?n=20&i=7
+NDT sendfinish task=181d60 err=- stream=11ec30
+NDT read task=181d60 url=http://192.168.0.100:8130/simple.png?n=20&i=7
+NDT sendcb task=348ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=9
+NDT sendfinish task=348ba8 err=- stream=16b600
+NDT read task=348ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=9
+NDT readcb task=181d60 url=http://192.168.0.100:8130/simple.png?n=20&i=7 bytes=512 err=-
+NDT read task=181d60 url=http://192.168.0.100:8130/simple.png?n=20&i=7
+NDT readcb task=348ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=9 bytes=512 err=-
+NDT read task=348ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=9
+NDT readcb task=181d60 url=http://192.168.0.100:8130/simple.png?n=20&i=7 bytes=7446 err=-
+NDT read task=181d60 url=http://192.168.0.100:8130/simple.png?n=20&i=7
+NDT readcb task=348ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=9 bytes=7446 err=-
+NDT read task=348ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=9
+NDT readcb task=181d60 url=http://192.168.0.100:8130/simple.png?n=20&i=7 bytes=0 err=-
+NDT finishread task=181d60 url=http://192.168.0.100:8130/simple.png?n=20&i=7
+NDT resume task=346e70 url=http://192.168.0.100:8130/simple.png?n=20&i=11
+NDT readcb task=348ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=9 bytes=0 err=-
+NDT finishread task=348ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=9
+NDT resume task=344f50 url=http://192.168.0.100:8130/simple.png?n=20&i=12
+NDT sendcb task=346e70 url=http://192.168.0.100:8130/simple.png?n=20&i=11
+NDT sendfinish task=346e70 err=- stream=166fa0
+NDT read task=346e70 url=http://192.168.0.100:8130/simple.png?n=20&i=11
+NDT sendcb task=344f50 url=http://192.168.0.100:8130/simple.png?n=20&i=12
+NDT sendfinish task=344f50 err=- stream=16b970
+NDT read task=344f50 url=http://192.168.0.100:8130/simple.png?n=20&i=12
+NDT readcb task=346e70 url=http://192.168.0.100:8130/simple.png?n=20&i=11 bytes=512 err=-
+NDT read task=346e70 url=http://192.168.0.100:8130/simple.png?n=20&i=11
+NDT readcb task=344f50 url=http://192.168.0.100:8130/simple.png?n=20&i=12 bytes=512 err=-
+NDT read task=344f50 url=http://192.168.0.100:8130/simple.png?n=20&i=12
+NDT readcb task=346e70 url=http://192.168.0.100:8130/simple.png?n=20&i=11 bytes=7446 err=-
+NDT read task=346e70 url=http://192.168.0.100:8130/simple.png?n=20&i=11
+NDT readcb task=344f50 url=http://192.168.0.100:8130/simple.png?n=20&i=12 bytes=7446 err=-
+NDT read task=344f50 url=http://192.168.0.100:8130/simple.png?n=20&i=12
+NDT readcb task=346e70 url=http://192.168.0.100:8130/simple.png?n=20&i=11 bytes=0 err=-
+NDT finishread task=346e70 url=http://192.168.0.100:8130/simple.png?n=20&i=11
+NDT resume task=342ed0 url=http://192.168.0.100:8130/simple.png?n=20&i=13
+NDT readcb task=344f50 url=http://192.168.0.100:8130/simple.png?n=20&i=12 bytes=0 err=-
+NDT finishread task=344f50 url=http://192.168.0.100:8130/simple.png?n=20&i=12
+NDT resume task=314ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=16
+NDT sendcb task=342ed0 url=http://192.168.0.100:8130/simple.png?n=20&i=13
+NDT sendfinish task=342ed0 err=- stream=11ec30
+NDT read task=342ed0 url=http://192.168.0.100:8130/simple.png?n=20&i=13
+NDT sendcb task=314ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=16
+NDT sendfinish task=314ba8 err=- stream=16b600
+NDT read task=314ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=16
+NDT readcb task=342ed0 url=http://192.168.0.100:8130/simple.png?n=20&i=13 bytes=512 err=-
+NDT read task=342ed0 url=http://192.168.0.100:8130/simple.png?n=20&i=13
+NDT readcb task=314ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=16 bytes=512 err=-
+NDT read task=314ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=16
+NDT readcb task=342ed0 url=http://192.168.0.100:8130/simple.png?n=20&i=13 bytes=7446 err=-
+NDT read task=342ed0 url=http://192.168.0.100:8130/simple.png?n=20&i=13
+NDT readcb task=314ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=16 bytes=7446 err=-
+NDT read task=314ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=16
+NDT readcb task=342ed0 url=http://192.168.0.100:8130/simple.png?n=20&i=13 bytes=0 err=-
+NDT finishread task=342ed0 url=http://192.168.0.100:8130/simple.png?n=20&i=13
+NDT resume task=312f28 url=http://192.168.0.100:8130/simple.png?n=20&i=17
+NDT readcb task=314ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=16 bytes=0 err=-
+NDT finishread task=314ba8 url=http://192.168.0.100:8130/simple.png?n=20&i=16
+NDT resume task=311098 url=http://192.168.0.100:8130/simple.png?n=20&i=18
+NDT sendcb task=312f28 url=http://192.168.0.100:8130/simple.png?n=20&i=17
+NDT sendfinish task=312f28 err=- stream=16b600
+NDT read task=312f28 url=http://192.168.0.100:8130/simple.png?n=20&i=17
+NDT sendcb task=311098 url=http://192.168.0.100:8130/simple.png?n=20&i=18
+NDT sendfinish task=311098 err=- stream=16bc30
+NDT read task=311098 url=http://192.168.0.100:8130/simple.png?n=20&i=18
+NDT readcb task=312f28 url=http://192.168.0.100:8130/simple.png?n=20&i=17 bytes=512 err=-
+NDT read task=312f28 url=http://192.168.0.100:8130/simple.png?n=20&i=17
+NDT readcb task=311098 url=http://192.168.0.100:8130/simple.png?n=20&i=18 bytes=512 err=-
+NDT read task=311098 url=http://192.168.0.100:8130/simple.png?n=20&i=18
+NDT readcb task=312f28 url=http://192.168.0.100:8130/simple.png?n=20&i=17 bytes=7446 err=-
+NDT read task=312f28 url=http://192.168.0.100:8130/simple.png?n=20&i=17
+NDT readcb task=311098 url=http://192.168.0.100:8130/simple.png?n=20&i=18 bytes=7446 err=-
+NDT read task=311098 url=http://192.168.0.100:8130/simple.png?n=20&i=18
+NDT readcb task=312f28 url=http://192.168.0.100:8130/simple.png?n=20&i=17 bytes=0 err=-
+NDT finishread task=312f28 url=http://192.168.0.100:8130/simple.png?n=20&i=17
+NDT readcb task=311098 url=http://192.168.0.100:8130/simple.png?n=20&i=18 bytes=0 err=-
+NDT finishread task=311098 url=http://192.168.0.100:8130/simple.png?n=20&i=18
+SNS session pid=300212267 max_conns=256 max_per_host=6
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 14: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 205: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 218: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 251: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/fonts.conf", line 83: unknown element "blank"
+BB10 quad: presenter ready group=bbdebugapp geometry=0,0 720x720 z=1 visible=1
+NDT resume task=19ae70 url=http://192.168.0.100:8123/oriented.html
+NDT resume task=1523e8 url=http://192.168.0.100:8123/oriented.html
+NDT sendcb task=1523e8 url=http://192.168.0.100:8123/oriented.html
+NDT sendfinish task=1523e8 err=- stream=1216b0
+NDT read task=1523e8 url=http://192.168.0.100:8123/oriented.html
+NDT readcb task=1523e8 url=http://192.168.0.100:8123/oriented.html bytes=502 err=-
+NDT read task=1523e8 url=http://192.168.0.100:8123/oriented.html
+NDT readcb task=1523e8 url=http://192.168.0.100:8123/oriented.html bytes=0 err=-
+NDT finishread task=1523e8 url=http://192.168.0.100:8123/oriented.html
+NDT resume task=151e48 url=http://192.168.0.100:8123/oriented.html
+BB10 quad: presenter ready group=bbdebugapp geometry=0,0 720x720 z=1 visible=1
+SNS session pid=301330490 max_conns=256 max_per_host=6
+NDT resume task=10d4a8 url=http://192.168.0.100:8123/oriented.html
+NDT resume task=1304c8 url=http://192.168.0.100:8123/oriented.html
+NDT sendcb task=1304c8 url=http://192.168.0.100:8123/oriented.html
+NDT sendfinish task=1304c8 err=- stream=11e6b0
+NDT read task=1304c8 url=http://192.168.0.100:8123/oriented.html
+NDT readcb task=1304c8 url=http://192.168.0.100:8123/oriented.html bytes=502 err=-
+NDT read task=1304c8 url=http://192.168.0.100:8123/oriented.html
+NDT readcb task=1304c8 url=http://192.168.0.100:8123/oriented.html bytes=0 err=-
+NDT finishread task=1304c8 url=http://192.168.0.100:8123/oriented.html
+BB10 quad: presenter ready group=bbdebugapp geometry=0,0 720x720 z=1 visible=1
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 14: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 205: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 218: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/local.conf", line 251: Having multiple values in <test> isn't supported and may not work as expected
+Fontconfig warning: "/base/etc/fontconfig/fonts.conf", line 83: unknown element "blank"
+NDT resume task=12ef10 url=http://192.168.0.100:8123/oriented.html
+NDT resume task=19bba8 url=http://192.168.0.100:8123/oriented.html
+NDT sendcb task=19bba8 url=http://192.168.0.100:8123/oriented.html
+NDT sendfinish task=19bba8 err=- stream=11e2e8
+NDT read task=19bba8 url=http://192.168.0.100:8123/oriented.html
+NDT readcb task=19bba8 url=http://192.168.0.100:8123/oriented.html bytes=502 err=-
+NDT read task=19bba8 url=http://192.168.0.100:8123/oriented.html
+NDT readcb task=19bba8 url=http://192.168.0.100:8123/oriented.html bytes=0 err=-
+NDT finishread task=19bba8 url=http://192.168.0.100:8123/oriented.html
+NDT resume task=12ef10 url=https://www.redflagdeals.com/
+NDT resume task=130148 url=https://www.redflagdeals.com/
+NDT sendcb task=130148 url=https://www.redflagdeals.com/
+NDT sendfinish task=130148 err=- stream=2b93f0
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=512 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT resume task=12ef10 url=https://assets.rfdcontent.com/
+NDT resume task=2e3a50 url=https://ajax.googleapis.com/
+NDT resume task=2e2d48 url=https://fonts.googleapis.com/
+NDT resume task=2e2040 url=https://fonts.gstatic.com/
+NDT resume task=2e12a0 url=https://forums.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=2609 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=4332 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=5335 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=343 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=1137 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=6349 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=2111 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=2512 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=2301 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=4377 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=882 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=1121 err=-
+NDT read task=130148 url=https://www.redflagdeals.com/
+NDT readcb task=130148 url=https://www.redflagdeals.com/ bytes=0 err=-
+NDT finishread task=130148 url=https://www.redflagdeals.com/
+NDT resume task=3ae488 url=https://www.redflagdeals.com/
+NDT resume task=3a9900 url=https://www.redflagdeals.com/
+NDT resume task=3471b8 url=https://www.redflagdeals.com/
+NDT sendcb task=3471b8 url=https://www.redflagdeals.com/
+NDT sendfinish task=3471b8 err=- stream=2b9ad0
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=512 err=-
+NDT read task=3B4B7110b 8q uuardl:= hptrtepsse:n/t/ewrw wr.eraeddyf lgargoduepa=lbsb.dceobmu/g
+app geomNeDtTr yr=e0a,d0c b7 2t0axs7k2=03 4z7=11b 8v iusrilb=lhet=t1p
+s://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT resume task=1df198 url=https://assets.rfdcontent.com/
+NDT resume task=382ba8 url=https://ajax.googleapis.com/
+NDT resume task=3b6ba8 url=https://fonts.googleapis.com/
+NDT resume task=3b5ea0 url=https://fonts.gstatic.com/
+NDT resume task=1faef0 url=https://forums.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=2609 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=4332 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=5335 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=343 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=1137 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=6349 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=2111 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=2512 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=2301 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=4377 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=882 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=8192 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=1121 err=-
+NDT read task=3471b8 url=https://www.redflagdeals.com/
+NDT readcb task=3471b8 url=https://www.redflagdeals.com/ bytes=0 err=-
+NDT finishread task=3471b8 url=https://www.redflagdeals.com/

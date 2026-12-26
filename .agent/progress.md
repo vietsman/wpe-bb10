@@ -1,46 +1,54 @@
 # Progress
 
 ## Goal
-Port WPE WebKit 2.54 to BB10 (Classic) with multi-process kept; current acceptance target is criterion 3: frames reach the panel with no glReadPixels and no CPU copy. Test phone: blackberry-9395 (192.168.0.91, ssh alias blackberry-9395). PROGRESS.md at repo root is authoritative for detailed log.
+Render RedFlagDeals on BB10 Classic with upright view, correct viewport, smooth
+touch, no bottom bar, and no black rendering.
 
 ## Status
-- Fresh runtime deployed to blackberry-9395 at /accounts/1000/shared/misc/bb10-wpe including required libEGL.so.2/libGLESv2.so.1 shim symlinks in $D/lib.
-- App package Browser10Self.bar rebuilt and installed (package io.github.browser10.selfapp.testDev_r10_selfapp5387222b); appdata under /accounts/1000/appdata/io.github.browser10.selfapp.testDev_r10_selfapp5387222b.
-- Found and fixed app WebProcess SIGABRT root cause: app packaged ICU data in share/icu/76.1/ while ICU_DATA expects icudt76l.dat directly in share/icu. Confirmed one-variable in shell engine (same lib, only ICU_DATA=app layout aborted). build.sh now copies icudt76l.dat directly; package verified.
-- Live toggles in selfapp main.cpp: /tmp/bb10-debug-BB10_PRESENT_QUAD (newline stripped; "0" = off) and /tmp/bb10-debug-BB10_QUAD_STAGE. WebProcess startup diagnostics + fatal signal handler (pc/lr dladdr + stack dump) in AuxiliaryProcessMain.h and AcceleratedSurface.cpp; spawn fd/fork diagnostics in ProcessLauncherGLib.cpp.
-- App 10-launch quad-OFF baseline: 10/10 fatal=0, load=1, renders=1-2, no spawn errors (lib md5 f258cfb7 era).
-- presentQuad stages rewritten exactly: 1=create window/buffers/EGL surface; 2=+makeCurrent+restore; 3=+draw+restore; 4=+swap+restore; 5=+screen_post_window+restore, logging glGetError/eglGetError/swap/post rc. lib md5 4014102bc58f0e60b5c44303b63be96d; app installed with this lib.
-- Currently running in background: 5 stages x 10 app launches each via launcher PPS msg::start, script view create + view html round.html + destroy, results in /tmp/app-stage-results.txt on phone (ssh sh_2a57d8bda001zWdUKaodvI8CpZ).
-- Earlier intermittent issue: fork() in app ProcessLauncherGLib returned -1/EBADF once (g_error -> fatal signal 5 in UI process); later app launches forked fine (diagnostics still in place). Keep on watch.
+- DONE final build deployed/verified live:
+  - Full 720x720 page viewport (no 30px bottom bar); page zoom 1.84375 => CSS
+    viewport 390x390 at Classic.
+  - Skia target now cleared to white every frame in
+    `AcceleratedSurface::skiaClearColor`; RFD black band/background holes and
+    flash between frames fixed (two live captures 1s apart identical, 0 diff).
+  - Test script polling in `browser.c` changed 150ms -> 2000ms to avoid periodic
+    eMMC/open stalls during touch scrolling.
+  - Old known-good touch/quad geometry preserved (no DPR platform scaling).
+- Live phone state: app pid 322519204 foreground, RFD loaded 1.0000, view
+  720x720; screenshot `analysis/redflagdeals/final_full1.png`.
+- Final hashes:
+  - bar md5 `6f5a9a077bb4a8123a9654d0c87f6fdc`, STAGE_ID
+    `cff9fb5dec232d579347094741a1ca34`
+  - main md5 `35a96ac2d9dc30b009f98813730203df` cksum `682314967 55220`
+  - libbb10engine md5 `39f4dbe10870475f6f7a8d2552baa8e6` cksum
+    `4290705341 679524`
+  - libWPEWebKit md5 `0a3ce1196b2a2514bb7b500ab6d3ec21` cksum
+    `3421496909 103808944`
+  - package + /dev/shmem/var verified equal.
 
 ## Next steps
-1. Read /tmp/app-stage-results.txt when background job finishes; record per-stage results in PROGRESS.md.
-2. If a stage crashes, fix first crashing stage (one change per test) with before/after evidence.
-3. Prove presentation with alternating colors page in app, two panel captures showing different colors in child window.
-4. Only after that remove glReadPixels/UI-side copy for quad path (keep IPC frame-done/buffer release), verify no readback in logs, 5 min scroll/animate.
-5. Deploy matching lib md5s to shell runtime and (if reachable) second phone; record md5s.
+- User to validate touch scroll feel on phone; if jitter persists, investigate
+  WPE gesture controller/event pacing (not platform DPR scaling).
 
 ## Open questions
-- Any remaining quad-stage crash in app context.
-- Why one app fork() returned EBADF intermittently (reproduce with spawn diagnostics if recurs).
-- Panel captures need app foregrounded/unlocked; launcher PPS start gives background fullscreen::0; may need icon tap or user touch.
-- 2026-12-24: Foreground quad presentation works: post rc=0 errno=0; background
-  (launcher PPS start) gives EBUSY. Panel alternating colors proven earlier
-  with SHM active (red/green/blue). No-readback + no UI copy implemented:
-  solid magenta confirmed by user on phone (quad window visible/direct);
-  texture mode black because presentQuad ran outside Skia context; now reverted
-  to Skia context config/context for window surface (lib eba76ea8). Next: install
-  package on 9395, launch foreground via unlock+icon, capture colors with no
-  readback/no UI copy; then 5-min animation test; sync lib to shell runtime and
-  both phones if reachable.
-- 2026-12-24: CRITERION 3 reached (user confirmed app foreground flashing with
-  lib 7f8b959): no glReadPixels, no UI CPU copy/post; quad child window posts
-  directly; texture fix was unbinding GL_ARRAY_BUFFER before client-side
-  glVertexAttribPointer (Skia buffer was bound). Pending: verify logs/captures,
-  5-minute animation/scroll run, deploy shell runtime lib 7f8b959.
-- 2026-12-24: 5-minute soak passed: +444 post rc=0 frames (537 total), 0 fatal,
-  0 bitmap dumps, 0 UI render/post; app/WPE alive. Criterion 3 PASS. Final
-  cleanup: sync lib 7f8b959 to shell runtime, update records.
-- 2026-12-24: DONE. Criterion 3 PASS (user confirmed flashing; 5-min soak +444 rc=0 posts, 0 fatal/bitmap/UI post). Final lib 7f8b959 in app and shell runtime ($D/lib cksum verified); bar md5 f191d388254ef6ea3fa96712b90c636e. Sources snapshotted in .agent/engine-src.
-- 2026-12-24: Repo sync: tracked engine/platform/bb10/WPEToplevelBB10.cpp updated; final WPE sources copied to engine/direct-rendering/; docs (STATE/HUMAN/ENGINE-REQUIREMENTS/DIRECT-RENDERING-OPTIONS/fallback README/PROGRESS) updated; selfapp/build.sh aligned with final alternating-color script. Committing all pending work on branch direct-rendering.
-- 2026-12-24: Next-phase prep done: debug scaffolding removed; quad default on; per-view presenter with UI IPC geometry/visibility/zorder/group + resize/teardown; verified single view and multi-view create/resize/hide/show/destroy on blackberry-9395 (lib md5 c405bb7b27a67f10986de553c36e223d). Docs/source snapshots updated; committing and pushing next.
+- Whether page zoom 1.84375 changes `screen.width` (still 720); viewport inner
+  is 390x390 full-height.
+
+## Session 2 fixes (2026-12-24)
+- Root causes of black/corrupt rendering identified: transparent default WebView background; DDL/non-DDL GPU tile paths corrupt on QNX Adreno 225; partial damage/swapchain clears and post-navigation stale layers. Fixes: opaque white WebView background; alpha-over-white presenter shader; CPU layer tile rasterization on QNX (`SkiaPaintingEngine::canPerformAcceleratedRendering` false, DDL off); wait for tile painting in `SkiaBackingStore::Tile::update`; initialize new/reset tile textures white/transparent; full target clear when clearColor set; load-finished 1px resize nudge; removed JIT putbyval fprintf; script polling opt-in; directtouch tap/drag/fling + WPE scroll phases.
+- Verified live: RFD top/scroll clean (`analysis/redflagdeals/final3_top.ppm`, `final3_scroll.ppm`, `cf1..cf4.ppm`, `cpu_seq.ppm`, `f2_seq.ppm`), tap click and swipe scroll work, ~55-65 fps render count during animation/scroll, logs free of putbyval/diagnostics.
+- Final hashes: bar md5 c2cddec97656d237d058db1d933759b8 cksum 2899566464 139679807; main cksum 3042922961 55228; engine cksum 1649897756 681660; WPE cksum 29739485 103803120; STAGE f57f02aed3227d9f0c18b18d263be9e9.
+
+## Session 3 (2026-12-24 late)
+- Hybrid DOM touch forwarding + direct scroll/tap; multi-touch pinch via webkit_web_view_set_magnification; long-press word selection; browser.c real touch IDs; modal wheel redirect and overflow-y override; QNX posix_spawn direct client FD + startup barrier; RAM stage reuse marker-only.
+- Verified: local page DOM touch counters, tap click, drag scroll 289, pinch scale 2.17, long-press selected SELECTABLE; RFD modal scrollY 0→140 while modal fixed; tap close removed widget; 5/5 launches healthy, 0 spawn failures; WebProcess respawn via new view worked.
+- Final build: bar md5 c0061caa307be8c4e06581793cd4992a cksum 1184081435 139680249; main cksum 3670534521 55308; engine cksum 4054988895 686644; WPE cksum 2724570454 103803404; STAGE a21506fd518f586cc75269f4934e6baf.
+
+## Session 4 smoothness (2026-12-25)
+- 2 CPU tile workers on QNX; 60Hz pacing + glFinish before Screen post in presentQuad; touch timestamps from BPS and elapsed-time fling; damage-only painting reverted (caused all-white skipped frames). Verified RFD clean + swipe rapid captures (`sg1..3.ppm`, y=967, 0 black, no blank). Final bar md5 5ce2e4d34be8e56e378a16e66833d325 cksum 296856785 139683677; main 348703983 55388; engine 1442775740 687048; WPE 114686712 103807348; STAGE 1a1e5546d9f95b8d9b88811f310bad6f.
+
+## Session 4 remediation (2026-12-25)
+Reverted all Session 4 smoothness changes (glFinish/60Hz usleep pacing, 2 CPU tile workers, touch timestamp/fling changes) after live regression. Deterministic rebuild matches Session 3 hashes: main cksum 3670534521 55308; engine 4054988895 686644; WPE 2724570454 103803404; STAGE a21506fd518f586cc75269f4934e6baf; rebuilt bar md5 b8902f1b751c4697000e18167472e29c cksum 3100993295 139680249. Phone package/shmem/marker verified identical. RFD loaded, swipe scrollY 1455, top/scroll captures 0 black.
+
+## Session 6 (2026-12-26)
+Scroll smoothness: frame 62 -> 16 ms median (p90 25). Conditional wheel listener, actual-dt fling, fence skip in quad path, frameDone direct + UI suppression, removed redundant screen_post_window. Cleaned logs. Final bar md5 a49daf2cd3f3b01cd177705efdff2f7f; main 2167381893 60152; engine 2083429870 688064; WPE 3618434686 103803388; STAGE 097deb883278cd5391a80b5d62002827. Installed + verified on 9395. Branch single-pass created for the single-pass rendering experiment.

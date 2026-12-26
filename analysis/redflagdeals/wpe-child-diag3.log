@@ -1,0 +1,15 @@
+SNS session pid=305217645 max_conns=256 max_per_host=6
+NDT resume task=123530 url=https://www.redflagdeals.com/
+BB10DIAG wp-loadres url=https://www.redflagdeals.com/ loader=1 frameMain=1
+BB10DIAG wp-sched url=https://www.redflagdeals.com/
+BB10DIAG wp-BsBc1h0eDdInAeGt  sucrhle=dh tutrpls=:h/t/twpwsw:./r/ewdwfwl.argeddefallasg.dceoaml/s .ecrorm=/0 
+existing=0
+BB10DIAG sched-origin url=https://www.redflagdeals.com/ origin=https://www.redflagdeals.com complete=0
+BB10DIAG sched-defer url=https://www.redflagdeals.com/
+BB10DIAG sched-resume url=https://www.redflagdeals.com/
+BB10DIAG sched url=https://www.redflagdeals.com/ existing=0
+BB10DIAG sched-origin url=https://www.redflagdeals.com/ origin=https://www.redflagdeals.com complete=1
+BB10DIAG sw-start url=https://www.redflagdeals.com/
+BB10DIAG sw-goto-start url=https://www.redflagdeals.com/
+BB10DIAG start-netload url=https://www.redflagdeals.com/ load=1
+NDT resume task=11ff50 url=https://www.redflagdeals.com/

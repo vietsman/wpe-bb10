@@ -49,6 +49,7 @@
 #endif
 
 #if OS(QNX)
+#include <spawn.h>
 #include <unistd.h>
 #endif
 
@@ -60,6 +61,10 @@
 #include <wtf/text/StringToIntegerConversion.h>
 #include <wtf/text/StringView.h>
 #include <wtf/unix/UnixFileDescriptor.h>
+#endif
+
+#if OS(QNX)
+extern char** environ;
 #endif
 
 namespace WebKit {
@@ -135,12 +140,7 @@ void ProcessLauncher::launchProcess()
 #else
     IPC::SocketPair webkitSocketPair = IPC::createPlatformConnection(SOCK_SEQPACKET, connectionOptions());
 #endif
-#if OS(QNX)
-    static constexpr int qnxSocketFD = 3;
-    GUniquePtr<gchar> webkitSocket(g_strdup_printf("%d", qnxSocketFD));
-#else
     GUniquePtr<gchar> webkitSocket(g_strdup_printf("%d", webkitSocketPair.client.value()));
-#endif
 
 #if OS(ANDROID)
     if (auto* processManager = wpe_process_manager_get_default()) {
@@ -262,24 +262,34 @@ void ProcessLauncher::launchProcess()
     //
     // Please keep this comment in sync with the duplicate comment in XDGDBusProxy::launch.
 #if OS(QNX)
-    // GLib's QNX spawn closes every descriptor above 2 before exec, and QNX
-    // posix_spawn() fails with EBADF from a threaded process. fork()+execv()
-    // with only async-signal-safe calls is reliable here.
+    // QNX fork() from this threaded process intermittently failed with EBADF.
+    // Use posix_spawn with only explicit dup2/close actions; mark the parent's
+    // other descriptors close-on-exec so child processes do not inherit Screen,
+    // BPS, GL or network handles.
     {
         int clientFD = webkitSocketPair.client.release();
         int serverFD = webkitSocketPair.server.value();
-        pid_t pid = fork();
-        if (pid == 0) {
-            if (clientFD != qnxSocketFD) {
-                dup2(clientFD, qnxSocketFD);
-                close(clientFD);
-            }
-            close(serverFD);
-            execv(realExecutablePath.data(), argv.span().data());
-            _exit(127);
+        for (int fd = 3; fd < 1024; ++fd) {
+            if (fd == clientFD)
+                continue;
+            int flags = fcntl(fd, F_GETFD, 0);
+            if (flags >= 0)
+                fcntl(fd, F_SETFD, flags | FD_CLOEXEC);
         }
-        if (pid < 0)
-            g_error("Unable to spawn a new child process: %s", g_strerror(errno));
+        int clientFlags = fcntl(clientFD, F_GETFD, 0);
+        if (clientFlags >= 0)
+            fcntl(clientFD, F_SETFD, clientFlags & ~FD_CLOEXEC);
+
+        pid_t pid = 0;
+        int rc = posix_spawn(&pid, realExecutablePath.data(), nullptr, nullptr,
+            argv.span().data(), environ);
+        if (rc != 0) {
+            fprintf(stderr, "BB10 spawn failed rc=%d (%s) client=%d server=%d exe=%s\n",
+                rc, g_strerror(rc), clientFD, serverFD, realExecutablePath.data());
+            g_error("Unable to spawn a new child process: %s", g_strerror(rc));
+        }
+        if (pid <= 0)
+            g_error("Unable to spawn a new child process: invalid pid");
 
         close(clientFD);
         m_processID = pid;

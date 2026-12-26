@@ -28,14 +28,18 @@
 #include <errno.h>
 #include <netinet/in.h>
 #include <stdarg.h>
+#include <ctype.h>
+#include <process.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 
 #include <bps/bps.h>
+#include <bps/navigator.h>
 #include <bps/screen.h>
 #include <screen/screen.h>
 
@@ -54,6 +58,11 @@ static screen_window_t window;
 static int udpSocket = -1;
 static struct sockaddr_in inputAddress;
 static int viewId = -1;
+
+/* Signalled after Screen/BPS/touch-session setup is complete so the engine
+ * does not spawn WebKit child processes concurrently with this thread opening
+ * and closing platform descriptors (QNX spawn returns EBADF on that race). */
+volatile int app_setup_complete;
 
 static void logf_(const char* format, ...)
 {
@@ -109,6 +118,89 @@ static int http_call(const char* query, char* out, size_t outSize)
     return 1;
 }
 
+static int http_post_call(const char* body, char* out, size_t outSize)
+{
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0)
+        return 0;
+    struct sockaddr_in address;
+    memset(&address, 0, sizeof address);
+    address.sin_family = AF_INET;
+    address.sin_port = htons(ENGINE_PORT);
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (connect(fd, (struct sockaddr*)&address, sizeof address) != 0) {
+        close(fd);
+        return 0;
+    }
+    static char request[524288];
+    int length = snprintf(request, sizeof request,
+        "POST /call HTTP/1.0\r\nHost: 127.0.0.1\r\n"
+        "Content-Type: application/x-www-form-urlencoded\r\n"
+        "Content-Length: %d\r\n\r\n%s",
+        (int)strlen(body), body);
+    if (length <= 0 || (size_t)length >= sizeof request
+        || send(fd, request, (size_t)length, 0) != length) {
+        close(fd);
+        return 0;
+    }
+    size_t used = 0;
+    for (;;) {
+        ssize_t count = recv(fd, out + used, outSize - 1 - used, 0);
+        if (count <= 0)
+            break;
+        used += (size_t)count;
+        if (used + 1 >= outSize)
+            break;
+    }
+    out[used] = 0;
+    close(fd);
+    char* bodyStart = strstr(out, "\r\n\r\n");
+    if (bodyStart)
+        memmove(out, bodyStart + 4, strlen(bodyStart + 4) + 1);
+    return 1;
+}
+
+static size_t url_encode(char* out, size_t outSize, const char* text)
+{
+    static const char hex[] = "0123456789ABCDEF";
+    size_t used = 0;
+    if (!text)
+        text = "";
+    for (const unsigned char* p = (const unsigned char*)text; *p && used + 4 < outSize; ++p) {
+        if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+            || (*p >= '0' && *p <= '9') || *p == '-' || *p == '_' || *p == '.' || *p == '~')
+            out[used++] = (char)*p;
+        else {
+            out[used++] = '%';
+            out[used++] = hex[*p >> 4];
+            out[used++] = hex[*p & 15];
+        }
+    }
+    out[used] = 0;
+    return used;
+}
+
+static int engine_call(const char* method, const char* id, const char* a1,
+    const char* a2, const char* a3, const char* a4, char* out, size_t outSize)
+{
+    static char body[480000];
+    static char encoded[480000];
+    size_t used = 0;
+    used += (size_t)snprintf(body + used, sizeof body - used,
+        "method=%s&token=%s", method, ENGINE_TOKEN);
+    if (id && *id)
+        used += (size_t)snprintf(body + used, sizeof body - used, "&id=%s", id);
+    const char* args[4] = { a1, a2, a3, a4 };
+    for (int i = 0; i < 4; ++i) {
+        if (!args[i])
+            continue;
+        url_encode(encoded, sizeof encoded, args[i]);
+        used += (size_t)snprintf(body + used, sizeof body - used,
+            "&arg%d=%s", i + 1, encoded);
+    }
+    return http_post_call(body, out, outSize);
+}
+
 static void fillWindow(int red, int green, int blue)
 {
     screen_buffer_t buffer = NULL;
@@ -136,10 +228,10 @@ static void fillWindow(int red, int green, int blue)
     screen_post_window(window, buffer, 1, dirty, 0);
 }
 
-static void sendTouch(int kind, int x, int y)
+static void sendTouch(int kind, int touch, int x, int y)
 {
     char packet[64];
-    int length = snprintf(packet, sizeof packet, "T %d %d %d %d", kind, 1, x, y);
+    int length = snprintf(packet, sizeof packet, "T %d %d %d %d", kind, touch, x, y);
     if (udpSocket >= 0 && length > 0)
         sendto(udpSocket, packet, (size_t)length, 0, (struct sockaddr*)&inputAddress, sizeof inputAddress);
 }
@@ -257,7 +349,7 @@ static void execute(const char* line, screen_context_t context)
         int kind = !strcmp(what, "down") ? 0 : (!strcmp(what, "move") ? 1 : 2);
         int x = 0, y = 0;
         if (sscanf(rest, "%d %d", &x, &y) == 2) {
-            sendTouch(kind, x, y);
+            sendTouch(kind, 1, x, y);
             logf_("touch %d %d,%d", kind, x, y);
         }
     } else if (!strcmp(verb, "http")) {
@@ -272,6 +364,178 @@ static void execute(const char* line, screen_context_t context)
     } else
         logf_("unknown command: %s", line);
     (void)context;
+}
+
+static long long now_us(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000000LL + ts.tv_nsec / 1000;
+}
+
+static char chromeViewId[16];
+static int chromeSetupState;
+static long long chromeNextAttemptUs;
+
+static void findPackageDir(char* out, size_t size)
+{
+    char exe[1024];
+    if (_cmdname(exe) && strchr(exe, '/')) {
+        char* slash = strrchr(exe, '/');
+        *slash = 0;
+        snprintf(out, size, "%s", exe);
+        return;
+    }
+    snprintf(out, size, ".");
+}
+
+static int readFileAll(const char* path, char** data, long* size)
+{
+    FILE* file = fopen(path, "rb");
+    if (!file)
+        return 0;
+    fseek(file, 0, SEEK_END);
+    long length = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    if (length <= 0) {
+        fclose(file);
+        return 0;
+    }
+    char* buffer = malloc((size_t)length + 1);
+    if (!buffer) {
+        fclose(file);
+        return 0;
+    }
+    if (fread(buffer, 1, (size_t)length, file) != (size_t)length) {
+        free(buffer);
+        fclose(file);
+        return 0;
+    }
+    buffer[length] = 0;
+    fclose(file);
+    *data = buffer;
+    *size = length;
+    return 1;
+}
+
+/* Create the web-technology chrome view and load the packaged chrome HTML.
+ * Runs from the app input loop once the engine HTTP service is listening. */
+static void setupChrome(void)
+{
+    if (chromeSetupState >= 6)
+        return;
+    if (access("/accounts/1000/shared/misc/bb10-wpe/no-chrome", F_OK) == 0)
+        return;
+    long long now = now_us();
+    if (now < chromeNextAttemptUs)
+        return;
+
+    char response[8192];
+    char packageDir[512];
+    findPackageDir(packageDir, sizeof packageDir);
+
+    while (chromeSetupState < 6) {
+        int ok = 0;
+        if (chromeSetupState == 0) {
+            ok = engine_call("create", NULL, GROUP_NAME, NULL, NULL, NULL,
+                response, sizeof response);
+            if (ok && isdigit((unsigned char)response[0])) {
+                snprintf(chromeViewId, sizeof chromeViewId, "%d", atoi(response));
+                logf_("chrome view id=%s", chromeViewId);
+                chromeSetupState = 1;
+            } else {
+                if (ok)
+                    logf_("chrome create rejected: %s", response);
+                break;
+            }
+        } else if (chromeSetupState == 1) {
+            ok = engine_call("setGeometry", chromeViewId, "0", "0", "720", "720",
+                response, sizeof response);
+            if (!ok) break;
+            chromeSetupState = 2;
+        } else if (chromeSetupState == 2) {
+            ok = engine_call("setZoom", chromeViewId, "1.0", NULL, NULL, NULL,
+                response, sizeof response);
+            if (!ok) break;
+            chromeSetupState = 3;
+        } else if (chromeSetupState == 3) {
+            ok = engine_call("setZOrder", chromeViewId, "1", NULL, NULL, NULL,
+                response, sizeof response);
+            if (!ok) break;
+            chromeSetupState = 4;
+        } else if (chromeSetupState == 4) {
+            ok = engine_call("setVisible", chromeViewId, "true", NULL, NULL, NULL,
+                response, sizeof response);
+            if (!ok) break;
+            chromeSetupState = 5;
+        } else if (chromeSetupState == 5) {
+            char path[700];
+            snprintf(path, sizeof path, "%s/chrome/index.html", packageDir);
+            char* html = NULL;
+            long htmlSize = 0;
+            if (!readFileAll(path, &html, &htmlSize)) {
+                logf_("chrome html missing: %s", path);
+                break;
+            }
+            const char* base = "http://127.0.0.1:8765/?token=" ENGINE_TOKEN
+                "&group=" GROUP_NAME "&start=&w=720&h=720&du=8&maxTabs=1&name=Browser10";
+            ok = engine_call("loadHtml", chromeViewId, html, base, NULL, NULL,
+                response, sizeof response);
+            free(html);
+            if (!ok) break;
+            logf_("chrome loaded (%ld bytes) -> %s", htmlSize, response);
+            chromeSetupState = 6;
+        }
+    }
+    if (chromeSetupState < 6)
+        chromeNextAttemptUs = now_us() + 200000;
+    else
+        logf_("chrome setup complete");
+}
+
+static void logWindows(screen_context_t context, const char* tag)
+{
+    int count = 0;
+    if (screen_get_context_property_iv(context, SCREEN_PROPERTY_WINDOW_COUNT, &count) != 0) {
+        logf_("%s windows: count failed: %s", tag, strerror(errno));
+        return;
+    }
+    logf_("%s windows: count=%d", tag, count);
+    if (count <= 0)
+        return;
+    screen_window_t* wins = calloc((size_t)count, sizeof(screen_window_t));
+    if (!wins)
+        return;
+    if (screen_get_context_property_pv(context, SCREEN_PROPERTY_WINDOWS, (void**)wins) == 0) {
+        for (int i = 0; i < count; ++i) {
+            int pos[2] = { 0, 0 }, sz[2] = { 0, 0 }, vis = -1, z = 0, sens = -1, owner = -1;
+            char grp[128] = "", id[128] = "", cls[128] = "";
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_POSITION, pos);
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_SIZE, sz);
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_VISIBLE, &vis);
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_ZORDER, &z);
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_SENSITIVITY, &sens);
+            screen_get_window_property_iv(wins[i], SCREEN_PROPERTY_OWNER_PID, &owner);
+            screen_get_window_property_cv(wins[i], SCREEN_PROPERTY_GROUP, sizeof grp - 1, grp);
+            screen_get_window_property_cv(wins[i], SCREEN_PROPERTY_ID_STRING, sizeof id - 1, id);
+            screen_get_window_property_cv(wins[i], SCREEN_PROPERTY_CLASS, sizeof cls - 1, cls);
+            logf_("%s win[%d] pos=%d,%d size=%dx%d vis=%d z=%d sens=%d owner=%d grp='%s' id='%s' cls='%s'",
+                tag, i, pos[0], pos[1], sz[0], sz[1], vis, z, sens, owner, grp, id, cls);
+        }
+    }
+    free(wins);
+}
+
+static void sendKeyPacket(int down, int scan, int sym, int cap, int mods)
+{
+    if (udpSocket < 0)
+        return;
+    char packet[64];
+    int length = snprintf(packet, sizeof packet, "K %d %d %d %d",
+        down, scan, sym ? sym : cap, mods);
+    if (length > 0)
+        sendto(udpSocket, packet, (size_t)length, 0,
+            (struct sockaddr*)&inputAddress, sizeof inputAddress);
 }
 
 int main(void)
@@ -293,18 +557,22 @@ int main(void)
     int size[2] = { 720, 720 };
     int format = SCREEN_FORMAT_RGBA8888;
     int usage = SCREEN_USAGE_WRITE;
-    int zorder = 0;
+    int zorder = 1000;
     screen_set_window_property_iv(window, SCREEN_PROPERTY_SIZE, size);
     screen_set_window_property_iv(window, SCREEN_PROPERTY_FORMAT, &format);
     screen_set_window_property_iv(window, SCREEN_PROPERTY_USAGE, &usage);
     screen_set_window_property_iv(window, SCREEN_PROPERTY_ZORDER, &zorder);
+    int idleMode = SCREEN_IDLE_MODE_KEEP_AWAKE;
+    screen_set_window_property_iv(window, SCREEN_PROPERTY_IDLE_MODE, &idleMode);
     screen_create_window_buffers(window, 1);
-    fillWindow(0, 0, 0);
+    fillWindow(40, 40, 40);
     int visible = 1;
     screen_set_window_property_iv(window, SCREEN_PROPERTY_VISIBLE, &visible);
 
     if (bps_initialize() != BPS_SUCCESS)
         return 1;
+    navigator_request_events(0);
+    int navigatorDomain = navigator_get_domain();
     if (screen_create_session_type(&touchSession, context, SCREEN_EVENT_MTOUCH_TOUCH) == 0) {
         int sessionZOrder = 1;
         screen_set_session_property_iv(touchSession, SCREEN_PROPERTY_ZORDER, &sessionZOrder);
@@ -314,6 +582,7 @@ int main(void)
     if (screen_request_events(context) != BPS_SUCCESS)
         return 1;
     int screenDomain = screen_get_domain();
+    logWindows(context, "app");
 
     udpSocket = socket(AF_INET, SOCK_DGRAM, 0);
     memset(&inputAddress, 0, sizeof inputAddress);
@@ -321,43 +590,90 @@ int main(void)
     inputAddress.sin_port = htons(INPUT_PORT);
     inputAddress.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 
-    /* Execute the whole script file at startup so a prepared script runs as
-     * soon as the app opens (manual testing); truncate it between runs. */
+    app_setup_complete = 1;
+
+    /* Execute the script file only when explicitly enabled for manual tests.
+     * Polling an eMMC file on the input loop causes periodic scroll hitches. */
     FILE* script = NULL;
     long scriptOffset = 0;
+    long long nextScriptCheck = 0;
+    int scriptPolling = getenv("BB10_ENABLE_TEST_SCRIPT") != NULL;
 
+    long long lastWindowLogUs = 0;
     for (;;) {
-        /* New script lines? */
-        script = fopen(scriptPath, "r");
-        if (script) {
-            fseek(script, scriptOffset, SEEK_SET);
-            char line[1024];
-            while (fgets(line, sizeof line, script)) {
-                size_t length = strlen(line);
-                if (length && line[length - 1] == '\n')
-                    line[length - 1] = 0;
-                scriptOffset += (long)length;
-                execute(line, context);
-            }
-            fclose(script);
+        setupChrome();
+        if (now_us() - lastWindowLogUs > 5000000) {
+            lastWindowLogUs = now_us();
+            logWindows(context, "app");
         }
 
-        /* Screen events (touches are forwarded to the engine). */
+        /* New script lines? Poll cheaply instead of opening the file on every
+         * input batch (script commands are manual tests only). */
+        if (scriptPolling) {
+            long long now = now_us();
+            if (now >= nextScriptCheck) {
+                nextScriptCheck = now + 2000000;
+                script = fopen(scriptPath, "r");
+                if (script) {
+                    fseek(script, scriptOffset, SEEK_SET);
+                    char line[1024];
+                    while (fgets(line, sizeof line, script)) {
+                        size_t length = strlen(line);
+                        if (length && line[length - 1] == '\n')
+                            line[length - 1] = 0;
+                        scriptOffset += (long)length;
+                        execute(line, context);
+                    }
+                    fclose(script);
+                }
+            }
+        }
+
+        /* Screen events (touches are forwarded to the engine). Drain all
+         * queued events so fast finger movement is not throttled. */
         bps_event_t* event = NULL;
-        if (bps_get_event(&event, 100) == BPS_SUCCESS && event
-            && bps_event_get_domain(event) == screenDomain
-            && bps_event_get_code(event) == BPS_SCREEN_EVENT) {
-            screen_event_t screenEvent = screen_event_get_event(event);
-            int type = 0;
-            screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_TYPE, &type);
-            if (type == SCREEN_EVENT_MTOUCH_TOUCH || type == SCREEN_EVENT_MTOUCH_MOVE || type == SCREEN_EVENT_MTOUCH_RELEASE) {
-                int position[2] = { 0, 0 };
-                screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_POSITION, position);
-                int kind = type == SCREEN_EVENT_MTOUCH_TOUCH ? 0 : (type == SCREEN_EVENT_MTOUCH_MOVE ? 1 : 2);
-                sendTouch(kind, position[0], position[1]);
-                logf_("screen touch %d %d,%d", kind, position[0], position[1]);
-            } else
-                logf_("screen event type=%d", type);
+        int rc = bps_get_event(&event, 100);
+        while (rc == BPS_SUCCESS && event) {
+            if (bps_event_get_domain(event) == screenDomain
+                && bps_event_get_code(event) == BPS_SCREEN_EVENT) {
+                screen_event_t screenEvent = screen_event_get_event(event);
+                int type = 0;
+                screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_TYPE, &type);
+                if (type == SCREEN_EVENT_MTOUCH_TOUCH || type == SCREEN_EVENT_MTOUCH_MOVE || type == SCREEN_EVENT_MTOUCH_RELEASE) {
+                    int position[2] = { 0, 0 };
+                    int touchId = 0;
+                    screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_POSITION, position);
+                    if (screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_TOUCH_ID, &touchId) != 0)
+                        screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_SEQUENCE_ID, &touchId);
+                    int kind = type == SCREEN_EVENT_MTOUCH_TOUCH ? 0 : (type == SCREEN_EVENT_MTOUCH_MOVE ? 1 : 2);
+                    if (kind != 1)
+                        logf_("touch %d %d,%d", kind, position[0], position[1]);
+                    sendTouch(kind, touchId, position[0], position[1]);
+                } else if (type == SCREEN_EVENT_KEYBOARD) {
+                    int flags = 0, sym = 0, cap = 0, scan = 0, mods = 0;
+                    screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_KEY_FLAGS, &flags);
+                    screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_KEY_SYM, &sym);
+                    screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_KEY_CAP, &cap);
+                    screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_KEY_SCAN, &scan);
+                    screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_KEY_MODIFIERS, &mods);
+                    sendKeyPacket((flags & SCREEN_FLAG_KEY_DOWN) != 0 ? 1 : 0,
+                        scan, sym, cap, mods);
+                }
+            } else if (bps_event_get_domain(event) == navigatorDomain
+                && bps_event_get_code(event) == NAVIGATOR_SYSKEY_PRESS) {
+                int key = navigator_event_get_syskey_key(event);
+                const char* id = navigator_event_get_syskey_id(event);
+                if (key == NAVIGATOR_SYSKEY_BACK) {
+                    navigator_syskey_press_response(id, true);
+                    char response[256];
+                    engine_call("back", NULL, NULL, NULL, NULL, NULL,
+                        response, sizeof response);
+                    logf_("back key -> %s", response);
+                } else {
+                    navigator_syskey_press_response(id, false);
+                }
+            }
+            rc = bps_get_event(&event, 0);
         }
     }
     return 0;

@@ -660,3 +660,390 @@ animation and periodic corner tap/display-on to keep panel awake:
   x2 and Reddit loaded with correct titles/health; cookies.sqlite on eMMC
   contained wpe_final, wpe_emmc and Reddit cookies; after killing/relaunching
   app, cookie_read.html title was "Cookie read:wpe_final=1"; no reset.
+
+## Stock browser viewport/DPR parity verified live (2026-12-24)
+- Used decoded stock sources (`work/WebKit-BB10/Source/WebKit/blackberry/Api/WebSettings.cpp`,
+  `WebPage.cpp`, `WebCore/dom/ViewportArguments.cpp`, `PlatformScreenBlackBerry.cpp`):
+  `deviceDPI = round(avg(display PPI))`; Classic panel `720x720`, physical `62x62 mm`
+  -> PPI 294.97 -> 295; stock DPR `295/160 = 1.84375`; logical screen
+  `ceil(720/1.84375) = 391x391`; page CSS viewport `390x374` above the 30px bar.
+- Changes:
+  - `WPEDisplayBB10.cpp`: reads actual display mm, computes stock DPI/DPR,
+    sets logical screen `391x391`, screen scale `1.846153846` (rounding window
+    keeping physical `trunc(390*scale)=720`, `trunc(374*scale)=690`).
+  - `WPEToplevelBB10.cpp`: propagates screen scale to toplevel
+    (`wpe_toplevel_scale_changed`).
+  - `engine-service.cpp`: WPE view geometry converted physical->logical via
+    `view_logical_size()` (`round(view->width/scale)`); touch/pointer coords
+    divided by view scale at WPE boundary; API/Screen geometry stays physical
+    720x690.
+  - `AcceleratedBackingStore.cpp`: quad presenter state width/height converted
+    to physical for the Screen child window/EGL viewport.
+  - `AcceleratedSurface.cpp`: quad fragment shader composites the premultiplied
+    frame over white (`c.rgb + (1-c.a)`), matching the stock opaque-white
+    WebView background and fixing transparent body/background regions without
+    altering WebKit's compositor clear path. (Experiment changing the clear
+    path/background call was reverted: it left initial content blank.)
+- Live phone verification (blackberry-9395, foreground app, `whatismyresolution.com`):
+  - `viewInfo` id=1: `width=720,height=690`, `wpeSize=[390,374]`; engine log:
+    `display 720x720 physical=62x62 mm dpi=295 stockDPR=1.84375 scale=1.846153846 logicalScreen=391x391`;
+    `BB10 quad: presenter ready group=bbdebugapp geometry=0,0 720x690 z=1 visible=1`.
+  - Page JS via `executeJavaScript`: `innerWidth=390`, `innerHeight=374`,
+    `screen.width=391`, `screen.height=391`, `devicePixelRatio=1.8461538553237915`,
+    sync viewport meta (title test); page text matches stock screenshot
+    `analysis/redflagdeals/wimr_now.png`.
+  - Live screenshot `analysis/redflagdeals/final_proof.png` shows "Detailed
+    information", "Your screen resolution: 391x391 pixels", "Your browser's
+    inner resolution: 390x374 pixels", white page background, rows 0-689
+    page / rows 690-719 rgb(40,40,40); `final_top.png` shows top page.
+  - Touch after scaling: scripted physical-coordinate drag from app main
+    changed `scrollY` 270->1231 (`inner=390x374`), confirming coordinate
+    mapping and WPE gesture scrolling. Physical tap BPS forwarding confirmed
+    with temporary log (logged `bps touch 0 480,440` / release); debug logging
+    removed before final build.
+  - Final loaded page: `https://www.redflagdeals.com/`, title
+    `Canadian Deals, Flyers & Coupons - RedFlagDeals.com`, `loading=false`,
+    `progress=1.0000`, 720x690 viewport, live capture
+    `analysis/redflagdeals/final_live_rfd2.png` (mobile layout).
+- Final clean binaries/package:
+  - bar `engine/selfapp/Browser10Self.bar` md5 `f93874a36909a8aeb39192f93c34babb`;
+    STAGE_ID `7973d6ed93b04676568cc5cd09ebf35f`.
+  - main md5 `8de97a6792a9ecb9971864edc2cc1e10`, cksum `374700149 55220`.
+  - libbb10engine.so md5 `9dd809c5fec96acdf71c0339d46408ec`, cksum `2573361011 680360`.
+  - libWPEWebKit-2.0.so.1.11.7 md5 `28e9e0b6d727aa3ae8b108eca7737cdb`, cksum
+    `1043810934 103808944`; package hashes and `/dev/shmem/var` flat files
+    verified equal (main 374700149/55220, engine 2573361011/680360, WPE
+    1043810934/103808944, STAGE_ID 7973d6...).
+
+## Reverted: stock DPR/viewport scaling caused rendering/touch regressions (2026-12-24)
+- User reported after the stock DPR/scale experiment: black regions from rendering
+  on RFD (Skia target clear/undefined texture), then heavy flicker/jitter/no tap.
+  Reverted to the last known-good state quoted by the user ("Getting a lot better
+  than earlier now... Still a little jittering") while keeping the 720x690
+  viewport above the 30px bar.
+- Restored exact known-good binaries by reverting source changes
+  (`WPEDisplayBB10.cpp`, `WPEToplevelBB10.cpp`, `AcceleratedBackingStore.cpp`,
+  `AcceleratedSurface.cpp`, `engine-service.cpp`) and rebuilding:
+  - libWPEWebKit md5 `62947ba592a8542bfa3a2dc393e571f7` cksum
+    `4190540008 103809152`
+  - libbb10engine md5 `309efda0d19c7d624f868c737b5fdec3` cksum
+    `148539731 679492`
+  - main md5 `8de97a6792a9ecb9971864edc2cc1e10` cksum `374700149 55220`
+  - bar md5 `04432f6da2e37b27730046c9060fdfe2`; STAGE_ID
+    `6471f66996970a2caa9201bd157cb1f5`
+- Deployed exact old libs to phone package and `/dev/shmem/var`, verified cksums
+  match; app left running with RFD loaded (progress 0.86→1.0) on 720x690
+  viewport. Stock 390x374 CSS viewport change is NOT active; do not re-apply
+  without fixing Skia clear/background and touch behavior properly first.
+
+## Full-height viewport, black-render fix, touch hitch reduction (final)
+- Removed bottom 30px dark bar: default view is 720x720 physical/full panel;
+  with page zoom 1.84375 the CSS viewport is 390x390 (380px hidden? no,
+  full square); page fills rows 0-719 with no dark strip.
+- Kept old known-good touch/direct-quad geometry and applied only:
+  - `webkit_web_view_set_zoom_level(view->webView, 1.84375)` at view creation
+    (CSS viewport width/height 390x390 at 720x720; dpr 1.84375; stock-style
+    mobile layout; screen.width remains 720).
+  - Skia target clear fixed properly: `AcceleratedSurface::skiaClearColor`
+    returns opaque white (or page background color) on every frame, not only
+    AsyncScrolling, eliminating black/undefined target regions and
+    black-vs-white flicker on RFD. Verified two captures 1s apart: 0 differing
+    pixels, RFD background white at p10,250/p10,300 and rows 690/719 white.
+  - `browser.c` test-script polling increased 150ms -> 2000ms to remove
+    periodic eMMC file-open hitches during touch scroll.
+- Live final state (blackberry-9395): RFD loaded, title Canadian Deals..., 
+  progress 1.0000, view 720x720; `final_full1.png` clean full-height mobile
+  layout, no bar, no black band.
+- Final clean artifacts: bar md5 `6f5a9a077bb4a8123a9654d0c87f6fdc`;
+  STAGE_ID `cff9fb5dec232d579347094741a1ca34`; main md5
+  `35a96ac2d9dc30b009f98813730203df` cksum `682314967 55220`; libbb10engine
+  md5 `39f4dbe10870475f6f7a8d2552baa8e6` cksum `4290705341 679524`;
+  libWPEWebKit md5 `0a3ce1196b2a2514bb7b500ab6d3ec21` cksum
+  `3421496909 103808944`. Package and shmem verified equal.
+
+## Corrections and verified fixes (session 2, 2026-12-24)
+Earlier claims that the always-white clear alone fixed black rendering were
+wrong: with the WPE engine reverted to the packaged engine after a stage-size
+mismatch, black regions still reproduced. Root causes found and fixed:
+
+1. **Transparent default WebView background**: WPE's WebPageProxy starts with
+   transparent black, so unpainted/transparent page areas rendered black in
+   the opaque quad. `create_view_with_id()` now sets an opaque white
+   `WebView` background (`WebKitColor{1,1,1,1}`); the presenter fragment
+   shader also composites over white (`c.rgb + (1 - c.a)`).
+2. **Black/corrupt layer tiles on QNX Adreno 225**: both Skia DDL replay and
+   the non-DDL GPU tile-texture path produced black tiles (iframes,
+   transparent/leaderboard layers) and corrupt/stale tiles during scrolling.
+   On QNX layer tiles are now rasterized on the CPU worker:
+   `SkiaPaintingEngine::canPerformAcceleratedRendering()` returns false;
+   `SkiaBackingStore::Tile::update()` waits for async tile painting before
+   consuming the buffer and initializes new/reset tile textures
+   (white when opaque, transparent when alpha); non-DDL replay clears opaque
+   tiles to white. `SkiaBackingEngine::canUseDDL()` is also forced off on QNX.
+3. **Direct-quad target reuse/partial updates**: `skiaClearColor()` returns
+   the opaque background (white) and `SkiaCompositingLayer::paint()` clears
+   and repaints the whole target when a clear color is supplied. Damage-only
+   painting left stale/black frames on alternating swap-chain targets during
+   rapid scrolling. (Full repaint costs GPU compositing time but restored
+   clean frames.)
+4. **Post-navigation stale layer state**: loading a new document into a view
+   (especially fixed/composited layers) could paint only part of the page
+   until a resize. `on_load_changed(WEBKIT_LOAD_FINISHED)` now schedules the
+   existing 1-pixel resize nudge (`repaint_view_idle`) on idle.
+5. **Debug/performance residue**: removed unconditional
+   `fprintf(stderr, "putbyval regs ...")` from `JITPropertyAccess.cpp` (spammed
+   logs at every JIT compile); `browser.c` test-script file polling is now
+   opt-in (`BB10_ENABLE_TEST_SCRIPT`) so the input loop no longer touches
+   eMMC every 2 s.
+6. **Touch input fast path**: `engine-service.cpp` dispatches touch directly
+   in the UI process instead of the full touch -> WebProcess -> touch handler
+   -> async reply -> gesture -> wheel round trip: drags synthesize precise
+   scroll events with fling inertia (no premature stop before fling), taps
+   synthesize pointer move/down/up clicks, threshold 16 physical px. WPE
+   `ViewPlatform::handleEvent(WPE_EVENT_SCROLL)` now emits proper
+   Began/Changed/Ended phases. Directtouch deliberately bypasses DOM touch
+   listeners (known limitation; single-finger only, no pinch).
+
+Verified live on blackberry-9395 with the final build:
+- Transparent-body + iframe page: full-screen white canvas, no black tile
+  bands (previous 256px black band gone); fixed full-viewport layer and
+  second-load fixed+red-bar page render correctly after the resize nudge
+  (`analysis/redflagdeals/cpu_seq.ppm`, `f2_seq.ppm`).
+- RedFlagDeals fresh load (new view): top capture has 0 black sampled pixels
+  (`analysis/redflagdeals/final3_top.ppm`), stable across 5 s; after removing
+  the sitecontrol popup and a physical-pid swipe (`bb10-swipe-s4 ... <app pid>`),
+  scrollY 0 -> 1466 and capture has no black/corrupt regions
+  (`analysis/redflagdeals/final3_scroll.ppm`); rapid captures during fling
+  (`cf1..cf4.ppm`) show clean page content, no quadrant/black-frame corruption.
+- Touch path: tap via `bb10-tap-s4` produced a click (`window.clicks` 0 -> 1);
+  physical swipe + fling scrolled RFD and local pages; renderCount rose
+  ~55-65 frames/s during animation/scroll on RFD.
+- App log: `putbyval` lines 0; temporary tile/present diagnostics 0.
+- Note: the black strip visible inside the RFD "Sign Up for Exclusive Deals"
+  promo image is part of the downloaded JPEG itself
+  (`m2.getsitecontrol.com/.../30b12ba5...jpg` bottom crop is black), not a
+  compositor bug.
+
+Known limitations / remaining work:
+- Layer tiles are CPU-rasterized on QNX (chosen for correctness; GPU tile
+  paths corrupted on Adreno 225), and each frame clears/repaints the full
+  target; evaluate performance on heavier pages/animations.
+- Viewport remains the per-view page zoom 1.84375 approach (CSS 390x390,
+  dpr 1.84375, `screen.width` still 720, not stock 391x391).
+- Directtouch synthesizes wheel/click in UIProcess and does not dispatch DOM
+  touch events or support multi-touch/pinch; long-press context menu/selection
+  not provided.
+- `script.txt` is empty on phone; test script polling disabled by default.
+- Intermittent app-launch child spawn failure can require a relaunch (retry).
+- RFD ad/sitecontrol content loads slowly sometimes and can reopen its modal;
+  modal overlays can block page scrolling until closed.
+
+Final clean artifacts:
+- `engine/selfapp/Browser10Self.bar` md5 `c2cddec97656d237d058db1d933759b8`,
+  cksum `2899566464 139679807`.
+- `main` md5 `e14a5c5afd2ba82ecc7cc75e077195b2`, cksum `3042922961 55228`.
+- `libbb10engine.so` md5 `e3ed955841875238b1cc3a4e9e5595eb`, cksum
+  `1649897756 681660`.
+- `libWPEWebKit-2.0.so.1.11.7` md5 `0185c49b7edb06b78a57d9d7d19a49de`,
+  cksum `29739485 103803120`.
+- STAGE_ID `f57f02aed3227d9f0c18b18d263be9e9`; package and `/dev/shmem/var`
+  copies verified with identical cksums; marker matches STAGE_ID.
+- Sources snapshotted in `engine/direct-rendering/` (`AcceleratedSurface.cpp`,
+  `SkiaBackingStore.cpp`, `SkiaPaintingEngine.cpp`, `SkiaCompositingLayer.cpp`,
+  `WPEWebViewPlatform.cpp`).
+
+## Session 3: DOM touch, multi-touch/pinch/long-press, modal scroll, spawn fix
+Implemented and verified on blackberry-9395:
+- **Hybrid touch**: engine-service forwards real DOM `TouchEvent`s via
+  `wpe_event_touch_new` for every touch point (browser.c now reads real
+  `SCREEN_PROPERTY_TOUCH_ID`), while single-finger drag scrolling/fling and
+  tap clicks stay immediate. WPE gesture controller is disabled in this mode
+  (`BB10_DIRECT_TOUCH_MODE` read by `ViewPlatform::handleGesture`) so it cannot
+  double-scroll/click. Multi-touch cancels scroll and drives pinch with
+  `webkit_web_view_set_magnification()` (1.0–4.0); a 650 ms long-press timer
+  selects the word under the finger via `caretRangeFromPoint`/`Selection`
+  (inputs use `setSelectionRange`).
+  - Verified on a local test page: DOM touch counters received
+    touchstart/touchmove/touchend, tap click incremented `clicks`, drag moved
+    scrollY 0→289, two-finger pinch raised `visualViewport.scale` to 2.17
+    (`ev.max=2`), long-press selected `SELECTABLE` with no click.
+- **Modal scroll blocking**: injected document script adds
+  `html{overflow-y:auto!important}` and a capture `wheel` listener that, when
+  the page/overlay sets inline `html.style.overflow='hidden'`, stops overlay
+  scrolling and scrolls the document by the wheel delta/devicePixelRatio.
+  - Verified on RFD with the big sitecontrol popup (widget 405315 open):
+    `scrollY` moved 0→140 while the modal root stayed fixed (top 32) and the
+    overlay did not scroll; tapping the close button removed the widget
+    (`display:gone`, widget count 2→1).
+- **Intermittent spawn failure**: QNX ProcessLauncher now uses `posix_spawn`
+  with the real client socket fd passed in argv (no file actions, all other
+  parent fds marked CLOEXEC); selfapp starts the browser BPS/Screen thread to
+  completion before engine startup so no fd-table mutation races child spawn;
+  stage reuse trusts the RAM stage marker/existence rather than comparing
+  eMMC package sizes (avoids repeated 100 MB eMMC rewrites).
+  - Verified 5/5 consecutive app launches healthy with 0 spawn errors; killing
+    WPEWebProcess and loading a new view respawned it via posix_spawn with 0
+    failures.
+
+Final build artifacts (2026-12-24 late):
+- `engine/selfapp/Browser10Self.bar` md5 `c0061caa307be8c4e06581793cd4992a`,
+  cksum `1184081435 139680249`.
+- `main` md5 `29ce054c917c410d3e91c9b504967a54`, cksum `3670534521 55308`.
+- `libbb10engine.so` md5 `be555fa7114928dadcd2641cad3d7d82`, cksum
+  `4054988895 686644`.
+- `libWPEWebKit-2.0.so.1.11.7` md5 `5340221e42221ab2007b678047488364`,
+  cksum `2724570454 103803404`.
+- STAGE_ID `a21506fd518f586cc75269f4934e6baf`.
+- Sources snapshotted in `engine/direct-rendering/` (including
+  `ProcessLauncherGLib.cpp`, `WPEWebViewPlatform.cpp/.h`, `Skia*.cpp`,
+  `AcceleratedSurface.cpp`).
+
+## Session 4: smoothness pass (2026-12-25)
+- CPU tile painting threads on QNX set to 2 (`SkiaPaintingEngine::numberOfCPUPaintingThreads`) instead of 1.
+- `presentQuad` now paces posts to ~60 Hz and calls `glFinish()` after `eglSwapBuffers` before `screen_post_window`, preventing posting a buffer while the GPU is still rendering.
+- Touch UDP packets carry the monotonic timestamp taken at BPS receipt in browser.c; engine uses event timestamps for move velocity/release idle and fling ticks use actual elapsed time instead of a fixed 16 ms assumption.
+- Attempted restoring damage-only Skia painting, but on this swap-chain setup all frames came out white (damage regions skipped), so full-target clear/repaint was restored and kept.
+- Verified live on RFD: page renders content cleanly; rapid captures during a physical swipe (`sg1..sg3.ppm`, scrollY 967) have 0 black samples and no blank frames; physical swipe/tap and DOM touch still work.
+- Final artifacts: bar md5 `5ce2e4d34be8e56e378a16e66833d325` cksum `296856785 139683677`; main md5 `8abee155dbe712b1ba0a73c285e0e16a` cksum `348703983 55388`; engine md5 `01576b286b10060c2f9d58edfb81715b` cksum `1442775740 687048`; WPE md5 `43f4b10d85b0db59b3bfd0cac9a380e7` cksum `114686712 103807348`; STAGE_ID `1a1e5546d9f95b8d9b88811f310bad6f`.
+
+## Session 4 remediation (2026-12-25): reverted smoothness regression
+The Session 4 experiment made live performance worse. Reverted every Session 4
+change and restored the exact Session 3 known-good runtime:
+- removed `glFinish()` and the 60 Hz `usleep` pacing from `presentQuad`
+  (synchronous GPU waits blocked the render thread on Adreno 225 and reduced
+  frame throughput / increased latency);
+- restored CPU tile painting threads to the default 1 on the dual-core Classic
+  (2 workers contended with compositor/WebKit threads);
+- removed the Session 4 touch-timestamp/fling changes from `browser.c` and
+  `engine-service.cpp` (rebuilt engine hash matches Session 3 exactly).
+- Kept full-target Skia clear/repaint from Session 3.
+
+Restored artifacts (deterministic rebuild matches Session 3 binaries):
+- `main` md5 `29ce054c917c410d3e91c9b504967a54`, cksum `3670534521 55308`.
+- `libbb10engine.so` md5 `be555fa7114928dadcd2641cad3d7d82`, cksum `4054988895 686644`.
+- `libWPEWebKit-2.0.so.1.11.7` md5 `5340221e42221ab2007b678047488364`, cksum `2724570454 103803404`.
+- `STAGE_ID` `a21506fd518f586cc75269f4934e6baf`.
+- Rebuilt `engine/selfapp/Browser10Self.bar` md5 `b8902f1b751c4697000e18167472e29c`,
+  cksum `3100993295 139680249` (same size as Session 3 bar).
+- Phone package, `/dev/shmem/var`, and marker all verified identical to the
+  above Session 3 hashes.
+
+Live verification after restore: RFD loaded (progress 1.0000), WebProcess and
+NetworkProcess running, top and physical-swipe scroll captures clean (0 black
+samples, `scrollY` 1455), `analysis/redflagdeals/restored_final_top.png` and
+`restored_final_scroll.png`.
+
+## Session 5 (2026-12-25): brochure-chrome integration, address bar
+- Chrome view (view 1) is created by browser.c setupChrome() and loads
+  engine/selfapp/native/chrome/index.html (copied from ~/Documents/brochure-chrome).
+- **Chrome rendering fix (verified live):** the direct-render quad presenter
+  left GL state (scissor/blend/depth/stencil/cull) set by Skia and corrupted
+  Skia's cached Ganesh state, so the chrome texture only painted a 360x360
+  quadrant. presentQuad now disables those GL states before drawing the quad
+  and calls skiaGrContext()->resetContext() after presenting. With this the
+  chrome renders correctly full 720x720 (screenshot analysis/redflagdeals/
+  chrome_resetctx.png, now.png). Snapshot updated in
+  engine/direct-rendering/AcceleratedSurface.cpp; the fixed lib
+  (md5 7060b7683d9ee3eb34d93ed3dbde85c1) is in .cache/build/wpe-dfg/lib and
+  hot-swapped into the phone's /dev/shmem/var. The packaged/staged lib is
+  still the Session 3 known-good one; rebuild selfapp/build.sh to bake it in.
+- **Remaining blocker (address bar touch):** physical taps in the bottom-centre
+  rectangle x≈92..627, y≈546..720 never reach browser.c's Screen touch session
+  (no UDP T line), while taps at the left/right edges (tabs button x<92,
+  overflow x>627) and above y≈546 do. The blocked rectangle is a fixed system
+  window (536x174 at 92,546 — matches the BB10 virtual keyboard window) and is
+  independent of view 1/view 2 geometry, visibility, or reset. The address
+  field sits at x=112..608, y=648..712, entirely inside the blocked region.
+  Direct engine API touch (method=touch) works and opens the edit overlay.
+  selfapp has no VKB listener on UDP 8767 (brochure/native/shell.c has one),
+  so engine keyboard show/hide requests go nowhere. Next: identify/hide the
+  intercepting window (or route chrome touches through the engine's view 1
+  session) and add the 8767 VKB listener to browser.c.
+
+## Session 5b (2026-12-25): physical Back key -> page back
+- Engine: added a 'back' method (GET and POST /call) that goes back on the
+  visible view that can go back (highest id wins). Verified via curl: after
+  loading Wikipedia then Hacker News in view 2, method=back returned OK and
+  the view navigated back to Wikipedia (canGoBack false, canGoForward true).
+- App: browser.c now calls navigator_request_events(0) and handles
+  NAVIGATOR_SYSKEY_PRESS / NAVIGATOR_SYSKEY_BACK: it acknowledges with
+  navigator_syskey_press_response(id, true) and calls engine 'back'; other
+  syskeys are declined. This wires the Classic's physical Back belt key to the
+  page's history back. (The chrome's on-screen back button was already wired
+  in JS and works via click; it calls goBack with the tab's view id.)
+- Rebuilt selfapp/Browser10Self.bar with the fixed WPE lib
+  (7060b7683d9ee3eb34d93ed3dbde85c1), new engine lib
+  (c20f86d133a9cadb45559c0600b79ec0) and new main; installed on
+  blackberry-9395 via install-bar.sh (result::success). App launched and
+  chrome renders correctly (analysis/redflagdeals/final.png).
+- Touch blocker still present: raising browser.c's touch session z-order from
+  1 to 1000 did not change the blocked bottom-centre rectangle (x~92..627,
+  y~546..720); reverted to 1. The blocker is not view 1/view 2 geometry,
+  visibility, reset, or session z-order.
+
+## Session 6 (2026-12-25/26): scroll smoothness fixes (branch single-pass)
+Measured with temporary timing logs (BB10 frame/quad/ipc/ui frame/skia, removed
+after verification). Drag on Wikipedia Main Page, 283 samples:
+- Before: frame total median 62 ms (p90 82 ms): flush 0, paint 2, swap 1,
+  did 1, send 55 = presentQuad 20 (make 3, draw 1, swap 3, post 11, back 1)
+  + IPC frame-completion round trip ~35 ms.
+- After: frame total median 16 ms (p90 25 ms): paint 3 (Skia paint 2 + flush 1),
+  swap 1, did 1, send 10 = presentQuad 8 (make 4, draw 1, swap 3, post 0,
+  back 1) + IPC 0 ms. UI frame gap median 19 ms (p90 40 ms) -> ~52-60 fps.
+
+Fixes (all in `.cache/src/wpewebkit-dfg/` build source; AcceleratedSurface.cpp
+snapshot synced to `engine/direct-rendering/`):
+1. `engine/service/engine-service.cpp` keyboard_focus_script: the non-passive
+   wheel listener is now attached only while `html.style.overflow === 'hidden'`
+   (MutationObserver on html style attr, `syncWheel`/`observeWheel`). An
+   always-on listener marked the whole page as a synchronous wheel region and
+   forced every scroll event through the main thread. Verified modal redirect:
+   with inline overflow hidden a synthetic wheel event is prevented and
+   scrollY moves (2313->2420); with overflow cleared it is not prevented.
+2. `engine/service/engine-service.cpp` fling tick uses actual elapsed time:
+   `touchFlingLastTime` set at fling start, `dt = now - touchFlingLastTime`
+   clamped 1..50 ms.
+3. `AcceleratedSurface.cpp` `RenderTargetShareableBuffer::sync()`: skip the
+   fence entirely when `usesQuadPresentation()` (QNX EGL 1.4 has KHR_fence_sync
+   but no ANDROID_native_fence_sync, so exportFD fails and clientWait stalled
+   the compositor every frame).
+4. Frame-completion round trip removed in the quad path:
+   `AcceleratedSurface::sendFrame()` calls `frameDone()` directly after
+   `target->sendFrame()`; `AcceleratedBackingStore::frameDone()` returns early
+   when the toplevel is BB10 and quad is enabled (new export
+   `wpe_toplevel_bb10_quad_enabled()` in WPEToplevelBB10.h/.cpp). IPC send
+   measured 0 ms after this.
+5. `AcceleratedSurface.cpp` `presentQuad()`: removed the explicit
+   `screen_post_window(buffers[0])` after `eglSwapBuffers()`. QNX Screen EGL
+   posts the rendered buffer from eglSwapBuffers itself; the extra post blocked
+   ~10 ms waiting for the compositor to release the buffer.
+6. Cleanup: removed all temporary timing logs, `quadSetWindowPlacement`
+   logging, and the periodic `logWindows()` in `engine/debugapp/native/browser.c`
+   (function removed). Kept `BB10 quad: presenter ready/resized/syncQuadState`.
+
+Final artifacts (installed on blackberry-9395, installer result::success):
+- `engine/selfapp/Browser10Self.bar` md5 a49daf2cd3f3b01cd177705efdff2f7f,
+  cksum 21118176 139694741.
+- `main` md5 f07a5ead224e6c9933cc93c046c89642, cksum 2167381893 60152.
+- `libbb10engine.so` md5 5f6b1adcb18dce289361e69276cef27d, cksum 2083429870 688064.
+- `libWPEWebKit-2.0.so.1.11.7` md5 f1e6b279673b569716d37afbb2187aee,
+  cksum 3618434686 103803388.
+- STAGE_ID `097deb883278cd5391a80b5d62002827`.
+- RAM stage marker `/dev/shmem/var/selfapp-stage.id` removed so the app
+  re-staged the cleaned libs from the package; verified `/dev/shmem/var` libs
+  match the package checksums and the app runs with no log errors.
+
+Notes for future sessions:
+- `install-bar.sh` scp stalled at 116 MB; use `ssh -C blackberry-9395 'cat >
+  /var/rootdata/Browser10Self.bar' < bar` (~3.5 min for 139 MB) then write the
+  installer job file manually (`/pps/system/installer/upd/current/job.<name>`).
+- `selfapp/build.sh` packaging raced with the compile: the first .bar had the
+  old `main`/`libbb10engine.so`; re-running the nativepackager step produced
+  the correct .bar. Always verify .bar contents checksums after build.sh.
+- Always slay all app processes (`app/native/browser`, WPEWebProcess,
+  WPENetworkProcess, io.github.browser10) before pushing libs or installing a
+  .bar; the icon is greyed out while any process remains.
+- Remaining headroom: median frame is at the 60 Hz vsync cap; the tail (p90
+  25 ms) is the GPU cost of the two-pass path (Skia FBO texture -> presenter
+  quad). Next experiment (branch `single-pass`): render Skia directly to the
+  Screen window surface to drop the presenter pass (~4-5 ms on the tail).
