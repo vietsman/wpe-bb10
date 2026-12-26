@@ -1233,3 +1233,20 @@ appear under the page view, and few other bugs."
 - `.bar` push note: the 133 MB push exceeds the 3-minute cap; resume with
   `tail -c +<offset+1> Browser10Self.bar | ssh ... 'cat >> /var/rootdata/Browser10Self.bar'`
   and verify `cksum` before installing.
+
+### VKB / SYM key wiring (built, not yet installed on 9395)
+
+- Engine `send_vkb_command(mode, viewID)` now sends `V <mode> <view>` (0 hide,
+  1 show, 2 show symbol picker) to UDP 8767; `on_keyboard_message` and
+  `setKeyboardVisible` pass the requesting view id.
+- BB10 SYM key (QNX keysym 0xF0D3) in `dispatch_key_cb` opens the symbol
+  picker (`send_vkb_command(2, view->id)`) instead of being forwarded.
+- `browser.c` starts a keyboard control thread on 127.0.0.1:8767 that calls
+  `virtualkeyboard_change_options` + `virtualkeyboard_show/hide`, requests VKB
+  BPS events, and resizes the chrome view to `720 x (720 - vkbHeight)` when
+  the VKB is requested by the chrome view (restores 720x720 on hide).
+- New `.bar`: md5 `a998ac833f49f22bb42ab4f746cbac7a`, cksum
+  `177559207 139707177`; `main` cksum `711921015 62088`; `libbb10engine.so`
+  cksum `2748176177 689388`; WPE unchanged `1278035359 103808396`; STAGE_ID
+  `c2f8b6cb65cb90cd17ca44c9dac66350`. Not installed yet; phone still runs the
+  previous installed build (special chars + overlay fixes).
