@@ -27,6 +27,7 @@
 #include <arpa/inet.h>
 #include <errno.h>
 #include <netinet/in.h>
+#include <pthread.h>
 #include <stdarg.h>
 #include <ctype.h>
 #include <process.h>
@@ -41,6 +42,7 @@
 #include <bps/bps.h>
 #include <bps/navigator.h>
 #include <bps/screen.h>
+#include <bps/virtualkeyboard.h>
 #include <screen/screen.h>
 
 #define GROUP_NAME "bbdebugapp"
@@ -538,6 +540,61 @@ static void sendKeyPacket(int down, int scan, int sym, int cap, int mods)
             (struct sockaddr*)&inputAddress, sizeof inputAddress);
 }
 
+/* Virtual keyboard control: the engine asks the app process to show/hide the
+ * system VKB over UDP 127.0.0.1:8767 ("V <mode> <viewId>", mode 0 hide,
+ * 1 show, 2 show symbol picker).  The VKB belongs to the app process that owns
+ * the Screen context.  When the request comes from the chrome view, the VKB
+ * events resize the chrome view so the address bar stays above the keyboard. */
+static volatile int vkbChromeRequested = 0;
+
+static void* keyboard_control_thread(void* unused)
+{
+    (void)unused;
+    bps_initialize();
+    int fd = socket(AF_INET, SOCK_DGRAM, 0);
+    if (fd < 0)
+        return NULL;
+    struct sockaddr_in address;
+    memset(&address, 0, sizeof address);
+    address.sin_family = AF_INET;
+    address.sin_port = htons(8767);
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (bind(fd, (struct sockaddr*)&address, sizeof address) != 0) {
+        logf_("vkb: bind failed: %s", strerror(errno));
+        close(fd);
+        return NULL;
+    }
+    logf_("vkb: control on 127.0.0.1:8767");
+    for (;;) {
+        char command[32];
+        ssize_t length = recvfrom(fd, command, sizeof command - 1, 0, NULL, NULL);
+        if (length <= 0)
+            continue;
+        command[length] = 0;
+        if (command[0] != 'V')
+            continue;
+        int mode = 0;
+        unsigned requestedView = 0;
+        if (sscanf(command, "V %d %u", &mode, &requestedView) < 1)
+            continue;
+        char id[16];
+        snprintf(id, sizeof id, "%u", requestedView);
+        vkbChromeRequested = chromeViewId[0] && strcmp(id, chromeViewId) == 0;
+        if (mode == 0) {
+            virtualkeyboard_hide();
+            logf_("vkb: hide view=%u", requestedView);
+        } else {
+            if (mode == 2)
+                virtualkeyboard_change_options(VIRTUALKEYBOARD_LAYOUT_SYMBOL, VIRTUALKEYBOARD_ENTER_DEFAULT);
+            else
+                virtualkeyboard_change_options(VIRTUALKEYBOARD_LAYOUT_DEFAULT, VIRTUALKEYBOARD_ENTER_DEFAULT);
+            virtualkeyboard_show();
+            logf_("vkb: show mode=%d view=%u", mode, requestedView);
+        }
+    }
+    return NULL;
+}
+
 int main(void)
 {
     screen_context_t context = NULL;
@@ -573,6 +630,13 @@ int main(void)
         return 1;
     navigator_request_events(0);
     int navigatorDomain = navigator_get_domain();
+    virtualkeyboard_request_events(0);
+    int vkbDomain = virtualkeyboard_get_domain();
+    {
+        pthread_t vkbThread;
+        if (pthread_create(&vkbThread, NULL, keyboard_control_thread, NULL) == 0)
+            pthread_detach(vkbThread);
+    }
     if (screen_create_session_type(&touchSession, context, SCREEN_EVENT_MTOUCH_TOUCH) == 0) {
         int sessionZOrder = 1;
         screen_set_session_property_iv(touchSession, SCREEN_PROPERTY_ZORDER, &sessionZOrder);
@@ -658,6 +722,29 @@ int main(void)
                     screen_get_event_property_iv(screenEvent, SCREEN_PROPERTY_KEY_MODIFIERS, &mods);
                     sendKeyPacket((flags & SCREEN_FLAG_KEY_DOWN) != 0 ? 1 : 0,
                         scan, sym, cap, mods);
+                }
+            } else if (bps_event_get_domain(event) == vkbDomain) {
+                int code = bps_event_get_code(event);
+                if (code == VIRTUALKEYBOARD_EVENT_VISIBLE) {
+                    int height = 0;
+                    if (virtualkeyboard_get_height(&height) != BPS_SUCCESS || height <= 0)
+                        height = 300;
+                    logf_("vkb: visible height=%d chrome=%d", height, vkbChromeRequested);
+                    if (vkbChromeRequested && chromeViewId[0]) {
+                        int chromeHeight = 720 - height;
+                        if (chromeHeight < 200)
+                            chromeHeight = 200;
+                        char h[16];
+                        snprintf(h, sizeof h, "%d", chromeHeight);
+                        engine_call("setGeometry", chromeViewId, "0", "0", "720", h,
+                            NULL, NULL);
+                    }
+                } else if (code == VIRTUALKEYBOARD_EVENT_HIDDEN) {
+                    logf_("vkb: hidden chrome=%d", vkbChromeRequested);
+                    if (vkbChromeRequested && chromeViewId[0])
+                        engine_call("setGeometry", chromeViewId, "0", "0", "720", "720",
+                            NULL, NULL);
+                    vkbChromeRequested = 0;
                 }
             } else if (bps_event_get_domain(event) == navigatorDomain
                 && bps_event_get_code(event) == NAVIGATOR_SYSKEY_PRESS) {

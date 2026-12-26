@@ -968,11 +968,12 @@ static void on_notify_can_go_forward(GObject* object, GParamSpec*, gpointer user
         webkit_web_view_can_go_forward(WEBKIT_WEB_VIEW(object)) ? "true" : "false");
 }
 
-static void send_vkb_command(gboolean show)
+static void send_vkb_command(int mode, guint viewID)
 {
     /* The virtual keyboard belongs to the app process that owns the Screen
-     * context, not to this engine process.  libbb10input.so in the app listens
-     * on 127.0.0.1:8767 and calls virtualkeyboard_show/hide() itself. */
+     * context, not to this engine process.  The app listens on 127.0.0.1:8767
+     * and calls virtualkeyboard_show/hide() itself.  mode: 0 hide, 1 show,
+     * 2 show the symbol picker (BB10 SYM key). */
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
     if (fd < 0)
         return;
@@ -981,8 +982,10 @@ static void send_vkb_command(gboolean show)
     address.sin_family = AF_INET;
     address.sin_port = htons(8767);
     address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    const char* command = show ? "V 1" : "V 0";
-    sendto(fd, command, strlen(command), 0, (struct sockaddr*)&address, sizeof address);
+    char command[32];
+    int length = snprintf(command, sizeof command, "V %d %u", mode, viewID);
+    if (length > 0)
+        sendto(fd, command, (size_t)length, 0, (struct sockaddr*)&address, sizeof address);
     close(fd);
 }
 
@@ -1033,7 +1036,7 @@ static void on_keyboard_message(WebKitUserContentManager*, JSCValue* value,
         return;
     view->inputFocused = show;
     g_printerr("bb10-engine: view %u keyboard %s\n", view->id, show ? "show" : "hide");
-    send_vkb_command(show);
+    send_vkb_command(show ? 1 : 0, view->id);
     emit_web_event(view, "KeyboardRequestedEvent",
         show ? "{\"show\":true}" : "{\"show\":false}");
 }
@@ -2147,7 +2150,7 @@ static void call_handler(SoupServer* server, SoupServerMessage* msg, const char*
         gboolean show = arg_bool(param(params, "arg1"), FALSE);
         if (view) {
             view->inputFocused = show;
-            send_vkb_command(show);
+            send_vkb_command(show ? 1 : 0, view->id);
         }
         respond_text(msg, view ? "OK" : "ERR no view");
     } else if (!strcmp(method, "setFocus") || !strcmp(method, "assignFocus") || !strcmp(method, "setActive")) {
@@ -3383,6 +3386,13 @@ static gboolean dispatch_key_cb(gpointer userData)
             ++logged;
             g_printerr("bb10-engine: key view=%u down=%d code=%u val=0x%x mods=0x%x\n",
                 view->id, key->down, key->keycode, key->keyval, key->modifiers);
+        }
+        /* BB10 SYM key (QNX keysym 0xF0D3): open the symbol picker. */
+        if (key->keyval == 0xF0D3) {
+            if (key->down)
+                send_vkb_command(2, view->id);
+            g_free(key);
+            return G_SOURCE_REMOVE;
         }
         guint keyval = screen_keyval_to_wpe(key->keyval);
         WPEModifiers modifiers = wpe_modifiers_from_screen((int)key->modifiers);
