@@ -1166,3 +1166,61 @@ is gone.
 - `BB10_SINGLE_PASS=0` two-pass fallback was not re-tested on device (the
   selfapp launcher has no env-file mechanism); the two-pass code is unchanged
   except the harmless `resetContext()` in `SkiaBackingStore::Tile::update`.
+
+## Session 8 — address bar special characters + overlays under the page view (2026-12-26)
+
+User report: "I can't type special characters. Biggest bug is the menus might
+appear under the page view, and few other bugs."
+
+### Special characters / keyboard (engine-service.cpp)
+
+- QNX Screen keyboard modifiers (`sys/keycodes.h`) are SHIFT 0x1, CTRL 0x2,
+  ALT 0x4, ALTGR 0x8, CAPS_LOCK 0x10000. `wpe_modifiers_from_screen` mapped
+  0x2 to CAPS_LOCK, 0x4 to CONTROL and 0x8 to ALT, so Alt/AltGr-produced
+  characters reached WebKit with `altKey()`/`controlKey()` set and
+  `WebEditorClientWPE::handleKeyPress` (`if (controlKey() || altKey()) return;`)
+  dropped the text. Ctrl shortcuts and Caps Lock were also wrong.
+- Screen `KEY_SYM` is the Unicode code point for printable keys and
+  `KEYCODE_PC_KEYS` (0xF000 + PC set-1 offset) for special keys (confirmed in
+  `/base/usr/photon/keyboard/blackberry_qwerty.kbd`: Return 0xF00D, LeftShift
+  0xF0E1, LeftAlt 0xF0E9, SYM 0xF0D3). WPE expects X11 keysyms (0xFF00 + same
+  offset for special keys, Latin-1 1:1, 0x01000000 | codepoint for other
+  Unicode). Added `screen_keyval_to_wpe` (0xF0xx -> 0xFFxx, 0x08/0x09/0x0D/
+  0x1B/0x7F fallbacks, Unicode > 0xFF -> 0x01000000 | cp).
+- For printable keysyms without Ctrl, clear Alt/AltGr before sending to WPE so
+  BB10 Alt+key alternate characters (Alt+P = '@') insert text.
+- Verified via `key` API on view 1 (urlField focused): '@' with mods 0/4/8
+  inserts '@', mods 2 (Ctrl) inserts nothing; '!' '#' ':' '€' with mods 4
+  insert; Backspace 0xF008 deletes; Left 0xF051 moves caret; Escape 0xF01B
+  cancels edit; Return 0xF00D navigates. Physical keyboard not yet re-tested
+  by the user.
+
+### Menus/overlays under the page view (AcceleratedSurface.cpp)
+
+- The chrome view is a 720x720 presenter window at z=1; the page view is a
+  separate presenter window at z=2 covering y=0..690. When the chrome opens
+  the overflow menu / tabs / settings / edit overlay, `syncChrome()` hides the
+  page view (`setVisible false`), but the page window stayed visible.
+- ROOT CAUSE: `screen_set_window_property_iv` is a **delayed-execution**
+  command on QNX Screen. `quadSetWindowPlacement` (called from
+  `AcceleratedSurface::setQuadState` on `SetQuadState` IPC) set POSITION,
+  ZORDER and VISIBLE without flushing. The presenter skips `eglSwapBuffers`
+  while `presenter.visible` is false, so nothing else flushed the queue and
+  the hide never reached the compositor. (The initial placement worked only
+  because `screen_create_window_buffers`/`eglCreateWindowSurface` flush.)
+- FIX: `screen_flush_context(p.screenContext, 0)` after the property sets in
+  `quadSetWindowGeometry`, `quadSetWindowPlacement` and `quadApplyGroup`.
+- Verified on 9395 with the clean lib: menu, tabs panel, settings and edit
+  overlay all show above the page (page window `vis=0` in the window list) and
+  the page window is restored (`vis=1`) when the overlay closes.
+- Snapshot `engine/direct-rendering/AcceleratedSurface.cpp` synced;
+  `engine/platform/bb10/WPEToplevelBB10.cpp` snapshot synced with the build
+  source (added `wpe_toplevel_bb10_quad_enabled`, removed the temporary
+  `toplevel set_visible` log).
+
+### Artifacts
+
+- `libWPEWebKit-2.0.so.1.11.7` cksum `1278035359 103808396` (flush fix).
+- `libbb10engine.so` cksum `1587346690 689192` (keyboard fix).
+- Pushed to `/dev/shmem/var/` and verified on 9395 (RAM stage); `.bar` package
+  rebuild pending.
