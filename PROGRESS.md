@@ -1128,3 +1128,41 @@ blue-raster probes), and the leftover `BB10 quad: syncQuadState` log in
 
 Final cleaned single-pass lib: md5 `d329bbdd0f17fadd8a31ac686805dadc`,
 cksum `3088076070 103808360`.
+
+### Frame timing (single-pass vs two-pass)
+
+Measured with temporary `BB10 perf:` logs in `ThreadedCompositor::renderLayerTree`
+(paint = paintToCurrentGLContext incl. Skia flush; send = didRenderFrame +
+sendFrame incl. eglSwapBuffers + IPC), removed after measurement. Drag on a
+tall local test page (20 rows of 200 px), 150 samples:
+- single-pass: paint median 2 ms, send median 2 ms, total median 3 ms
+  (p90 5 ms, max 7 ms).
+- two-pass baseline (Session 6, Wikipedia Main Page, 283 samples): total
+  median 16 ms (p90 25 ms): paint 3, swap 1, did 1, send 10 (presentQuad 8 +
+  IPC 0).
+The single-pass test page is simpler than Wikipedia, but the frame cost is
+~5x lower and the presenter pass (make 4 + draw 1 + swap 3 + post 0 + back 1)
+is gone.
+
+### Final artifacts (installed on blackberry-9395, installer result::success)
+
+- `engine/selfapp/Browser10Self.bar` md5 `c98943684504150983f26568ee34c9d1`,
+  cksum `2512048453 139707395`.
+- `main` md5 `f07a5ead224e6c9933cc93c046c89642`, cksum `2167381893 60152`.
+- `libbb10engine.so` md5 `d34a56a222efe80fea4a1e9462c63ba6`,
+  cksum `3561850203 689016` (engine source unchanged since Session 6; rebuilt
+  binary differs only by build non-determinism).
+- `libWPEWebKit-2.0.so.1.11.7` md5 `d329bbdd0f17fadd8a31ac686805dadc`,
+  cksum `3088076070 103808360`.
+- STAGE_ID `e04de5272c0915fa32a164a9a47921c1`.
+- Installed via installer job; RAM stage marker updated to the new STAGE_ID
+  and `/dev/shmem/var/libWPEWebKit-2.0.so.1` re-staged from the package
+  (cksum `3088076070 103808360`). App launched from the home screen and the
+  start page renders correctly.
+- Installer job note: the phone shell has no `printf`; write the job with
+  `echo` lines, `chown upd:upd` + `chmod 666` the file, then `mv` it into
+  `/pps/system/installer/upd/current/job.<name>.bar` (first line
+  `@job.<name>.bar`). A root-owned job file fails with `Permission denied`.
+- `BB10_SINGLE_PASS=0` two-pass fallback was not re-tested on device (the
+  selfapp launcher has no env-file mechanism); the two-pass code is unchanged
+  except the harmless `resetContext()` in `SkiaBackingStore::Tile::update`.
