@@ -1047,3 +1047,36 @@ Notes for future sessions:
   25 ms) is the GPU cost of the two-pass path (Skia FBO texture -> presenter
   quad). Next experiment (branch `single-pass`): render Skia directly to the
   Screen window surface to drop the presenter pass (~4-5 ms on the tail).
+
+## Session 7 (2026-12-26): single-pass rendering experiment (branch single-pass)
+Goal: render Skia directly into the presenter's Screen window surface (FBO 0)
+and post with eglSwapBuffers, dropping the FBO texture + presenter quad pass
+(~4-5 ms on the frame tail).
+
+Implementation (all in `.cache/src/wpewebkit-dfg/`):
+- `AcceleratedSurface.h`: public `usesQuadSinglePass()`; private
+  `prepareQuadSinglePass(IntSize)`, `swapQuadSinglePass()`,
+  `readQuadSnapshot(ShareableBitmap&)`.
+- `AcceleratedSurface.cpp`:
+  - `QuadPresenter` gains `sk_sp<SkSurface> skiaSurface`, `skiaWidth/Height`.
+  - `bb10SinglePassEnabled()` env `BB10_SINGLE_PASS` (default on; `0` falls
+    back to the two-pass path for A/B testing).
+  - `usesQuadSinglePass()` = usesQuadPresentation() && m_useSkia && enabled.
+  - `prepareQuadSinglePass(size)` (called from `willRenderFrame`): ensures the
+    presenter exists/ready/resized, makes the current EGL context (the Skia GL
+    context) current on the presenter's window surface, and wraps FBO 0 in a
+    Skia surface (`SkSurfaces::WrapBackendRenderTarget`, kTopLeft origin,
+    RGBA8888, stencil bits from GL).
+  - `canvas()` returns the presenter's Skia canvas in single-pass.
+  - `initializeColorBuffer` skips the FBO texture/Skia surface in single-pass.
+  - `RenderTargetShareableBuffer::sendFrame` skips `presentQuad` in single-pass.
+  - `RenderTargetSHMImage::sendFrame` in single-pass calls `swapQuadSinglePass()`
+    (eglSwapBuffers on the presenter surface, then restores the Skia GL context
+    to its offscreen surface) then sends the Frame IPC.
+  - `RenderTargetSHMImage::readbackForSnapshot` uses `readQuadSnapshot` in
+    single-pass (screen_read_window on the presenter window buffer, BGRA swizzle).
+  - `destroyQuadPresenter` resets the Skia surface before destroying the EGL
+    surface.
+- `ThreadedCompositor.cpp`: skips `skiaGLContext()->swapBuffers()` in
+  single-pass (the swap happens in sendFrame).
+- Status: building; not yet tested on the phone.

@@ -108,6 +108,9 @@ struct QuadPresenter {
     EGLDisplay display { EGL_NO_DISPLAY };
     EGLConfig config { nullptr };
     GLuint program { 0 };
+    sk_sp<SkSurface> skiaSurface;
+    int skiaWidth { 0 };
+    int skiaHeight { 0 };
     int x { 0 };
     int y { 0 };
     int width { 0 };
@@ -127,6 +130,12 @@ namespace {
 static bool bb10QuadEnabled()
 {
     const char* value = getenv("BB10_PRESENT_QUAD");
+    return !value || !*value || strcmp(value, "0") != 0;
+}
+
+static bool bb10SinglePassEnabled()
+{
+    const char* value = getenv("BB10_SINGLE_PASS");
     return !value || !*value || strcmp(value, "0") != 0;
 }
 
@@ -322,6 +331,100 @@ bool AcceleratedSurface::usesQuadPresentation() const
     return false;
 }
 
+bool AcceleratedSurface::usesQuadSinglePass() const
+{
+    return usesQuadPresentation() && m_useSkia && bb10SinglePassEnabled();
+}
+
+void AcceleratedSurface::prepareQuadSinglePass(const IntSize& size)
+{
+    if (!m_quadPresenter)
+        m_quadPresenter = new QuadPresenter;
+    auto& presenter = *m_quadPresenter;
+    if (!presenter.ready) {
+        if (!quadCreatePresenter(presenter, size))
+            return;
+    } else if (presenter.width != presenter.windowWidth || presenter.height != presenter.windowHeight) {
+        if (!quadResizePresenter(presenter, presenter.width, presenter.height)) {
+            presenter.ready = false;
+            return;
+        }
+    }
+    if (!presenter.visible || presenter.surface == EGL_NO_SURFACE || presenter.display == EGL_NO_DISPLAY)
+        return;
+    EGLContext context = eglGetCurrentContext();
+    if (context == EGL_NO_CONTEXT)
+        return;
+    if (eglGetCurrentSurface(EGL_DRAW) != presenter.surface) {
+        if (!eglMakeCurrent(presenter.display, presenter.surface, presenter.surface, context))
+            return;
+    }
+    int width = presenter.width > 0 ? presenter.width : size.width();
+    int height = presenter.height > 0 ? presenter.height : size.height();
+    if (width <= 0 || height <= 0)
+        return;
+    if (!presenter.skiaSurface || presenter.skiaWidth != width || presenter.skiaHeight != height) {
+        presenter.skiaSurface = nullptr;
+        GLint stencilBits = 0;
+        glGetIntegerv(GL_STENCIL_BITS, &stencilBits);
+        GrGLFramebufferInfo framebufferInfo;
+        framebufferInfo.fFBOID = 0;
+        framebufferInfo.fFormat = GL_RGBA8;
+        auto backendRenderTarget = GrBackendRenderTargets::MakeGL(width, height, 0, stencilBits, framebufferInfo);
+        auto properties = FontRenderOptions::singleton().createSurfaceProps();
+        presenter.skiaSurface = SkSurfaces::WrapBackendRenderTarget(PlatformDisplay::sharedDisplay().skiaGrContext(), backendRenderTarget, kTopLeft_GrSurfaceOrigin, kRGBA_8888_SkColorType, SkColorSpace::MakeSRGB(), &properties);
+        presenter.skiaWidth = width;
+        presenter.skiaHeight = height;
+    }
+}
+
+void AcceleratedSurface::swapQuadSinglePass()
+{
+    if (!m_quadPresenter || !m_quadPresenter->ready)
+        return;
+    auto& presenter = *m_quadPresenter;
+    if (presenter.surface == EGL_NO_SURFACE || presenter.display == EGL_NO_DISPLAY)
+        return;
+    eglSwapBuffers(presenter.display, presenter.surface);
+    if (auto* glContext = PlatformDisplay::sharedDisplay().skiaGLContext())
+        glContext->makeContextCurrent();
+}
+
+bool AcceleratedSurface::readQuadSnapshot(ShareableBitmap& bitmap)
+{
+    if (!m_quadPresenter || !m_quadPresenter->window)
+        return false;
+    auto& presenter = *m_quadPresenter;
+    screen_buffer_t buffers[2] = { nullptr, nullptr };
+    if (screen_get_window_property_pv(presenter.window, SCREEN_PROPERTY_RENDER_BUFFERS, (void**)buffers) != 0 || !buffers[0])
+        return false;
+    int rect[4] = { 0, 0, presenter.width, presenter.height };
+    if (screen_read_window(presenter.window, buffers[0], 1, rect, 0) != 0)
+        return false;
+    void* data = nullptr;
+    int stride = 0;
+    if (screen_get_buffer_property_pv(buffers[0], SCREEN_PROPERTY_POINTER, &data) != 0 || !data)
+        return false;
+    if (screen_get_buffer_property_iv(buffers[0], SCREEN_PROPERTY_STRIDE, &stride) != 0 || stride <= 0)
+        return false;
+    int width = std::min(bitmap.size().width(), presenter.width);
+    int height = std::min(bitmap.size().height(), presenter.height);
+    unsigned char* dst = bitmap.mutableSpan().data();
+    int dstStride = bitmap.bytesPerRow();
+    const auto* src = static_cast<const unsigned char*>(data);
+    for (int y = 0; y < height; ++y) {
+        const unsigned char* srcRow = src + (size_t)y * (size_t)stride;
+        unsigned char* dstRow = dst + (size_t)y * (size_t)dstStride;
+        for (int x = 0; x < width; ++x) {
+            dstRow[x * 4 + 0] = srcRow[x * 4 + 2];
+            dstRow[x * 4 + 1] = srcRow[x * 4 + 1];
+            dstRow[x * 4 + 2] = srcRow[x * 4 + 0];
+            dstRow[x * 4 + 3] = srcRow[x * 4 + 3];
+        }
+    }
+    return true;
+}
+
 #include <dlfcn.h>
 #include <signal.h>
 #include <ucontext.h>
@@ -483,13 +586,10 @@ void AcceleratedSurface::presentQuad(unsigned texture, const WebCore::IntSize& t
     glEnableVertexAttribArray(position);
     glVertexAttribPointer(position, 2, GL_FLOAT, GL_FALSE, 0, vertices);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    /* QNX Screen EGL posts the rendered buffer from eglSwapBuffers() itself.
+     * The explicit screen_post_window() that used to follow re-posted the
+     * buffer and blocked ~10 ms waiting for the compositor to release it. */
     eglSwapBuffers(presenter.display, presenter.surface);
-
-    screen_buffer_t buffers[2] = { nullptr, nullptr };
-    if (screen_get_window_property_pv(presenter.window, SCREEN_PROPERTY_RENDER_BUFFERS, (void**)buffers) == 0 && buffers[0]) {
-        int dirty[4] = { 0, 0, presenter.width, presenter.height };
-        screen_post_window(presenter.window, buffers[0], 1, dirty, 0);
-    }
     eglMakeCurrent(presenter.display, previousDraw, previousRead, previousContext);
 
     /* This presenter uses raw GL (program, vertex array, texture unit,
@@ -506,6 +606,7 @@ void AcceleratedSurface::destroyQuadPresenter()
     if (!m_quadPresenter)
         return;
     auto& presenter = *m_quadPresenter;
+    presenter.skiaSurface = nullptr;
     if (presenter.surface != EGL_NO_SURFACE && presenter.display != EGL_NO_DISPLAY)
         eglDestroySurface(presenter.display, presenter.surface);
     if (presenter.window && presenter.screenContext)
@@ -593,6 +694,8 @@ AcceleratedSurface::RenderTargetShareableBuffer::~RenderTargetShareableBuffer()
 void AcceleratedSurface::RenderTargetShareableBuffer::initializeColorBuffer(EGLImage image)
 {
     if (m_surface->usesQuadPresentation()) {
+        if (m_surface->usesQuadSinglePass())
+            return;
         // Texture color attachment: it is blitted to the Screen window.
         glGenTextures(1, &m_colorTexture);
         glBindTexture(GL_TEXTURE_2D, m_colorTexture);
@@ -618,7 +721,7 @@ void AcceleratedSurface::RenderTargetShareableBuffer::initializeColorBuffer(EGLI
 
 void AcceleratedSurface::RenderTargetShareableBuffer::sendFrame(Vector<WebCore::IntRect, 1>&& damageRects)
 {
-    if (m_surface->usesQuadPresentation())
+    if (m_surface->usesQuadPresentation() && !m_surface->usesQuadSinglePass())
         m_surface->presentQuad(m_colorTexture, m_size);
     WebProcess::singleton().parentProcessConnection()->send(Messages::AcceleratedBackingStore::Frame(m_id, WTF::move(damageRects), WTF::move(m_renderingFenceFD)), m_surface->surfaceID());
 }
@@ -649,17 +752,17 @@ std::unique_ptr<GLFence> AcceleratedSurface::RenderTargetShareableBuffer::create
 
 void AcceleratedSurface::RenderTargetShareableBuffer::sync(bool useExplicitSync)
 {
+    /* QNX EGL 1.4 has KHR_fence_sync but no ANDROID_native_fence_sync, so a
+     * fence cannot be exported and clientWait() would stall the compositor
+     * thread until the GPU finishes every frame.  The quad presenter draws
+     * from the same GL context in order and posts the Screen buffer itself,
+     * so no fence is needed there at all. */
+    if (m_surface->usesQuadPresentation())
+        return;
     if (auto fence = createRenderingFence(useExplicitSync)) {
         m_renderingFenceFD = fence->exportFD();
-        if (!m_renderingFenceFD) {
-            /* QNX EGL 1.4 has KHR_fence_sync but no ANDROID_native_fence_sync,
-             * so the fence cannot be exported and clientWait() would stall the
-             * compositor thread until the GPU finishes every frame.  The quad
-             * presenter draws from the same GL context in order and posts the
-             * Screen buffer itself, so the wait is not needed there. */
-            if (!m_surface->usesQuadPresentation())
-                fence->clientWait();
-        }
+        if (!m_renderingFenceFD)
+            fence->clientWait();
     } else if (!m_surface->useSkia())
         glFlush();
 }
@@ -842,6 +945,8 @@ AcceleratedSurface::RenderTargetSHMImage::~RenderTargetSHMImage() = default;
 
 bool AcceleratedSurface::RenderTargetSHMImage::readbackForSnapshot()
 {
+    if (m_surface->usesQuadSinglePass())
+        return m_surface->readQuadSnapshot(m_bitmap.get());
     if (!m_fbo)
         return false;
     GLContext::ScopedGLContextCurrent scopedCurrent(*PlatformDisplay::sharedDisplay().skiaGLContext());
@@ -915,6 +1020,11 @@ void AcceleratedSurface::RenderTargetSHMImage::didRenderFrame()
 void AcceleratedSurface::RenderTargetSHMImage::sendFrame(Vector<WebCore::IntRect, 1>&& damageRects)
 {
     if (m_surface->usesQuadPresentation()) {
+        if (m_surface->usesQuadSinglePass()) {
+            m_surface->swapQuadSinglePass();
+            RenderTargetShareableBuffer::sendFrame(WTF::move(damageRects));
+            return;
+        }
         GLContext::ScopedGLContextCurrent scopedCurrent(*PlatformDisplay::sharedDisplay().skiaGLContext());
         RenderTargetShareableBuffer::sendFrame(WTF::move(damageRects));
         return;
@@ -1591,6 +1701,12 @@ SkCanvas* AcceleratedSurface::canvas()
     if (!m_useSkia)
         return nullptr;
 
+    if (usesQuadSinglePass()) {
+        if (m_quadPresenter && m_quadPresenter->skiaSurface)
+            return m_quadPresenter->skiaSurface->getCanvas();
+        return nullptr;
+    }
+
     if (auto* surface = m_target ? m_target->skiaSurface() : nullptr)
         return surface->getCanvas();
 
@@ -1611,6 +1727,9 @@ void AcceleratedSurface::willRenderFrame(const IntSize& size)
     m_target = m_swapChain.nextTarget();
     if (m_target)
         m_target->willRenderFrame();
+
+    if (usesQuadSinglePass())
+        prepareQuadSinglePass(size);
 
     if (sizeDidChange && !m_useSkia)
         glViewport(0, 0, size.width(), size.height());
@@ -1687,6 +1806,13 @@ void AcceleratedSurface::sendFrame()
 
     auto [target, damageRects] = m_pendingFrameNotifyTargets.takeLast();
     target->sendFrame(WTF::move(damageRects));
+    /* The quad presenter already posted the frame to the Screen window from
+     * this process, so the compositor does not need to wait for the UI
+     * process's FrameDone round trip (which is delayed by the UI main loop's
+     * touch handling).  Complete the frame here; the UI process suppresses
+     * its FrameDone reply in the quad path. */
+    if (usesQuadPresentation())
+        frameDone();
 }
 
 #if ENABLE(DAMAGE_TRACKING)
