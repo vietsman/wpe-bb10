@@ -1322,3 +1322,49 @@ Final installed artifacts (installer result::success, RAM stage re-staged):
   `/apps/io.github.browser10.selfapp.testDev_r10_selfapp5387222b/native/etc/ssl/certs/ca-certificates.crt`
   (cksum 1667647210 189475) so the running app picks it up without a rebuild;
   the next `.bar` build will package it.
+
+## Session 10 — stock-parity chrome rebuild + SYM picker (2026-12-26)
+- Chrome rebuilt against stock BB10 browser measurements and screenshots
+  (`engine/selfapp/native/chrome/index.template.html`, `build.py` now inlines
+  `.svg` assets too, new assets `ic_share.svg`, `ic_open_private.svg`,
+  `cs_dv_pad_lock_white.png`; generated `index.html` 157815 bytes, 35 assets
+  inlined as data URIs).
+- Layout (design units, 1rem = 1du; Classic 8 px/du): 80px title bar (32px
+  Slate Pro title, 4px #087099->#0092CC accent line, hidden on home/new-tab),
+  80px action bar (#282828, #191919 64px URL field, 2px pipe separators at
+  x=94..96 and x=624..626, tabs counter inside the tab icon, 96px back /
+  16px cant-go-back, 112px rightmost container with 16px margin), 96px edit
+  bar (transparent full-width URL field, tabs/overflow hidden), stock start
+  page grid (3x234px Classic, 2x353px 720x1280, 3x472px 1440x1440; 8px gaps,
+  white tile lock badge), stock overflow menu (448px right panel, 13 items
+  with icons/shortcuts/separators, bottom-anchored), stock tabs side panel
+  (592px wide on Classic, full height, 86px rows, option rows Bookmarks/
+  History/Private Browsing/New Tab + selected tab row, page visible on the
+  right 128px), stock settings screen (6 rows, bottom back+URL bar), stock
+  search/edit screen (80px search-for row, accent search text, provider
+  button, suggestion row), mini bar, Sym picker overlay.
+- JS: `homeVisible`/`showPage` allow `tabsOpen`/`symOpen`; `searching` class
+  shows the search screen only when editing with text; `pickSym` enters edit
+  mode before inserting (fixes the symbol tap being reset by `syncChrome`);
+  auto-contract timer removed; delegated menu/tabs/settings handlers; debug
+  hash states `#menu/#tabs/#settings/#edit/#search/#page/#editpage/#sym`.
+- Headless Chrome screenshots verified at 720x720, 720x1280, 1440x1440 for
+  home/menu/tabs/settings/edit/search/page/editpage/sym; no JS console errors.
+- `.bar` built (139730343 bytes, cksum 3834634352) and installed on
+  `blackberry-9395` (result::success); installed `chrome/index.html` 157649
+  bytes, `main` 63600 bytes (cksum 2296817607), STAGE_ID
+  `d8c6a2ebd575c44a2cb7fbd28ce062f7`. Latest chrome HTML (157815 bytes, cksum
+  2213987871) hot-pushed to the package dir.
+- Device verification (Classic, 720x720): app launched by tapping the home
+  screen icon; start page renders with Slate Pro, 3-col tiles, white lock
+  badges, bottom bar; SYM key (`bb10-key 0xF0D3`) opens the Sym picker over
+  the start page (page visible behind it); tapping "@" inserts it into the
+  URL field and switches to the search screen with the Bing suggestion.
+- Hang up (End) key captured: it is a navigator syskey `NAV_SYSKEY_END` (1),
+  not a keyboard keysym. `bb10-key 0xF057` (`KEYCODE_END`) does not trigger
+  it. `slog2info -W` while pressing shows `navigator ...
+  apphandler_handleSystemKey`, `phone ... syskey event received with key:
+  1-[NAV_SYSKEY_END]`, `csuifw ... NavigatorMessageConverter::cascades got
+  system key from navigator dat=End`. Injected swipes up from the bottom
+  bezel do not trigger the home gesture (they scroll the foreground app).
+  Documented in the bb10-devices and bb10-ux skills.

@@ -256,9 +256,7 @@ body.home #screenArea {
     left: 0.5rem;
     width: 2rem;
     height: 2rem;
-    background: url(assets/cs_dv_pad_lock1.png) center/contain no-repeat;
-    -webkit-filter: brightness(0) invert(1);
-    filter: brightness(0) invert(1);
+    background: url(assets/cs_dv_pad_lock_white.png) center/contain no-repeat;
     opacity: 0.85;
 }
 
@@ -1563,7 +1561,7 @@ body.sym-open #symPicker {
 
     function homeVisible() {
         var tab = activeTab();
-        return !editing && (!overlaysOpen() || tabsOpen) && (!tab || (!tab.url && !tab.pendingUrl));
+        return !editing && (!overlaysOpen() || tabsOpen || symOpen) && (!tab || (!tab.url && !tab.pendingUrl));
     }
 
     function titleBarHeight() {
@@ -2112,10 +2110,20 @@ body.sym-open #symPicker {
 
     function pickSym(ch) {
         if (symIsChrome) {
+            if (!editing) {
+                editing = true;
+                providerListOpen = false;
+                layoutActive();
+                try {
+                    els.urlField.focus();
+                } catch (error) {
+                }
+            }
             var field = document.activeElement;
             if (!field || (field !== els.urlField && field.tagName !== 'INPUT'))
                 field = els.urlField;
             insertIntoField(field, ch);
+            syncChrome();
         } else if (symTargetView) {
             var code = ch.charCodeAt(0);
             fire('key', { id: symTargetView, arg1: '1', arg2: '0', arg3: code, arg4: '0' });
@@ -2226,7 +2234,7 @@ body.sym-open #symPicker {
             classes.push('searching');
         document.body.className = classes.join(' ');
 
-        var showPage = !!tab && !!tab.viewId && !home && !editing && (!overlay || tabsOpen);
+        var showPage = !!tab && !!tab.viewId && !home && !editing && (!overlay || tabsOpen || symOpen);
         for (var i = 0; i < tabs.length; i++) {
             var isActive = tabs[i] === tab;
             var vis = isActive && showPage;
